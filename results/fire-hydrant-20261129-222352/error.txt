@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\guill\Claude\voix-locale\atelier_voix.py", line 133, in run_remote
+    gh_put(f"results/{jid}/voice.flac", buf.getvalue(), f"voix {jid}")
+  File "C:\Users\guill\Claude\voix-locale\atelier_voix.py", line 106, in gh_put
+    if st not in (200, 201): raise RuntimeError(f"GitHub PUT {path} -> {st} {r}")
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: GitHub PUT results/fire-hydrant-20261129-222352/voice.flac -> 409 {"message":"is at 311799b0d59c1a1286457561d0ee02b48c339a91 but expected 6db00a408571340198931eb62fe5564030d548bb","documentation_url":"https://docs.github.com/rest/repos/contents#create-or-update-file-contents","status":"409"}
