@@ -1,0 +1,30 @@
+{
+ "id": "plane-toilet-vacuum-20261129-204504",
+ "beat_starts": [
+  0.15,
+  4.686,
+  10.417,
+  16.358,
+  21.117,
+  25.179,
+  30.282,
+  34.815,
+  40.556,
+  46.426,
+  51.816,
+  56.877,
+  61.634
+ ],
+ "duration": 65.625,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-11-29T21:46:00",
+ "seconds": 47.5
+}
