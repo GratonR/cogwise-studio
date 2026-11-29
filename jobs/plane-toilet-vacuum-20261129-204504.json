@@ -1,0 +1,24 @@
+{
+ "id": "plane-toilet-vacuum-20261129-204504",
+ "slug": "plane-toilet-vacuum",
+ "beats": [
+  "Your plane toilet barely uses any water. It borrows the sky.",
+  "The secret: that loud whoosh is the thin air outside, pulling on the bowl.",
+  "At home, a bowl of water does the work. On a plane, it would slosh everywhere.",
+  "So the bowl stays almost dry, with a slippery, nonstick coating.",
+  "Under it, a flap valve seals the bowl off from a narrow pipe.",
+  "The pipe winds back to a waste tank, and the tank is vented to the outside.",
+  "Up at cruise, the air outside has about a third of the cabin's pressure.",
+  "Press flush, the flap swings open, and cabin air rushes toward that thin air.",
+  "It drives everything down the pipe and into the tank in one loud gulp.",
+  "In the tank, a separator spins it: the waste stays, only air escapes.",
+  "On the ground, there's no thin air to borrow, so a pump makes the suction instead.",
+  "Plane toilet: one flap, one pipe, and the sky doing the pulling.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-11-29T20:45:04+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
