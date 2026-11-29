@@ -39,16 +39,16 @@ def _d(c): return round(0.40 * len(c.split()) + 0.5, 1)
 _B = [
     ("IT WON'T FREEZE", "Minus fifteen Celsius, five Fahrenheit, and this fire hydrant still won't freeze.", None),
     ("THE SECRET: IT'S EMPTY", "The secret: the part you see above the street is completely empty inside.", None),
-    (None, "Fill a metal pipe with water in winter, and the ice would crack it open.", 'ice'),
-    ("1 · THE MAIN VALVE", "The real valve sits at the bottom, one and a half meters underground.", None),
-    ("BELOW THE FROST LINE", "That's below the frost line, where the soil never freezes.", None),
-    ("2 · THE LONG STEM", "The big nut on top turns a long stem reaching all the way down.", None),
-    ("OPEN: IT FILLS", "Open it, and city water pressure fills the empty barrel in a few seconds.", None),
+    (None, "Water swells nine percent as it freezes. In a full iron barrel, that splits metal.", 'ice'),
+    ("1 · THE MAIN VALVE", "The real valve sits one and a half meters, five feet, underground.", None),
+    ("BELOW THE FROST LINE", "That's below the frost line, where winter soil never freezes.", None),
+    ("2 · THE LONG STEM", "The nut on top turns a long stem reaching all the way down.", None),
+    ("OPEN: IT FILLS", "Open it: the valve drops, and city pressure, four bar, sixty psi, floods the barrel.", None),
     ("3 · TWO DRAIN HOLES", "Close it, and the same stem uncovers two tiny drain holes at the base.", None),
-    ("IT EMPTIES ITSELF", "The leftover water trickles out into gravel, and the barrel empties itself.", None),
-    ("NOTHING TO FREEZE", "So all winter, the part in the cold stays dry. Nothing inside to freeze.", None),
-    ("CHECK THE DRAIN", "That's why crews check the drains before winter. A clogged one can crack the barrel.", None),
-    ("DEEP VALVE + DRY BARREL", "Fire hydrant: a deep valve, an empty barrel, and a drain that never forgets.", None),
+    ("IT EMPTIES ITSELF", "The leftover water trickles into gravel. The barrel drains itself dry.", None),
+    ("NOTHING TO FREEZE", "Above the frost line, nothing holds water. Nothing to freeze.", None),
+    ("CHECK THE DRAIN", "Crews test every drain before winter: one clogged hole, and the barrel can split.", None),
+    ("DEEP VALVE + DRY BARREL", "Deep valve, dry barrel, two drain holes: that's how a hydrant survives winter.", None),
 ]
 BEATS = [dict(dur=_d(c), title=ti, caption=c, card=k) for ti, c, k in _B]
 

@@ -1,51 +1,51 @@
 1
-00:00:00,000 --> 00:00:05,789
+00:00:00,000 --> 00:00:05,440
 Minus fifteen Celsius, five Fahrenheit, and this fire hydrant still won't freeze.
 
 2
-00:00:05,959 --> 00:00:10,940
+00:00:05,610 --> 00:00:09,892
 The secret: the part you see above the street is completely empty inside.
 
 3
-00:00:11,110 --> 00:00:15,595
-Fill a metal pipe with water in winter, and the ice would crack it open.
+00:00:10,062 --> 00:00:16,943
+Water swells nine percent as it freezes. In a full iron barrel, that splits metal.
 
 4
-00:00:15,765 --> 00:00:20,260
-The real valve sits at the bottom, one and a half meters underground.
+00:00:17,113 --> 00:00:21,190
+The real valve sits one and a half meters, five feet, underground.
 
 5
-00:00:20,430 --> 00:00:24,347
-That's below the frost line, where the soil never freezes.
+00:00:21,360 --> 00:00:25,190
+That's below the frost line, where winter soil never freezes.
 
 6
-00:00:24,517 --> 00:00:29,021
-The big nut on top turns a long stem reaching all the way down.
+00:00:25,360 --> 00:00:30,058
+The nut on top turns a long stem reaching all the way down.
 
 7
-00:00:29,191 --> 00:00:34,040
-Open it, and city water pressure fills the empty barrel in a few seconds.
+00:00:30,228 --> 00:00:36,614
+Open it: the valve drops, and city pressure, four bar, sixty psi, floods the barrel.
 
 8
-00:00:34,210 --> 00:00:39,740
+00:00:36,784 --> 00:00:42,066
 Close it, and the same stem uncovers two tiny drain holes at the base.
 
 9
-00:00:39,910 --> 00:00:44,395
-The leftover water trickles out into gravel, and the barrel empties itself.
+00:00:42,236 --> 00:00:47,037
+The leftover water trickles into gravel. The barrel drains itself dry.
 
 10
-00:00:44,565 --> 00:00:50,465
-So all winter, the part in the cold stays dry. Nothing inside to freeze.
+00:00:47,207 --> 00:00:51,096
+Above the frost line, nothing holds water. Nothing to freeze.
 
 11
-00:00:50,635 --> 00:00:55,875
-That's why crews check the drains before winter. A clogged one can crack the barrel.
+00:00:51,266 --> 00:00:56,528
+Crews test every drain before winter: one clogged hole, and the barrel can split.
 
 12
-00:00:56,045 --> 00:01:02,329
-Fire hydrant: a deep valve, an empty barrel, and a drain that never forgets.
+00:00:56,698 --> 00:01:02,491
+Deep valve, dry barrel, two drain holes: that's how a hydrant survives winter.
 
 13
-00:01:02,499 --> 00:01:08,402
+00:01:02,661 --> 00:01:08,306
 Cogwise: how things work. Follow for the next one!
