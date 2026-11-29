@@ -1,0 +1,24 @@
+{
+ "id": "fire-hydrant-20261129-204524",
+ "slug": "fire-hydrant",
+ "beats": [
+  "Minus fifteen Celsius, five Fahrenheit, and this fire hydrant still won't freeze.",
+  "The secret: the part you see above the street is completely empty inside.",
+  "Fill a metal pipe with water in winter, and the ice would crack it open.",
+  "The real valve sits at the bottom, one and a half meters underground.",
+  "That's below the frost line, where the soil never freezes.",
+  "The big nut on top turns a long stem reaching all the way down.",
+  "Open it, and city water pressure fills the empty barrel in a few seconds.",
+  "Close it, and the same stem uncovers two tiny drain holes at the base.",
+  "The leftover water trickles out into gravel, and the barrel empties itself.",
+  "So all winter, the part in the cold stays dry. Nothing inside to freeze.",
+  "That's why crews check the drains before winter. A clogged one can crack the barrel.",
+  "Fire hydrant: a deep valve, an empty barrel, and a drain that never forgets.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-11-29T20:45:24+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
