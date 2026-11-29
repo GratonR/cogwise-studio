@@ -1,0 +1,23 @@
+{
+ "id": "dishwasher-loading-20261129-122941",
+ "slug": "dishwasher-loading",
+ "beats": [
+  "Your dishwasher isn't weak. One plate in the wrong spot can switch off a whole rack.",
+  "The secret: the spray arms have no motor. The water spins them.",
+  "Each jet is angled. Water shoots back, and the arm is pushed forward, like a lawn sprinkler.",
+  "Spinning, its jets sweep every corner of the rack, over and over.",
+  "Now stand a tall platter in the bottom rack. The upper arm hits it and stops.",
+  "The stuck arm still sprays, but only the same thin strips, again and again.",
+  "The rest of the top rack gets almost nothing. Same water, same heat, still dirty.",
+  "Clear the arm, and there's a second rule: jets only fly in straight lines.",
+  "A bowl facing up only gets its back washed. The inside stays dirty.",
+  "Turn it to face the spray, and the water reaches every inch.",
+  "So loading isn't about fitting more in. It's about keeping the water's path clear.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-11-29T12:29:41+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
