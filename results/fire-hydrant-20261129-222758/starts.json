@@ -1,0 +1,30 @@
+{
+ "id": "fire-hydrant-20261129-222758",
+ "beat_starts": [
+  0.15,
+  5.61,
+  10.062,
+  17.113,
+  21.36,
+  25.36,
+  30.228,
+  36.784,
+  42.236,
+  47.207,
+  51.266,
+  56.698,
+  62.661
+ ],
+ "duration": 66.384,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.6,
+  "cfg_weight": 0.5,
+  "pause": 0.3,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-11-29T23:29:06",
+ "seconds": 62.9
+}
