@@ -1,0 +1,40 @@
+{
+  "duration": 65.0,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "dishwasher-loading",
+  "title": "Your dishwasher isn't weak. You loaded it wrong. 🍽️",
+  "beat_starts": [
+    0.15,
+    5.913,
+    10.714,
+    17.003,
+    21.959,
+    27.594,
+    33.201,
+    38.859,
+    43.697,
+    49.207,
+    53.549,
+    59.448
+  ]
+}
