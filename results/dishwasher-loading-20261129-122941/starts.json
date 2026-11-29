@@ -1,0 +1,29 @@
+{
+ "id": "dishwasher-loading-20261129-122941",
+ "beat_starts": [
+  0.15,
+  5.913,
+  10.714,
+  17.003,
+  21.959,
+  27.594,
+  33.201,
+  38.859,
+  43.697,
+  49.207,
+  53.549,
+  59.448
+ ],
+ "duration": 63.024,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-11-29T13:30:55",
+ "seconds": 60.5
+}
