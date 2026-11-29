@@ -1,51 +1,51 @@
 1
-00:00:00,000 --> 00:00:04,002
-Your plane toilet doesn't flush with water. It borrows the sky.
+00:00:00,000 --> 00:00:04,516
+Your plane toilet barely uses any water. It borrows the sky.
 
 2
-00:00:04,172 --> 00:00:09,733
+00:00:04,686 --> 00:00:10,247
 The secret: that loud whoosh is the thin air outside, pulling on the bowl.
 
 3
-00:00:09,903 --> 00:00:15,673
+00:00:10,417 --> 00:00:16,188
 At home, a bowl of water does the work. On a plane, it would slosh everywhere.
 
 4
-00:00:15,843 --> 00:00:20,433
+00:00:16,358 --> 00:00:20,947
 So the bowl stays almost dry, with a slippery, nonstick coating.
 
 5
-00:00:20,603 --> 00:00:24,494
+00:00:21,117 --> 00:00:25,009
 Under it, a flap valve seals the bowl off from a narrow pipe.
 
 6
-00:00:24,664 --> 00:00:29,597
+00:00:25,179 --> 00:00:30,112
 The pipe winds back to a waste tank, and the tank is vented to the outside.
 
 7
-00:00:29,767 --> 00:00:34,131
+00:00:30,282 --> 00:00:34,645
 Up at cruise, the air outside has about a third of the cabin's pressure.
 
 8
-00:00:34,301 --> 00:00:39,871
+00:00:34,815 --> 00:00:40,386
 Press flush, the flap swings open, and cabin air rushes toward that thin air.
 
 9
-00:00:40,041 --> 00:00:45,742
+00:00:40,556 --> 00:00:46,256
 It drives everything down the pipe and into the tank in one loud gulp.
 
 10
-00:00:45,912 --> 00:00:49,656
-The bends in the pipe slow it, so it doesn't slam the tank.
+00:00:46,426 --> 00:00:51,646
+In the tank, a separator spins it: the waste stays, only air escapes.
 
 11
-00:00:49,826 --> 00:00:54,717
+00:00:51,816 --> 00:00:56,707
 On the ground, there's no thin air to borrow, so a pump makes the suction instead.
 
 12
-00:00:54,887 --> 00:00:59,474
+00:00:56,877 --> 00:01:01,464
 Plane toilet: one flap, one pipe, and the sky doing the pulling.
 
 13
-00:00:59,644 --> 00:01:05,546
+00:01:01,634 --> 00:01:07,538
 Cogwise: how things work. Follow for the next one!

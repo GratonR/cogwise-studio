@@ -19,7 +19,7 @@ from cogwise.style import *
 META = dict(
     slug="plane-toilet-vacuum",
     title="A plane toilet flushes by borrowing the sky ✈️ #Shorts",
-    description=("No water does the flushing up there. The thin air outside pulls instead.\n\n"
+    description=("Barely a splash of water up there. The thin air outside does the pulling.\n\n"
                  "#Shorts #howthingswork #aviation #planes #cogwise"),
     hashtags=["Shorts", "howthingswork", "aviation", "planes", "engineering", "cogwise"],
     sources=[
@@ -27,11 +27,12 @@ META = dict(
         "https://thepointsguy.com/news/how-airplane-toilets-work/",
         "https://science.howstuffworks.com/transport/flight/modern/question314.htm",
         "https://en.wikipedia.org/wiki/Aircraft_toilet",
+        "https://patents.google.com/patent/US11123677B2",
     ],
 )
 
 BEATS = [
-    dict(dur=4.8, title="IT BORROWS THE SKY", caption="Your plane toilet doesn't flush with water. It borrows the sky."),
+    dict(dur=4.8, title="IT BORROWS THE SKY", caption="Your plane toilet barely uses any water. It borrows the sky."),
     dict(dur=5.6, title="THE SECRET: THIN AIR", caption="The secret: that loud whoosh is the thin air outside, pulling on the bowl."),
     dict(dur=6.2, title=None, caption="At home, a bowl of water does the work. On a plane, it would slosh everywhere.", card='slosh'),
     dict(dur=4.6, title="1 · A DRY BOWL", caption="So the bowl stays almost dry, with a slippery, nonstick coating."),
@@ -40,7 +41,7 @@ BEATS = [
     dict(dur=5.6, title="CABIN VS OUTSIDE", caption="Up at cruise, the air outside has about a third of the cabin's pressure."),
     dict(dur=5.6, title="PRESS FLUSH", caption="Press flush, the flap swings open, and cabin air rushes toward that thin air."),
     dict(dur=5.6, title="ONE LOUD GULP", caption="It drives everything down the pipe and into the tank in one loud gulp."),
-    dict(dur=5.2, title="BENDS SLOW IT", caption="The bends in the pipe slow it, so it doesn't slam the tank."),
+    dict(dur=6.0, title="ONLY AIR ESCAPES", caption="In the tank, a separator spins it: the waste stays, only air escapes."),
     dict(dur=6.4, title=None, caption="On the ground, there's no thin air to borrow, so a pump makes the suction instead.", card='ground'),
     dict(dur=4.8, title="FLAP + PIPE + SKY", caption="Plane toilet: one flap, one pipe, and the sky doing the pulling."),
 ]
@@ -96,7 +97,7 @@ def state(t):
     s['tank'] = bw(t, 5)
     s['press'] = bw(t, 6)
     s['push'] = bw(t, 7, 9)
-    s['bends'] = bw(t, 9)
+    s['sep'] = bw(t, 9)
     s['recap'] = bw(t, 11)
     s['secret'] = bw(t, 1)
     return s
@@ -155,17 +156,17 @@ def pipe_and_tank(ctx, t, s):
     # pipe: thick ink outline, steel inside
     poly(ctx, PIPE); ctx.set_line_join(cairo.LINE_JOIN_ROUND); ctx.set_line_cap(cairo.LINE_CAP_BUTT)
     setc(ctx, INK); ctx.set_line_width(PIPE_W + 8); ctx.stroke()
-    poly(ctx, PIPE); setc(ctx, lerpc(PIPE_C, MUSTARD, 0.5 * s['bends'])); ctx.set_line_width(PIPE_W); ctx.stroke()
+    poly(ctx, PIPE); setc(ctx, PIPE_C); ctx.set_line_width(PIPE_W); ctx.stroke()
     # vent line (thinner)
     poly(ctx, VENT); setc(ctx, INK); ctx.set_line_width(28); ctx.stroke()
-    poly(ctx, VENT); setc(ctx, lerpc(PIPE_C, TEAL_L, 0.6 * s['tank'])); ctx.set_line_width(20); ctx.stroke()
+    poly(ctx, VENT); setc(ctx, lerpc(PIPE_C, TEAL_L, 0.6 * max(s['tank'], s['sep']))); ctx.set_line_width(20); ctx.stroke()
     # tank
     x, y, w, h = TANK
     rrect(ctx, x, y, w, h, 30); fill_stroke(ctx, lerpc(STEEL, MUSTARD, 0.45 * s['tank']), lw=5)
     lv = s['level']
     ctx.save(); rrect(ctx, x + 5, y + 5, w - 10, h - 10, 26); ctx.clip()
     ctx.rectangle(x, y + h - h * lv, w, h * lv); setc(ctx, WASTE, 0.9); ctx.fill(); ctx.restore()
-    text_c(ctx, "WASTE TANK", x + w / 2, y + 120, 24, INK, True, 1.5)
+    text_c(ctx, "WASTE TANK", x + w / 2, y + 120, 24, INK, True, 1.5, 1 - s['sep'])
 
 def bowl(ctx, t, s):
     # toilet shroud
@@ -224,6 +225,50 @@ def waste(ctx, t, s):
         px, py = path_pt(path, u)
         ctx.arc(px, py, 12 - i, 0, 2 * math.pi); setc(ctx, WASTE, 1 - i * 0.12); ctx.fill()
 
+def separator(ctx, t, s):
+    """Beat 10: vortex separator at the tank inlet. The mix enters from the pipe (LEFT, x 700, y 1150),
+    swirls around the tank's upper half (arrows go clockwise on screen), waste is flung out and drops
+    DOWN to the pool at the bottom; air leaves UP from the swirl's centre into the vent (top right),
+    then down through the skin to the sky. Nothing brown ever enters the vent."""
+    a = s['sep']
+    if a <= 0: return
+    x, y, w, h = TANK
+    cx, cy, rx, ry = x + w / 2, y + 85, 95, 42
+    # swirl: three clockwise arcs (screen coords: increasing angle = clockwise)
+    rot = t * 3.0
+    for k in range(3):
+        a0 = rot + k * 2 * math.pi / 3
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry / rx)
+        ctx.arc(0, 0, rx, a0, a0 + 1.5); ctx.restore()
+        setc(ctx, INK, a); ctx.set_line_width(5); ctx.stroke()
+        a1 = a0 + 1.5
+        hx, hy = cx + rx * math.cos(a1), cy + ry * math.sin(a1)
+        tx, ty = -math.sin(a1) * rx, math.cos(a1) * ry            # tangent (clockwise direction)
+        n = math.hypot(tx, ty); tx, ty = tx / n, ty / n
+        ctx.move_to(hx + 14 * tx, hy + 14 * ty)
+        ctx.line_to(hx - 8 * tx + 8 * ty, hy - 8 * ty - 8 * tx)
+        ctx.line_to(hx - 8 * tx - 8 * ty, hy - 8 * ty + 8 * tx); ctx.close_path(); setc(ctx, INK, a); ctx.fill()
+    # waste blobs: ride the swirl, then fall down to the pool
+    for k in range(6):
+        u = ((t * 0.5) + k / 6) % 1
+        if u < 0.55:
+            ang = rot * 0.8 + u * 9 + k
+            px, py = cx + rx * math.cos(ang), cy + ry * math.sin(ang)
+        else:
+            f = (u - 0.55) / 0.45
+            px = cx + rx * math.cos(k * 1.7) * (1 - 0.3 * f); py = lerp(cy + ry, y + h - h * s['level'], f)
+        ctx.arc(px, py, 9, 0, 2 * math.pi); setc(ctx, WASTE, a); ctx.fill()
+    # air: rises from the swirl centre into the vent, then out to the sky
+    path = [(cx, cy), (cx + 60, y + 30), (930, y + 10)] + VENT[1:] + [(1010, 1480)]
+    for k in range(14):
+        u = ((t * 0.5) + k / 14) % 1
+        px, py = path_pt(path, u)
+        ctx.arc(px, py, 7, 0, 2 * math.pi); setc(ctx, TEAL, a); ctx.fill_preserve()
+        setc(ctx, INK, 0.6 * a); ctx.set_line_width(1.5); ctx.stroke()
+    straight_arrow(ctx, 1010, 1400, 1010, 1488, TEAL, a, lw=10, head=18)
+    # inlet: mix enters from the pipe (left -> right)
+    straight_arrow(ctx, 640, 1215, 720, 1215, WASTE, a, lw=8, head=16)
+
 def overlays(ctx, t, s):
     sa = s['secret']
     if sa > 0:
@@ -247,9 +292,10 @@ def overlays(ctx, t, s):
         tag(ctx, "OUTSIDE ≈ 23 kPa", 520, 1450, TEAL, pa, 24)
     if s['push'] > 0:
         tag(ctx, "CABIN AIR PUSHES", 830, 420, TEAL, s['push'], 24)
-    if s['bends'] > 0:
-        highlight(ctx, 505, 1125, 120, 70, RED, s['bends'], t)
-        tag(ctx, "BENDS", 505, 1270, RED, s['bends'], 24)
+    if s['sep'] > 0:
+        tag(ctx, "SEPARATOR", 830, 1030, INK, s['sep'], 22)
+        tag(ctx, "ONLY AIR OUT", 860, 1450, TEAL, s['sep'], 24)
+        highlight(ctx, 1010, 1420, 40, 50, TEAL, s['sep'], t)
     ra = s['recap']
     if ra > 0:
         tag(ctx, "FLAP", 160, OUT_Y + 60, RED, ra, 24)
@@ -263,12 +309,13 @@ def draw(ctx, t, E):
     bowl(ctx, t, s)
     airflow(ctx, t, s)
     waste(ctx, t, s)
+    separator(ctx, t, s)
     overlays(ctx, t, s)
 
 # camera: start wide on the whole path (answer visible in 1st second), push in on the flap for beat 5,
-# back out for the tank, push on the bends in beat 10
+# back out for the tank, push on the tank's vortex separator in beat 10
 CAMKEYS = [(0, 540, 910, 1.0), (B(4) + 0.1, 330, 860, 1.5), (B(5) - 0.1, 540, 910, 1.0),
-           (B(9) + 0.1, 520, 1060, 1.35), (B(10) - 0.3, 540, 910, 1.0)]
+           (B(9) + 0.1, 590, 1010, 1.2), (B(10) - 0.3, 540, 910, 1.0)]
 def CAM(t): return cam_track(CAMKEYS, t, move=0.8)
 
 def draw_hud(ctx, t, E):
