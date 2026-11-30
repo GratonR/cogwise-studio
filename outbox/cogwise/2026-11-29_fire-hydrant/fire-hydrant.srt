@@ -1,51 +1,51 @@
 1
-00:00:00,000 --> 00:00:05,440
-Minus fifteen Celsius, five Fahrenheit, and this fire hydrant still won't freeze.
+00:00:00,000 --> 00:00:06,393
+Minus fifteen Celsius, five Fahrenheit, and your town needs a fire hydrant that can't freeze.
 
 2
-00:00:05,610 --> 00:00:09,892
-The secret: the part you see above the street is completely empty inside.
+00:00:06,563 --> 00:00:10,045
+First try: a pipe full of water, valve on top.
 
 3
-00:00:10,062 --> 00:00:16,943
-Water swells nine percent as it freezes. In a full iron barrel, that splits metal.
+00:00:10,215 --> 00:00:15,235
+Water swells nine percent as it freezes. The iron cracks overnight.
 
 4
-00:00:17,113 --> 00:00:21,190
-The real valve sits one and a half meters, five feet, underground.
+00:00:15,405 --> 00:00:20,740
+Fix one: bury the valve one and a half meters, five feet, below the frost line.
 
 5
-00:00:21,360 --> 00:00:25,190
-That's below the frost line, where winter soil never freezes.
+00:00:20,910 --> 00:00:24,690
+Now a long stem from the nut on top turns it from the street.
 
 6
-00:00:25,360 --> 00:00:30,058
-The nut on top turns a long stem reaching all the way down.
+00:00:24,860 --> 00:00:30,059
+But after use, water stays trapped in the column. It freezes anyway.
 
 7
-00:00:30,228 --> 00:00:36,614
-Open it: the valve drops, and city pressure, four bar, sixty psi, floods the barrel.
+00:00:30,229 --> 00:00:34,734
+Fix two: drill small drain holes at the bottom, into a bed of gravel.
 
 8
-00:00:36,784 --> 00:00:42,066
-Close it, and the same stem uncovers two tiny drain holes at the base.
+00:00:34,904 --> 00:00:40,389
+Problem: while the hydrant runs, those holes leak too, and wash the soil away.
 
 9
-00:00:42,236 --> 00:00:47,037
-The leftover water trickles into gravel. The barrel drains itself dry.
+00:00:40,559 --> 00:00:45,544
+Fix three: a plate on the stem covers them, but only when fully open.
 
 10
-00:00:47,207 --> 00:00:51,096
-Above the frost line, nothing holds water. Nothing to freeze.
+00:00:45,714 --> 00:00:50,094
+Close it, the holes uncover, and the column drains itself dry.
 
 11
-00:00:51,266 --> 00:00:56,528
-Crews test every drain before winter: one clogged hole, and the barrel can split.
+00:00:50,264 --> 00:00:57,690
+Last trick: the valve sits under its seat, so city pressure, four bar, sixty psi, pushes it shut.
 
 12
-00:00:56,698 --> 00:01:02,491
-Deep valve, dry barrel, two drain holes: that's how a hydrant survives winter.
+00:00:57,860 --> 00:01:03,832
+Buried valve, drain holes, pressure seal: you just invented the dry-barrel hydrant.
 
 13
-00:01:02,661 --> 00:01:08,306
+00:01:04,002 --> 00:01:09,626
 Cogwise: how things work. Follow for the next one!
