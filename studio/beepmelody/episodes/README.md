@@ -66,3 +66,10 @@ Commandes : voir `../README.md` (`<ep>` = `altitude`).
 - Son (co-pilote « Mix A C ») : 104 BPM ; A chaud (marimba, shaker, kick doux, basse ronde Am–F–C–G) avant le Cambrien, groove de C (kick/caisse claire, basse en octaves, kalimba) ensuite ;
   extinction = coup sourd + note cassée qui tombe + craquement, la rythmique se coupe 2 temps puis revient avec une crash. Avant le Cambrien 1 événement = 4 temps, ensuite 2 temps.
 - 66,9 s. Rendu : `python3 life_timeline.py audio|render|final` (moteur non modifié). Contrôle : outbox/beepmelody/2026-11-11_life-timeline/CONTROLE.md.
+
+## wc-shootouts (autonome, 2026-11-30) — « Every World Cup shootout since 1982. Hear who cracked »
+- Module `wc_shootouts.py` + `wc_shootouts.csv` (généré et contrôlé par `wc_shootouts_data.py`) : les 39 séances de tirs au but de la
+  Coupe du monde masculine 1982 → 2026, 360 tirs dans l'ordre réel, 2 sources par séance ; scores et tirs par équipe = RSSSF, totaux par édition = historicalsoccer.com.
+- Image : nuit de stade, écran noir, but éclairé, gardien pixel ; carte TV des tirs (1er tireur cyan en haut) ; mur des 360 tirs en bas ; un temps figé + zoom avant le dernier tir.
+- Son : 148 BPM, Dm–B♭–Gm–A, 1 tir = 1 double croche, marimba (1er tireur) / cloche (2e), raté = fausse note ; silence d'un temps avant chaque tir décisif ; refrain Espagne / Pays-Bas (1-4 chacun).
+- 71,2 s. Rendu : `python3 wc_shootouts.py audio|render|final` (moteur non modifié). Contrôle : `wc_shootouts_CONTROLE.md`.
