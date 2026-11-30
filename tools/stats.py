@@ -185,13 +185,14 @@ def main():
                                                                                          "refresh_token": rt, "grant_type": "refresh_token"}))
             if tok and tok.get("access_token"):
                 q = urllib.parse.urlencode({"ids": "channel==MINE", "startDate": "2026-10-01", "endDate": now.date().isoformat(),
-                                            "metrics": "views,averageViewDuration,averageViewPercentage", "dimensions": "video", "maxResults": 200, "sort": "-views"})
+                                            "metrics": "views,averageViewDuration,averageViewPercentage,subscribersGained", "dimensions": "video", "maxResults": 200, "sort": "-views"})
                 an = safe("YouTube Analytics", lambda: http("https://youtubeanalytics.googleapis.com/v2/reports?" + q,
                                                             headers={"Authorization": "Bearer " + tok["access_token"]}, kind="youtube")) or {}
                 for row in an.get("rows", []):
                     p = posts.get("yt-" + row[0])
                     if p:
                         p["avg_watch_s"], p["avg_pct"] = row[2], round(row[3], 1)
+                        if len(row) > 4 and row[4] is not None: p["follows"] = row[4]   # abonnés gagnés grâce à la vidéo (30/11 : page Plateformes)
                 # true daily views of the channel (YouTube Analytics, dimension=day; the last 1-2 days are not final yet)
                 qd = urllib.parse.urlencode({"ids": "channel==MINE", "startDate": "2026-10-01", "endDate": now.date().isoformat(),
                                              "metrics": "views", "dimensions": "day", "sort": "day"})
@@ -216,6 +217,7 @@ def main():
                                                    "pts": [[round(r[0], 2), round(r[1], 3), round(r[2], 3)] for r in rows]}
                     elif o:
                         retention[p["episode"]] = o
+                    # 30/11 : PAS de ret_5s YouTube : audienceWatchRatio compte les revisionnages (souvent > 100 % à 5 s), pas comparable au 78 % de Facebook.
 
     # ---------- Facebook + Instagram (Meta Graph) ----------
     pid, pt = K.get("FB_PAGE_ID"), urllib.parse.quote(K.get("FB_PAGE_TOKEN", ""))
