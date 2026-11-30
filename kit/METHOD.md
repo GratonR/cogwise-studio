@@ -97,6 +97,27 @@ Si la durée sort de 62–75 s : ajouter ou retirer un beat (ou raccourcir des p
 - Planche contact du MP4 final (ffmpeg `fps=1/4,tile`), la lire : sous-titres = voix, rien de coupé, carte de fin présente.
 - Durée conforme, son présent (`ffprobe`), faits conformes aux sources.
 
+### 7 bis. Contrôle qualité AVANT la carte (Guillaume, 30/11 — 28 % des vidéos repartaient en retouche)
+Deux passes, toutes deux obligatoires, dans cet ordre, après le build et avant l'outbox :
+
+**A. Mesures automatiques** : `python3 tools/qc.py <dossier rendu> --json $W/qc.json`
+(le dossier doit contenir `<slug>.srt`, `<slug>_meta.json`, `<slug>_voice.mp3`). Il mesure : durée 62–75 s, débit 2,15–2,75 mots/s,
+silences de plus de 1,1 s entre deux phrases, part de mots pleins nouveaux (répétitions), phrases trop proches,
+volume de la voix d'une phrase à l'autre (instabilité), et liste les chiffres dits à voix haute.
+- Code de sortie 1 (point BLOQUANT) : corriger (couper/ajouter un beat, nouveau job de voix) et relancer qc.py. Une seule boucle ; si ça bloque encore, envoyer quand même la carte en le disant.
+- Les « remarques » ne bloquent pas : les corriger si c'est facile, sinon les recopier dans la carte.
+- Calage (30/11, sur les 45 vidéos publiées) : ces mesures attrapent la durée, le débit, les trous et la voix. Elles ne savent PAS juger
+  « trop lent / pas assez d'infos » : la bouche d'incendie refusée et la version validée ont le même débit. D'où la passe B.
+
+**B. Relecture « comme Guillaume »** (toi, avec la planche contact et le script) : réponds par écrit, beat par beat :
+1. « Qu'est-ce que le spectateur apprend de NOUVEAU dans ce beat ? » Si la réponse est « rien » ou une reformulation : réécris le beat avec un fait concret (un chiffre, une pièce, une conséquence visible).
+2. « Comprend-on de quoi on parle dans la 1re phrase, sans le titre ? » (reproche « ruban téflon » : on ne captait pas le sujet).
+3. Chaque chiffre listé par qc.py : quelle source le donne ? Pas de source = on retire le chiffre (reproches « E15 Bosch pas vérifiable », toilettes d'avion).
+4. Le dessin suit-il la voix à chaque beat (reproches Géminides, friteuse) ?
+Ce que Guillaume a reproché le plus souvent (30 retouches) : rythme lent / pas assez d'infos / répétitif (5), visuels qui ne collent pas (5),
+voix trop rapide ou instable (3), accroche pas claire (1), fait invérifiable (2), musique (6, Beep Melody).
+**Dans la carte validate_video**, ajoute au body une ligne « Contrôle qualité : … » = la sortie de qc.py, puis « Relecture : » avec ce que tu as corrigé (ou « rien à corriger »). Écris aussi le JSON de qc.py dans `drafts/<slug>.qc`.
+
 ### 8. Outbox
 Copier `out/` dans `outbox/cogwise/YYYY-MM-DD_<slug>/` + `episodes/<slug>.py`, commit, push.
 URL publique de la vidéo : `https://raw.githubusercontent.com/<owner>/cogwise-studio/main/outbox/cogwise/YYYY-MM-DD_<slug>/<slug>.mp4`.
