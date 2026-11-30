@@ -1,5 +1,7 @@
 """BEEPMELODY — Every #1 baby name since 1880  (baby-names)
 Co-pilot: step 1 = title t2 « EVERY #1 BABY NAME SINCE 1880 », step 2 = mood m2 « Fanfare 8-bit du couronnement ».
+Rework r1 (30 nov.): same data, same visuals; the groove follows the reign length (new motif + rhythm every 10 years
+on the throne, decade drum fill + bell, counter-melody climbing one chord tone per decade of the longest reign).
 USA, Social Security Administration: the most given girl name and boy name of every year, 1880 -> 2025.
 Scene: a pixel throne room. Two thrones (girls left, boys right), a crowned baby on each. Every year one cradle rolls up
 the carpet of each lane (= one beep). When the #1 name changes, the crown drops on the new baby (= coronation).
@@ -108,11 +110,18 @@ PROG = [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]]     # D, Bm, G, 
 def chord_at(t):
     if t < T0: return PROG[0]
     return PROG[int((t - T0 + 1e-6) // BAR) % 4]
-MOTIF = [0, 1, 2, 1]
-def pick(chord, lane, name, k, base):
-    i = IDX[lane][name] % 4 + MOTIF[k % 4]
+# rework r1 (Guillaume, 30 nov.: « pas assez d'infos, trop répétitif » -> rythme seul, mêmes données):
+# the groove now follows the length of each reign. Every 10 years on the throne = a new motif AND a new rhythm
+# for that lane's voice, a drum fill marks each decade, and a counter-melody climbs one chord tone per decade
+# of the longest current reign (Mary's 67 years = 6 steps up), then falls back to the floor at each coronation.
+MOTIFS = [[0, 1, 2, 1], [2, 1, 0, 1], [0, 2, 1, 2], [1, 0, 2, 0], [0, 1, 0, 2], [2, 0, 1, 0], [1, 2, 0, 2], [0, 2, 0, 1]]
+RHYTHMS = [[(0, .8)], [(0, .4), (.5, .35)], [(0, .3), (.75, .22)], [(0, .22), (.25, .2), (.5, .35)],
+           [(0, .4), (.5, .2), (.75, .2)], [(.25, .2), (.5, .45)], [(0, .2), (.25, .2), (.5, .2), (.75, .2)]]
+def decade(ry): return (ry - 1) // 10
+def pick(chord, lane, name, k, base, ry=1):
+    i = IDX[lane][name] % 4 + MOTIFS[decade(ry) % len(MOTIFS)][k % 4]
     return chord[i % 3] + 12 * (i // 3) + base
-def brightness(reign_len): return max(.45, 1 - .012 * reign_len)
+def brightness(reign_len): return max(.6, 1 - .007 * reign_len)
 BREAK = (T0 + BAR * ((1960 - Y0Y) // 4), T0 + BAR * ((1960 - Y0Y) // 4 + 1))
 
 # ================= drawing =================
@@ -402,18 +411,41 @@ def render_audio(path):
         for lane in LANES:
             nme = NAME[(lane, y)]; n_, s_, e_ = reign_at(lane, y); changed = (s_ == y and y > Y0Y)
             brt = 1.0 if changed else brightness(y - s_ + 1)
+            ry = y - s_ + 1; dec = decade(ry); rhy = RHYTHMS[dec % len(RHYTHMS)]
             if lane == "girl":
-                f = mtof(pick(ch, lane, nme, yi, 12))
-                s = lowpass(sq(f, BEAT * .8, .25), 1800 + 4000 * brt) * env(int(BEAT * .8 * SR), .003, .18)
-                put(t, .09 * brt * s, pan=.25); put(t + .75 * BEAT, .03 * s, pan=-.25)
+                for q, (off, du) in enumerate(rhy):
+                    f = mtof(pick(ch, lane, nme, yi + q, 12, ry))
+                    s = lowpass(sq(f, BEAT * du, .25), 1800 + 4000 * brt) * env(int(BEAT * du * SR), .003, min(.18, BEAT * du * .5))
+                    put(t + off * BEAT, (.09 if q == 0 else .065) * brt * s, pan=.25)
+                    if q == 0 and len(rhy) == 1: put(t + .75 * BEAT, .03 * s, pan=-.25)
             else:
-                m = pick(ch, lane, nme, yi, -12)
-                if nme == "David": m = ch[0] - 2                   # the flat 7th: one wrong year
-                f = mtof(m)
-                s = lowpass(sq(f, BEAT * .7, .125), 1200 + 2500 * brt) * env(int(BEAT * .7 * SR), .003, .15)
-                put(t + BEAT / 2, .08 * brt * s, pan=-.25)
+                brhy = [(off * .5 + .5, du * .5) for off, du in rhy] if dec else [(.5, .7)]
+                for q, (off, du) in enumerate(brhy):
+                    m = pick(ch, lane, nme, yi + q, -12, ry)
+                    if nme == "David": m = ch[0] - 2               # the flat 7th: one wrong year
+                    f = mtof(m)
+                    s = lowpass(sq(f, BEAT * du, .125), 1200 + 2500 * brt) * env(int(BEAT * du * SR), .003, min(.15, BEAT * du * .5))
+                    put(t + off * BEAT, (.08 if q == 0 else .06) * brt * s, pan=-.25)
+            if ry > 1 and ry % 10 == 1 and t < T_DROP and not in_break(t):          # decade fill: "10 more years"
+                for j in range(4):
+                    put(t - BEAT + j * BEAT / 4, noise(.07, 6000 + 600 * j, 30, 5000 + yi * 8 + j + 4 * (lane == "boy"), 600), (.05 + .015 * j))
+                put(t, .035 * bell(mtof(ch[0] + (24 if lane == "girl" else 12)), .8), pan=(.3 if lane == "girl" else -.3))
             if changed:
                 crown(t, ch[0] + 12, 1000 + yi * 2 + (lane == "boy")); fanfare(t + (BEAT / 2 if lane == "boy" else 0), ch)
+    # --- counter-melody: climbs one chord tone per decade of the longest current reign, falls at coronations ---
+    b = T0
+    while b < T_DROP - 1e-6:
+        yr = Y0Y + int(round((b - T0) / BEAT)); ch = chord_at(b)
+        best = max(LANES, key=lambda l: yr - reign_at(l, yr)[1])
+        ry = yr - reign_at(best, yr)[1] + 1; step = decade(ry)
+        if step >= 1 and not in_break(b):
+            i = step + 1; m = ch[i % 3] + 12 * (i // 3) + 12
+            n = int(BAR * .95 * SR); tt = np.arange(n) / SR
+            tone = (np.sin(2 * np.pi * mtof(m) * tt) + .35 * np.sin(2 * np.pi * mtof(m) * 2 * tt)) * np.minimum(1, tt / .08) * np.exp(-tt / 1.4)
+            vib = 1 + .004 * np.sin(2 * np.pi * 5.5 * tt)
+            tone = tone * vib
+            put(b, (.02 + .006 * min(step, 6)) * tone, pan=(-.45 if best == "girl" else .45))
+        b += BAR
     # --- drop 2025: crash, arpeggio over the 2 ending bars, final chord ---
     put(T_DROP, noise(2.4, 11000, 1.6, 77, 4000), .09); put(T_DROP, kick(.34))
     crown(T_DROP, 62 + 12, 78, 1.2)

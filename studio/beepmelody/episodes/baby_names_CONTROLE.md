@@ -18,3 +18,8 @@ Frames regardées : 1,2 s (intro) · 4,0 (1880) · 22,2 (1924) · 31,6 (1947) ·
 
 ## Musique (rendu test music.wav, 71,1 s)
 Fanfare 8-bit choisie (m2) : D–Bm–G–A, 144 BPM, 1 année = 1 temps ; prénom → degré dans l'accord ; durée du règne → voix plus douce ; nombre de changements sur 15 ans → couches (hats 16e, stabs, contre-arpège) ; break = mesure de 1960 (batterie coupée, David sur la 7e mineure) ; drop 2025 + arpège. Niveaux : RMS 0,09 (intro) → 0,13 (2008–2025), crête 0,89, pas de saturation.
+
+## Retravail r1 (30 nov.) — rythme seul
+Remarque de Guillaume : « Pas assez d'infos trop répétitif » → piste choisie r1 « Rythme seul ». Mêmes données (CSV inchangé), mêmes visuels (flux vidéo copié tel quel, frames identiques au contrôle ci-dessus), même durée (71,07 s).
+Changé : la musique suit la durée de chaque règne — tous les 10 ans sur le trône, nouveau motif et nouveau rythme pour la voix du couloir ; un roulement + une cloche marquent chaque décennie de règne ; un contre-chant monte d'une note de l'accord par décennie du plus long règne en cours (Mary 1880–1946 = 6 marches) et retombe à chaque couronnement.
+Mesure : similarité spectrale des mesures 1884 vs 1900/1916/1932 = 0,99/0,98/0,94 avant → 0,83/0,88/0,80 après (moins de répétition). Niveaux RMS 0,07 → 0,12, crête 0,89, pas de saturation.
