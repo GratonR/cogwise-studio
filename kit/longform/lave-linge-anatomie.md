@@ -39,3 +39,18 @@ Repère : on se place face à la machine, on la regarde d'en haut.
 - **Tout en bas** : les **amortisseurs** et la **pompe de vidange**.
 - **La carte électronique** : soit **par-dessus le bandeau de commande**, soit là où il y a de la place
   (en bas à droite, en bas à gauche…).
+
+## Précisions (Guillaume, 1er décembre 2026, 2 h)
+- **Électrovanne** : du même côté que le tiroir, c'est-à-dire **à gauche en regardant la machine de face**
+  (= en haut à droite vu de derrière). Les durites vont donc tout droit vers le tiroir, le long du flanc gauche.
+- **Contrepoids du haut** : en général **au sommet de la cuve, au centre**. Certains modèles en ont un qui
+  **longe le hublot à l'avant**. Il équilibre le **moteur, qui est à l'arrière**.
+- **Moteur** : à **l'arrière, au centre** (jamais sur le côté), sous la cuve.
+- **Poulie** : posée **à l'arrière** ; l'**axe traverse la cuve et le tambour** à l'arrière.
+- **Résistance** : **à l'arrière dans 99 % des cas, en dessous de la poulie** (pas sous le tambour à l'avant).
+- **Pompe de vidange** : une **durite relie la cuve à la pompe**, donc la pompe peut être là où il y a de la place ;
+  en général **à l'avant, à droite**.
+- **Séchante** : tout le système de séchage est **en haut à droite** (sommet droit).
+  Le **tunnel de chauffe entre dans la manchette en diagonale, par le haut droit** ;
+  le **condenseur longe l'arrière et redescend**, **à gauche de la poulie vu de derrière** (= côté droit vu de face).
+- Pressostat : position non précisée (à demander).
