@@ -1,0 +1,41 @@
+{
+  "duration": 70.933,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "torque-wrench-click",
+  "title": "This wrench gives way on purpose the moment your bolt is tight 🔧 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.259,
+    10.164,
+    15.588,
+    20.568,
+    25.261,
+    30.904,
+    38.327,
+    43.948,
+    47.766,
+    54.32,
+    58.606,
+    64.979
+  ]
+}

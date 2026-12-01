@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:05,089
+This torque wrench gives way on purpose the moment your bolt is tight.
+
+2
+00:00:05,259 --> 00:00:09,994
+That click is its head tipping over and hitting the inside of the tube.
+
+3
+00:00:10,164 --> 00:00:15,418
+Inside, the head swings on a pin, with a short arm reaching into the tube.
+
+4
+00:00:15,588 --> 00:00:20,398
+Behind it, a big coil spring pushes a steel plunger toward that arm.
+
+5
+00:00:20,568 --> 00:00:25,091
+Trapped between the two sits a small square block, held perfectly straight.
+
+6
+00:00:25,261 --> 00:00:30,734
+Twisting the grip screws in and squeezes the spring harder. That's your setting.
+
+7
+00:00:30,904 --> 00:00:38,157
+Winter tires going on? Many cars want about one hundred ten newton meters, eighty foot-pounds.
+
+8
+00:00:38,327 --> 00:00:43,778
+Now pull. The nut resists, and the arm leans harder and harder on the block.
+
+9
+00:00:43,948 --> 00:00:47,596
+Below the setting, the spring wins, and nothing moves.
+
+10
+00:00:47,766 --> 00:00:54,150
+At the setting, the block tips over, the arm swings free, and smacks the tube: click.
+
+11
+00:00:54,320 --> 00:00:58,436
+That's only a signal: keep pulling, and the nut keeps getting tighter.
+
+12
+00:00:58,606 --> 00:01:04,809
+A spring sets the limit, a little block gives way, and the click says stop.
+
+13
+00:01:04,979 --> 00:01:10,874
+Cogwise: how things work. Follow for the next one!
