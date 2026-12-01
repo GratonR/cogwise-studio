@@ -1,0 +1,30 @@
+{
+ "id": "seatbelt-yank-lock-20261201-205250",
+ "beat_starts": [
+  0.15,
+  5.298,
+  10.339,
+  14.511,
+  18.81,
+  23.715,
+  29.382,
+  35.314,
+  41.161,
+  47.755,
+  53.792,
+  57.915,
+  63.377
+ ],
+ "duration": 67.368,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-01T21:53:46",
+ "seconds": 41.3
+}
