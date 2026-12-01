@@ -22,6 +22,7 @@ from v2 import (AW, AH, TW, TH, OW, OH, FPS, text, ease, lerp)
 from pi import Ctx, warp
 
 FXK = float(os.environ.get("PI_FX", "0.5"))
+SOLO = False                                                   # True in the one-future shorts: hide the other futures
 
 # ================= data =================
 ROWS = list(csv.DictReader(open(os.path.join(HERE, "earth_2100.csv"))))
@@ -330,7 +331,7 @@ def chart_future(c, T, k, j, finale=False):
     text(W, 8, 2 * fy(2.0) - 18, "+2°C", fill=HOT)
     for kk in range(5):
         s = SSPS[kk]
-        if not finale and (k is None or kk > k): continue
+        if not finale and (k is None or kk > k or (SOLO and kk != k)): continue
         upto = NF - 1 if (finale or kk < k or j is None and kk < k) else (j if j is not None else -1)
         if not finale and kk == k and j is None: upto = -1
         col = SCOL[kk] if (finale or kk == k) else v2.mix(SCOL[kk], CREAM, 0.55)
