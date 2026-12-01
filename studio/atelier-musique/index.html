@@ -225,7 +225,15 @@ function amp(t, a, peak, dec, end, send){
 }
 function osc(type, fr, t, stop, dest){ const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(fr, t); o.connect(dest); o.start(t); o.stop(stop); return o; }
 function noise(t, stop, dest){ const n = AC.createBufferSource(); n.buffer = NOISE; n.loop = true; n.connect(dest); n.start(t, Math.random() * .5); n.stop(stop); return n; }
+/* each note gets its own little bus, unplugged once it has rung out: the audio graph stays small even after minutes of music */
 function play(e, t){
+  if (t < AC.currentTime - .05) return;
+  const bus = AC.createGain(), sb = AC.createGain(), o = OUT, r = REV; bus.connect(o); sb.connect(r); OUT = bus; REV = sb;
+  try { playRaw(e, t); } catch (_) {} finally { OUT = o; REV = r; }
+  const end = t + (e.d || 0) + (e.k === "bell" || e.k === "crash" ? 3.4 : 1.8);
+  setTimeout(() => { try { bus.disconnect(); sb.disconnect(); } catch (_) {} }, Math.max(0, (end - AC.currentTime) * 1000));
+}
+function playRaw(e, t){
   const v = e.v;
   switch (e.k){
     case "keys": e.ch.forEach((m, j) => { const tt = t + j * .006, fr = f(m), g = amp(tt, .004, v * .5, .9, tt + e.d + .1, .1), stop = tt + e.d + .5;
@@ -302,9 +310,9 @@ function start(from){
   idx = SONG.E.findIndex(e => e.t >= from - .01); if (idx < 0) idx = SONG.E.length;
   $("play").textContent = "■"; $("play").setAttribute("aria-label", "Arrêter");
   if (!VID.hidden){ try { VID.currentTime = from; VID.play().catch(() => {}); } catch (_) {} }
-  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .3){ play(SONG.E[idx], t0 + SONG.E[idx].t); idx++; } if (now > SONG.total) stop(); }, 30);
+  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .25){ if (SONG.E[idx].t > now - .05) play(SONG.E[idx], t0 + SONG.E[idx].t); idx++; } if (now > SONG.total) stop(); }, 30);
   const tick = () => { const now = Math.max(0, AC.currentTime - t0); playhead(now); $("time").textContent = fmtT(Math.min(now, dur())) + " / " + fmtT(dur());
-    if (!VID.hidden && !VID.paused && Math.abs(VID.currentTime - now) > .3) { try { VID.currentTime = now; } catch (_) {} }
+    if (!VID.hidden && !VID.paused && !VID.seeking && now - (tick.last || -9) > 2 && Math.abs(VID.currentTime - now) > .6) { tick.last = now; try { VID.currentTime = now; } catch (_) {} }
     if (timer) raf = requestAnimationFrame(tick); };
   tick();
 }
@@ -494,7 +502,7 @@ function pvStop(){ if (!pvTimer) return; clearInterval(pvTimer); pvTimer = null;
 function pvPlay(score, btn){
   const was = btn && btn.getAttribute("aria-pressed") === "true"; if (timer) stop(); pvStop(); if (was) return;
   const s = build(clean(score)); audio(); AC.resume(); const t1 = AC.currentTime + .08; let i = 0; if (btn) btn.setAttribute("aria-pressed", "true");
-  pvTimer = setInterval(() => { const now = AC.currentTime - t1; while (i < s.E.length && s.E[i].t < now + .3){ play(s.E[i], t1 + s.E[i].t); i++; } if (now > s.total - 1.4) pvStop(); }, 30);
+  pvTimer = setInterval(() => { const now = AC.currentTime - t1; while (i < s.E.length && s.E[i].t < now + .25){ if (s.E[i].t > now - .05) play(s.E[i], t1 + s.E[i].t); i++; } if (now > s.total - 1.4) pvStop(); }, 30);
 }
 const MEL = DEMO.sections[1].melody, MEL2 = DEMO.sections[3].melody;
 const sec = o => Object.assign({name:"démo", bars:2, keys:0, pad:0, bass:0, drums:0, arp:0, lead:"none", melody:[]}, o);
@@ -531,9 +539,10 @@ $("tourbtn").onclick = () => tour(0);
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) closeTour(); if (e.key === " " && e.target === document.body){ e.preventDefault(); timer ? stop() : start(0); } });
 
 /* ---------- boot ---------- */
+let LAST = null; try { LAST = JSON.parse(localStorage.getItem("am-cur") || "null"); } catch (_) {}
 openMorceau(DEMO_ITEM); renderLib();
-fetch("videos/index.json").then(r => r.json()).then(v => { VIDS = v; renderLib(); let last = null; try { last = JSON.parse(localStorage.getItem("am-cur") || "null"); } catch (_) {}
-  if (last && last.type === "video"){ const it = VIDS.find(x => x.id === last.id); if (it) openVideo(it); } }).catch(() => {});
+fetch("videos/index.json").then(r => r.json()).then(v => { VIDS = v; renderLib();
+  if (LAST && LAST.type === "video"){ const it = VIDS.find(x => x.id === LAST.id); if (it) openVideo(it); } }).catch(() => {});
 try { if (!localStorage.getItem("am-tour")) tour(0); } catch (_) { tour(0); }
 (async () => {
   if (!window.claude){ $("rec").hidden = true; $("json").hidden = true; libNote("Ouvre la page depuis ton compte Claude pour sauvegarder."); return; }
@@ -547,8 +556,8 @@ try { if (!localStorage.getItem("am-tour")) tour(0); } catch (_) { tour(0); }
   let first = true; const guard = setTimeout(() => libNote("La bibliothèque met du temps à répondre…"), 10000);
   DB.collection(LIB).onSnapshot(s => { clearTimeout(guard); libNote("");
     MY = s.docs.map(d => Object.assign({_id:d.id}, d.data())).filter(x => x.kind === "morceau"); renderLib();
-    if (first){ first = false; let last = null; try { last = JSON.parse(localStorage.getItem("am-cur") || "null"); } catch (_) {}
-      if (last && last.type === "morceau"){ const it = MY.find(x => x._id === last.id); if (it && !timer) openMorceau(it); } }
+    if (first){ first = false;
+      if (LAST && LAST.type === "morceau"){ const it = MY.find(x => x._id === LAST.id); if (it && !timer) openMorceau(it); } }
     else if (CUR && CUR.type === "morceau" && !CUR.it.demo){ const it = MY.find(x => x._id === CUR.it._id); if (it){ CUR.it = it; paintNow(); } } },
     () => { clearTimeout(guard); libNote("Bibliothèque illisible : recharge la page."); });
 })();
