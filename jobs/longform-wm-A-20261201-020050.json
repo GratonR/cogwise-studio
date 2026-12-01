@@ -1,0 +1,22 @@
+{
+ "id": "longform-wm-A-20261201-020050",
+ "slug": "longform-wm-A",
+ "beats": [
+  "You probably run it a few times a week. Here's everything inside a washing machine, and the six faults that kill it.",
+  "From the front, it's simple: a drawer, a control panel, and a door.",
+  "Behind the buttons hides a thin, flat circuit board. That's the brain: it reads the dial and runs every step.",
+  "When you shut the door, a hook slides into this slot, and a small lock grabs it.",
+  "It won't let go while there's water inside, or while the drum is still turning.",
+  "Down in the plinth, a little hatch hides the drain filter, and an emergency pull that frees the door.",
+  "Water comes in at the back, through an electric valve on the same side as the drawer.",
+  "When the board opens it, water rushes through short hoses into the detergent drawer.",
+  "It washes the powder out, falls through a hopper, and runs down a hose into the tub.",
+  "So how does it know when to stop? A small pressure switch, up on the right.",
+  "A thin tube connects it to the bottom of the tub. As the water rises, the air trapped in that tube gets squeezed, and at the right level, the switch clicks."
+ ],
+ "created_at": "2026-12-01T02:00:50+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
