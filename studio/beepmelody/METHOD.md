@@ -100,3 +100,12 @@ que des cases blanches ou noires. Après le rendu final et AVANT l'outbox, poser
 
 ## Sources de données acceptées
 Organismes et bases citables : FAI (records aériens), NASA, ESA, USGS, NOAA, ONU (WPP), OMS, Our World in Data (avec la source primaire), Banque mondiale, publications scientifiques (DOI). Wikipedia sert à trouver la source primaire, pas comme source finale.
+
+## Partition pour l'Atelier musique (obligatoire, après le rendu final — Guillaume, 1er déc. 2026)
+Chaque nouvel épisode publie sa partition exacte dans l'Atelier musique (Control Room › Créer › Atelier, onglet Vidéos) :
+1. Depuis `studio/beepmelody/episodes/` : `python3 dump_events.py <module> "<titre anglais>" <outbox>/score.json`
+   (le module doit exposer EV ; START/DUR/NAMES et BEAT sont lus s'ils existent).
+2. Envoie `<outbox>/score.json` en asset de l'appli (Artifact, action publish, url = l'appli, asset: true, file_path — un fichier JSON part seul dans son appel).
+   La vidéo d'aperçu est le `stems/preview/proxy.mp4` déjà envoyé pour la Banque (réutilise son url).
+3. Écris `atelier_videos/<slug>` = {title, channel:"BeepMelody", kind:"short"|"format long", json:"/_blob/…", video:"/_blob/…", duration, at:<UTC ISO>}.
+Si une étape échoue, continue la production et signale-le dans le body de la carte de validation.
