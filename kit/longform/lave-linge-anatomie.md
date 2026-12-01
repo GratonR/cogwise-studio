@@ -53,4 +53,6 @@ Repère : on se place face à la machine, on la regarde d'en haut.
 - **Séchante** : tout le système de séchage est **en haut à droite** (sommet droit).
   Le **tunnel de chauffe entre dans la manchette en diagonale, par le haut droit** ;
   le **condenseur longe l'arrière et redescend**, **à gauche de la poulie vu de derrière** (= côté droit vu de face).
-- Pressostat : position non précisée (à demander).
+- **Carte de commande** : **dans le bandeau, juste derrière les boutons** ; une carte **plate et fine** cachée derrière le bandeau.
+- **Côté droit** (vu de face) : la carte de commande dans le bandeau, puis les **petits éléments** :
+  le **pressostat** (petit, en général **à droite**), parfois une **carte de puissance** ou un **inverter** (onduleur du moteur).
