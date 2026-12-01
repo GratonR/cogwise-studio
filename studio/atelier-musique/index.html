@@ -49,6 +49,10 @@ input[type=range]{accent-color:var(--hot);width:100%}
 .hist button{min-height:32px;font-size:13px;font-weight:400;border-color:var(--line)}
 .hist button[aria-current]{border-color:var(--hot);color:var(--hot)}
 .note{font-size:13px;color:var(--mute)}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);cursor:pointer}
+.drop.on{border-color:var(--hot);color:var(--ink)}
+.drop img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
+.drop button{min-height:36px;font-size:14px;margin-left:auto}
 @media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:280px}.sl{grid-template-columns:90px minmax(0,1fr) 70px}}
 </style>
 
@@ -68,6 +72,7 @@ input[type=range]{accent-color:var(--hot);width:100%}
     <div class="card">
       <h3>Composer</h3>
       <textarea id="prompt">Un thème chiptune mélancolique qui monte vers un drop, comme une planète qui chauffe.</textarea>
+      <label class="drop" id="drop" hidden><img id="thumb" alt="Image jointe" hidden><span id="droptxt">Colle une image (Ctrl+V), glisse-la ici ou clique : Claude compose la musique de l'image.</span><input type="file" id="img" accept="image/*" hidden><button type="button" id="rmimg" hidden>Retirer</button></label>
       <div class="chips" id="presets"></div>
       <div class="sl"><span>Énergie</span><input type="range" id="s-energy" min="0" max="100" value="60"><span id="v-energy"></span></div>
       <div class="sl"><span>Tension</span><input type="range" id="s-tension" min="0" max="100" value="55"><span id="v-tension"></span></div>
@@ -264,14 +269,21 @@ function intent(){
 Énergie ${e}/100, tension ${t}/100, couleur ${l}/100 (0 = sombre/mineur, 100 = lumineux/majeur). Durée visée : environ ${d} secondes (durée = mesures × 4 × 60 / bpm).`;
 }
 let SAMPLE = null;
-async function ask(input, statusEl, label){
+async function ask(input, statusEl, label, extra){
   if (!SAMPLE){ statusEl.textContent = "Claude n'est pas joignable sur cet écran : ouvre la page depuis ton compte."; statusEl.className = "status err"; return; }
   const btns = [$("compose"), $("apply")]; btns.forEach(b => b.disabled = true); statusEl.className = "status"; statusEl.textContent = "Claude écrit la partition…";
-  try { const s = await SAMPLE.json(input, {modelTier: "default"}); load(s, label); statusEl.textContent = "Prêt : appuie sur ▶."; }
+  try { const s = await SAMPLE.json(input, Object.assign({modelTier: "default"}, extra || {})); load(s, label); statusEl.textContent = "Prêt : appuie sur ▶."; }
   catch (e){ statusEl.className = "status err"; statusEl.textContent = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans une minute." : e && e.code === "not_granted" ? "Accès à Claude refusé pour cette page." : "La partition n'a pas pu être lue. Réessaie, ou simplifie la demande."; }
   btns.forEach(b => b.disabled = false);
 }
-$("compose").onclick = () => ask(SPEC + "\n\n" + intent(), $("cstat"), ($("prompt").value.trim() || "composition").slice(0, 24));
+let IMG = null;
+function setImg(file){ if (!file || !/^image\//.test(file.type)) return; IMG = file; const u = URL.createObjectURL(file); $("thumb").src = u; $("thumb").hidden = false; $("rmimg").hidden = false; $("drop").classList.add("on"); $("droptxt").textContent = "Image jointe : la musique partira de son ambiance, de ses couleurs et de sa lumière."; }
+$("img").onchange = e => setImg(e.target.files[0]);
+$("rmimg").onclick = e => { e.preventDefault(); IMG = null; $("thumb").hidden = true; $("rmimg").hidden = true; $("drop").classList.remove("on"); $("img").value = ""; $("droptxt").textContent = "Colle une image (Ctrl+V), glisse-la ici ou clique : Claude compose la musique de l'image."; };
+$("drop").addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("on"); });
+$("drop").addEventListener("drop", e => { e.preventDefault(); setImg(e.dataTransfer.files[0]); });
+document.addEventListener("paste", e => { if ($("drop").hidden) return; const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith("image/")); if (it){ e.preventDefault(); setImg(it.getAsFile()); } });
+$("compose").onclick = () => ask(SPEC + "\n\n" + intent() + (IMG ? "\nUne image est jointe : compose LA MUSIQUE DE CETTE IMAGE. Lis son ambiance, ses couleurs, sa lumière, son mouvement et ce qu'elle raconte, et traduis-les en tempo, gamme, arrangement et mélodie. La demande écrite et les curseurs nuancent l'image. Donne au morceau un titre inspiré de l'image." : ""), $("cstat"), IMG ? "image" : ($("prompt").value.trim() || "composition").slice(0, 24), IMG ? {images: [IMG]} : null);
 function tweak(txt){ if (!txt.trim()) { $("tweak").focus(); return; }
   ask(SPEC + "\n\nVoici la partition actuelle :\n" + JSON.stringify(SCORE) + "\n\nModifie-la selon cette demande de Guillaume (il n'est pas musicien, interprète en musicien) : " + txt + "\nGarde tout ce que la demande ne concerne pas.", $("tstat"), txt.slice(0, 24)); }
 $("apply").onclick = () => tweak($("tweak").value);
@@ -300,6 +312,6 @@ $("rec").onclick = () => {
 };
 
 load(DEMO, "démo");
-(async () => { if (!window.claude) { $("rec").hidden = true; $("json").hidden = true; return; } SAMPLE = await claude.use("sample"); DL = await claude.use("downloads"); if (!DL){ $("rec").hidden = true; $("json").hidden = true; } })();
+(async () => { if (!window.claude) { $("rec").hidden = true; $("json").hidden = true; return; } SAMPLE = await claude.use("sample"); DL = await claude.use("downloads"); try { const lim = SAMPLE && await SAMPLE.limits(); if (lim && lim.images) $("drop").hidden = false; } catch (_) {} if (!DL){ $("rec").hidden = true; $("json").hidden = true; } })();
 }
 </script>
