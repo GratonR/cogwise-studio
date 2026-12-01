@@ -1,4 +1,4 @@
-# Lave-vaisselle : anatomie de référence (patron des dessins) — PROVISOIRE, à valider par Guillaume
+# Lave-vaisselle : anatomie de référence (patron des dessins) — validé par Guillaume le 1er déc. 2026
 
 Source : Guillaume, technicien électroménager (1er décembre 2026), et ses 2 photos du dessous
 (`lave-vaisselle/ref/`). Les photos ne servent que de patron ; elles n'apparaissent jamais à l'écran.
@@ -20,6 +20,8 @@ Source : Guillaume, technicien électroménager (1er décembre 2026), et ses 2 p
 - **Bac de fond** avec **flotteur anti-fuite** (aquastop).
 - **Carte de puissance** sur le côté (récente).
 
-## À confirmer par Guillaume
-- Le « répartiteur » du côté = le bloc plastique sur le flanc (eau qui entre, coupure anti-retour, compteur) ?
-- La vanne qui alterne bras du bas / bras du haut (« aiguillage ») : sous le puisard, à côté de la pompe ?
+## Précisions (Guillaume, 1er déc. 2026)
+- **Répartiteur** : sur un flanc, droit ou gauche selon les modèles (pas de règle) ; plus souvent à **gauche** vu de face.
+- **Aiguillage** = le **moteur d'aspersion**, au niveau du **puisard** (« **bol hydraulique** ») : un petit moteur qui obstrue les buses en alternance,
+  pour envoyer l'eau vers le bras du haut puis celui du bas (ou l'inverse), à des puissances différentes.
+- Placement des dessins validé tel quel.
