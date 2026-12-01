@@ -1,0 +1,24 @@
+{
+ "id": "co-alarm-cell-20261201-093210",
+ "slug": "co-alarm-cell",
+ "beats": [
+  "Your carbon monoxide alarm hides a tiny battery that only works in poisoned air.",
+  "The gas has no smell and no color, so the sensor uses it as fuel.",
+  "The sensor is a cell the size of a fingertip: two electrodes, with acid between.",
+  "Room air seeps in through a pinhole that sets how much gas gets in.",
+  "On the top electrode, carbon monoxide reacts with water and becomes carbon dioxide.",
+  "That frees two electrons per molecule. They escape into the wire.",
+  "At the bottom, oxygen from the air takes them back and makes water.",
+  "More gas, more current: about two billionths of an amp per part per million.",
+  "By U.S. rules, seventy parts per million must trigger it within four hours.",
+  "Four hundred parts per million, within fifteen minutes.",
+  "In November, over two hundred ten thousand plug-in alarms were recalled because they might stay silent.",
+  "Poison in, electricity out. No gas, no current, no alarm.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-12-01T09:32:10+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
