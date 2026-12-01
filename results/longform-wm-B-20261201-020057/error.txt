@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\guill\Claude\voix-locale\atelier_voix.py", line 133, in run_remote
+    gh_put(f"results/{jid}/voice.flac", buf.getvalue(), f"voix {jid}")
+  File "C:\Users\guill\Claude\voix-locale\atelier_voix.py", line 106, in gh_put
+    if st not in (200, 201): raise RuntimeError(f"GitHub PUT {path} -> {st} {r}")
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: GitHub PUT results/longform-wm-B-20261201-020057/voice.flac -> 409 {"message":"is at cbd713291101a4121ea3c0b536fbdeeb59ec2957 but expected bf4a8d3161d86504835cc93d75f801060a586493","documentation_url":"https://docs.github.com/rest/repos/contents#create-or-update-file-contents","status":"409"}
