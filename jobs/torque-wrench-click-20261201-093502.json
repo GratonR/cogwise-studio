@@ -1,0 +1,24 @@
+{
+ "id": "torque-wrench-click-20261201-093502",
+ "slug": "torque-wrench-click",
+ "beats": [
+  "This torque wrench gives way on purpose the moment your bolt is tight.",
+  "That click is its head tipping over and hitting the inside of the tube.",
+  "Inside, the head swings on a pin, with a short arm reaching into the tube.",
+  "Behind it, a big coil spring pushes a steel plunger toward that arm.",
+  "Trapped between the two sits a small square block, held perfectly straight.",
+  "Twisting the grip screws in and squeezes the spring harder. That's your setting.",
+  "Winter tires going on? Many cars want about one hundred ten newton meters, eighty foot-pounds.",
+  "Now pull. The nut resists, and the arm leans harder and harder on the block.",
+  "Below the setting, the spring wins, and nothing moves.",
+  "At the setting, the block tips over, the arm swings free, and smacks the tube: click.",
+  "That's only a signal: keep pulling, and the nut keeps getting tighter.",
+  "A spring sets the limit, a little block gives way, and the click says stop.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-12-01T09:35:02+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
