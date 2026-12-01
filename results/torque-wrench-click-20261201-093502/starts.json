@@ -1,0 +1,30 @@
+{
+ "id": "torque-wrench-click-20261201-093502",
+ "beat_starts": [
+  0.15,
+  5.259,
+  10.164,
+  15.588,
+  20.568,
+  25.261,
+  30.904,
+  38.327,
+  43.948,
+  47.766,
+  54.32,
+  58.606,
+  64.979
+ ],
+ "duration": 68.971,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-01T10:36:47",
+ "seconds": 47.7
+}
