@@ -1,11 +1,12 @@
-"""BEEPMELODY — EVERY WORLD CUP SHOOTOUT SINCE 1982. All 39 men's World Cup penalty shoot-outs (1982 -> 2026),
-360 kicks, kick by kick, in the order they were taken (wc_shootouts.csv, built by wc_shootouts_data.py, 2 sources each).
-Every kick = one 16th note at 148 BPM. The team that kicks first is the low voice (cyan), the other the high voice (amber):
-each team's n-th kick climbs one step up the current chord, so a shoot-out is a rising call-and-response.
-A miss (saved / wide / woodwork) = a WRONG note (detuned cluster a semitone either side). Before the last kick of every
-shoot-out the whole band stops for one beat (the held breath), then: scored = chord stab + crowd roar, missed = sour hit.
-Refrain: every time Spain or the Netherlands go out (4 times each), the same three falling notes.
-Scene: night stadium, black screen, floodlit goal; TV-style shoot-out card; at the bottom a wall of all 360 kicks.
+"""BEEPMELODY — WORLD CUP SEMIS & FINALS ON PENALTIES (rework v2, 2026-12-01: "too fast, too many dates, music not hype").
+The 8 men's World Cup semi-finals and finals decided on penalties (1982 -> 2026; none in 2026), 72 kicks, kick by kick,
+in the order they were taken (subset of wc_shootouts.csv, built by wc_shootouts_data.py, 2 sources each).
+Every kick = one BEAT at 128 BPM (0.47 s, was a 16th at 148). Four-on-the-floor stadium house in E minor (Em-C-G-D).
+The team that kicks first is the brass voice (cyan), the other the bell voice (amber): each team's n-th kick climbs one
+step up the current chord, so a shoot-out is a rising call-and-response. A miss = a WRONG note (detuned cluster).
+Before the last kick: the band drops out for 2 beats, snare roll + riser (the build), then the drop: scored = stab + crash
++ crowd, missed = boom. Refrain: every time France go out (3 times), the same three falling notes.
+Scene: night stadium, floodlit goal; TV-style shoot-out card; at the bottom a wall, one row per shoot-out.
 
     python3 wc_shootouts.py info out | preview out <scene>:<s> ... | at out <T> ... | audio out/music.wav | render out | final out x.mp4
 """
@@ -25,9 +26,12 @@ from wc_shootouts_data import NAME
 FXK = float(os.environ.get("PI_FX", "0.8"))
 
 # ================= data =================
-K = list(csv.DictReader(open(os.path.join(HERE, "wc_shootouts.csv"))))
+ROUNDS = ("SEMI-FINAL", "FINAL")
+K = [k for k in csv.DictReader(open(os.path.join(HERE, "wc_shootouts.csv"))) if k["round"] in ROUNDS]
+_ren = {}
 for k in K:
     for f in ("so", "kick", "n_kicks", "score_a", "score_b", "decisive"): k[f] = int(k[f])
+    k["so_all"] = k["so"]; k["so"] = _ren.setdefault(k["so_all"], len(_ren) + 1)
 NSO = max(k["so"] for k in K); N = len(K)
 SO = []
 for i in range(1, NSO + 1):
@@ -44,28 +48,27 @@ for s in SO:                                     # team kick index (0-based) for
         k["ss"] = k["score_b"] if s["first"] == s["a"] else k["score_a"]
 NMISS = sum(k["outcome"] != "s" for k in K)
 
-# ================= timeline: 1 kick = one 16th note at 148 BPM =================
-BPM = 148.0; BEAT = 60.0 / BPM; S = BEAT / 4                 # 0.1014 s
-G = 4                                                       # held breath before the last kick: one beat of silence
-INTRO_SL = 16
-REFRAIN = ("ESP", "NED")
+# ================= timeline: 1 kick = one beat at 128 BPM =================
+# slot unit = one 8th note (half a beat); every kick sits on a beat (2 slots)
+BPM = 128.0; BEAT = 60.0 / BPM; S = BEAT / 2                 # 0.234 s
+KS = 2                                                      # slots per kick (one beat)
+G = 4                                                       # the build before the last kick: 2 beats
+PRE = 4                                                     # 2 beats to show who's up next (not for the 1st)
+INTRO_SL = 4                                                # 2 beats of title
+REFRAIN = ("FRA",)
 slot = INTRO_SL
 for j, s in enumerate(SO):
     s["start"] = slot
+    if j: slot += PRE
     for q, k in enumerate(s["kicks"]):
         if k["decisive"]: slot += G
-        k["slot"] = slot; k["t"] = slot * S; slot += 1
+        k["slot"] = slot; k["t"] = slot * S; slot += KS
     s["dec_t"] = s["kicks"][-1]["t"]
     s["loser_refrain"] = s["b"] in REFRAIN
-    pad = 1
-    if s["loser_refrain"]: pad += 3
-    if s["round"] == "FINAL": pad += 4
-    if (s["year"], s["a"]) in (("1982", "FRG"), ("2006", "UKR"), ("2022", "CRO")) and s["b"] in ("FRA", "SUI", "BRA"): pad += 3
-    if j + 1 < len(SO) and SO[j + 1]["year"] != s["year"]: pad += 2
-    slot += pad
+    slot += 4 if s["round"] != "FINAL" else 10              # after the last kick: 3 beats, 6 for a final
     s["end"] = slot
 DATA_END_SL = slot
-OUTRO_SL = 64
+OUTRO_SL = 24
 TOTAL_SL = DATA_END_SL + OUTRO_SL
 INTRO = INTRO_SL * S; T_END = DATA_END_SL * S; TOTAL = TOTAL_SL * S
 KT = [k["t"] for k in K]
@@ -92,9 +95,9 @@ for s in SO:
         r = REC.setdefault(tm, [0, 0]); r[0 if w else 1] += 1; s["rec"][tm] = tuple(r)
 
 # ================= music plan =================
-PROG = [(2, (2, 5, 9)), (10, (10, 2, 5)), (7, (7, 10, 2)), (9, (9, 1, 4))]   # Dm  Bb  Gm  A  (1 bar each)
-def chord_at(sl): return PROG[(sl // 16) % 4]
-def ladder(pcs, base=50, n=10):
+PROG = [(4, (4, 7, 11)), (0, (0, 4, 7)), (7, (7, 11, 2)), (2, (2, 6, 9))]   # Em  C  G  D  (1 bar each)
+def chord_at(sl): return PROG[(sl // 8) % 4]
+def ladder(pcs, base=55, n=10):
     out, m = [], base
     while len(out) < n:
         if m % 12 in pcs: out.append(m)
@@ -102,61 +105,67 @@ def ladder(pcs, base=50, n=10):
     return out
 def kick_note(k):
     root, pcs = chord_at(k["slot"]); L = ladder(pcs)
-    return L[min(k["ti"] + (0 if k["voice"] == 0 else 3), len(L) - 1)]
+    return L[min(k["ti"], 4) + k["voice"]]
 EV = []
 def ev(t, kind, **kw): EV.append((t, kind, kw))
 GAPS = [(s["dec_t"] - G * S, s["dec_t"]) for s in SO]
 def muted(x): return any(a - 1e-6 <= x < b - 1e-6 for a, b in GAPS)
+H = S / 2                                                   # 16th note
+def bass_m(root): return 28 + (root - 4) % 12                # E1.. range
 def build():
-    ev(0.0, "riser", d=INTRO - 0.02, v=0.08)
-    for sl in range(0, TOTAL_SL - 16):
-        t = sl * S; root, pcs = chord_at(sl); p = sl % 16
-        if sl < INTRO_SL:
-            if p in (0, 8): ev(t, "kick", v=0.14)
-            if p % 4 == 2: ev(t, "hat", v=0.02)
-            continue
+    ev(0.0, "riser", d=INTRO - 0.02, v=0.10)
+    ev(0.0, "kick", v=0.22); ev(0.0, "crash", v=0.06); ev(BEAT, "kick", v=0.22)
+    for q in range(8): ev(q * (INTRO / 8), "snare", v=0.03 + 0.012 * q)
+    for sl in range(INTRO_SL, DATA_END_SL + 16):
+        t = sl * S; root, pcs = chord_at(sl); p = sl % 8            # p: 8th within the bar
         if muted(t): continue
-        if sl < DATA_END_SL:
-            if p in (0, 6, 8): ev(t, "kick", v=0.20)
-            if p in (4, 12): ev(t, "clap", v=0.06)
-            if p % 2 == 0: ev(t, "hat", v=0.012 if p % 4 else 0.02)
-            if p % 2 == 0: ev(t, "bass", m=26 + (root - 2) % 12 + (12 if p % 4 == 2 else 0), v=0.08)
-            if p == 0: ev(t, "pad", m=root, pcs=pcs, d=16 * S, v=0.020)
-        else:                                               # outro: full band, then the final chord
-            q = sl - DATA_END_SL
-            if q < 48:
-                if p in (0, 6, 8): ev(t, "kick", v=0.22)
-                if p in (4, 12): ev(t, "clap", v=0.07)
-                if p % 2 == 0: ev(t, "hat", v=0.02)
-                if p % 2 == 0: ev(t, "bass", m=26 + (root - 2) % 12 + (12 if p % 4 == 2 else 0), v=0.09)
-                if p == 0: ev(t, "pad", m=root, pcs=pcs, d=16 * S, v=0.03)
+        out = sl >= DATA_END_SL
+        g = 1.12 if out else 1.0
+        if p % 2 == 0: ev(t, "kick", v=0.22 * g)                   # four on the floor
+        if p in (2, 6): ev(t, "clap", v=0.075 * g)                 # 2 and 4
+        if p % 2 == 1: ev(t, "ohat", v=0.030 * g)                  # offbeat open hat
+        ev(t, "hat", v=0.010); ev(t + H, "hat", v=0.007)           # 16th hats
+        if p % 2 == 1: ev(t, "bass", m=bass_m(root) + 12 * (p in (3, 7)), v=0.10 * g)   # pumping offbeat bass
+        if p == 0: ev(t, "pad", m=root, pcs=pcs, d=8 * S, v=0.022 * g)
+        if p == 0 and (sl // 8) % 4 == 3 and not out:              # little fill into every 4th bar
+            for r in range(4): ev(t + 4 * S + r * H, "snare", v=0.03 + 0.01 * r)
     for s in SO:
+        b0 = s["dec_t"] - G * S
+        for r in range(8):                                          # the build: 16th snare roll, rising
+            ev(b0 + r * H, "snare", v=0.035 + 0.012 * r)
+        for r in range(8):                                          # then 32nds on the last beat
+            ev(b0 + 4 * H + r * H / 2, "snare", v=0.06 + 0.01 * r)
+        ev(b0, "riser", d=G * S, v=0.07)
         for k in s["kicks"]:
             m = kick_note(k); o = k["outcome"]
             if o == "s":
-                ev(k["t"], "note", m=m, voice=k["voice"], v=0.17 if not k["decisive"] else 0.22)
+                ev(k["t"], "note", m=m, voice=k["voice"], v=0.19 if not k["decisive"] else 0.24)
             else:
-                ev(k["t"], "sour", m=m, v=0.17 if not k["decisive"] else 0.22)
-                ev(k["t"], {"v": "thud", "p": "clang", "m": "whoosh"}[o], v=0.10)
+                ev(k["t"], "sour", m=m, v=0.19 if not k["decisive"] else 0.24)
+                ev(k["t"], {"v": "thud", "p": "clang", "m": "whoosh"}[o], v=0.11)
             if k["decisive"]:
                 root, pcs = chord_at(k["slot"])
                 if o == "s":
-                    ev(k["t"], "stab", m=root, pcs=pcs, v=0.12); ev(k["t"], "crash", v=0.09)
-                    ev(k["t"], "roar", d=1.1 if s["round"] != "FINAL" else 1.8, v=0.05)
+                    ev(k["t"], "stab", m=root, pcs=pcs, v=0.14); ev(k["t"], "crash", v=0.10)
+                    ev(k["t"], "roar", d=1.4 if s["round"] != "FINAL" else 2.8, v=0.06)
                 else:
-                    ev(k["t"], "boom", v=0.25); ev(k["t"], "groan", v=0.05)
-                ev(k["t"], "kick", v=0.24)
+                    ev(k["t"], "boom", v=0.26); ev(k["t"], "crash", v=0.07)
+                    ev(k["t"], "roar", d=1.4 if s["round"] != "FINAL" else 2.8, v=0.05)
+                ev(k["t"], "kick", v=0.26)
+                if s["round"] == "FINAL":                            # stadium horns for the champions
+                    for r, mm in enumerate((64, 64, 67, 64)):
+                        ev(k["t"] + (2 + r) * S, "horn", m=mm, d=S * 0.8, v=0.06)
         if s["loser_refrain"]:
-            t0 = s["dec_t"] + S
-            for q, mm in enumerate((69, 67, 65)):
-                ev(t0 + q * S * (1 if q < 2 else 1), "refrain", m=mm, d=S * (0.9 if q < 2 else 2.6), v=0.10)
-    # the drop: outro arpeggio on D minor, then the final chord
-    t0 = T_END + 16 * S
+            t0 = s["dec_t"] + 2 * S
+            for q, mm in enumerate((71, 69, 67)):
+                ev(t0 + q * S, "refrain", m=mm, d=S * (0.9 if q < 2 else 2.0), v=0.09)
+    # the drop: outro arpeggio on E minor, then the final chord
+    t0 = T_END + 8 * S
     for q, d in enumerate([0, 3, 7, 12, 15, 19, 24, 27]):
-        ev(t0 + q * 2 * S, "note", m=50 + d, voice=q % 2, v=0.15)
+        ev(t0 + q * S, "note", m=52 + d, voice=q % 2, v=0.16)
     ev(T_END, "crash", v=0.10); ev(t0, "crash", v=0.08)
-    ev(T_END + 48 * S, "stab", m=2, pcs=(2, 5, 9), v=0.14); ev(T_END + 48 * S, "kick", v=0.24)
-    ev(T_END + 48 * S, "roar", d=2.0, v=0.04)
+    ev(T_END + 16 * S, "stab", m=4, pcs=(4, 7, 11), v=0.15); ev(T_END + 16 * S, "kick", v=0.26)
+    ev(T_END + 16 * S, "roar", d=2.0, v=0.05)
     EV.sort(key=lambda e: e[0])
 build()
 BEATS = sorted(t for t, k, _ in EV if k == "kick")
@@ -237,26 +246,26 @@ def draw_kick(c, T):
         return
     k = K[i]; age = T - k["t"]; kc = VC[1 - k["voice"]]; o = k["outcome"]
     tx, ty = target(k); side = -1 if tx < 90 else 1
-    fly = min(1.0, age / 0.06)
+    fly = min(1.0, age / 0.14)
     bx = lerp(SPOT[0], tx, fly); by = lerp(SPOT[1] - 2, ty, fly) - 10 * math.sin(math.pi * fly) * (o == "m")
     if o == "v":
-        keeper(d, 90, GB - 1, kc, dive=min(1.0, age / 0.05), side=side, hold=fly >= 1)
+        keeper(d, 90, GB - 1, kc, dive=min(1.0, age / 0.12), side=side, hold=fly >= 1)
         if fly < 1: d.rectangle([bx - 1, by - 1, bx + 1, by + 1], fill=WHITE)
     else:
-        dv = 0.0 if o != "s" else min(1.0, age / 0.06) * 0.9
+        dv = 0.0 if o != "s" else min(1.0, age / 0.12) * 0.9
         keeper(d, 90, GB - 1, kc, dive=dv, side=-side)
         d.rectangle([bx - 1, by - 1, bx + 1, by + 1], fill=WHITE)
     if fly >= 1:
         if o == "s":                                           # net ripple
-            rr = 2 + age * 60
-            if age < 0.25: d.ellipse([tx - rr, ty - rr * 0.7, tx + rr, ty + rr * 0.7], outline=VC[k["voice"]])
+            rr = 2 + (age - 0.14) * 40
+            if age < 0.40: d.ellipse([tx - rr, ty - rr * 0.7, tx + rr, ty + rr * 0.7], outline=VC[k["voice"]])
         elif o == "p":                                         # spark on the woodwork
-            if age < 0.3:
+            if age < 0.4:
                 for q in range(6):
-                    ang = q * 1.047 + 0.3; sp = 3 + age * 40
+                    ang = q * 1.047 + 0.3; sp = 3 + (age - 0.14) * 30
                     d.point((tx + math.cos(ang) * sp, ty + math.sin(ang) * sp), fill=GOLD)
-        if o != "s" and age < 0.3 and k["decisive"]:
-            rr = 4 + age * 90; d.ellipse([90 - rr, 100 - rr * 0.6, 90 + rr, 100 + rr * 0.6], outline=RED)
+        if o != "s" and age < 0.45 and k["decisive"]:
+            rr = 4 + (age - 0.14) * 70; d.ellipse([90 - rr, 100 - rr * 0.6, 90 + rr, 100 + rr * 0.6], outline=RED)
 
 def draw_card(c, T):
     """TV shoot-out card: two rows of kicks, first kicker on top"""
@@ -282,23 +291,25 @@ def draw_card(c, T):
     if s["n"] > 10:
         d.line([74 + 4 * 13 + 6, y0 - 2, 74 + 4 * 13 + 6, y0 + 26], fill=INK2)
 
-WALL_X, WALL_Y, WCOLS, CELL = 18, 250, 36, 4
+WALL_X, WALL_Y, CELL, ROWH = 42, 244, 8, 5
 def draw_wall(c, T):
+    """one row per shoot-out, kicks in order (no dates: the HUD carries the year)"""
     d = c.a; W = c.t; i = kick_index(T)
-    d.rectangle([WALL_X - 3, WALL_Y - 3, WALL_X + WCOLS * CELL + 2, WALL_Y + 10 * CELL + 2], fill=PANEL)
-    for q in range(N):
-        x = WALL_X + (q % WCOLS) * CELL; y = WALL_Y + (q // WCOLS) * CELL
+    d.rectangle([WALL_X - 4, WALL_Y - 3, WALL_X + 12 * CELL + 1, WALL_Y + NSO * ROWH + 1], fill=PANEL)
+    for q, k in enumerate(K):
+        x = WALL_X + (k["kick"] - 1) * CELL; y = WALL_Y + (k["so"] - 1) * ROWH
         if q <= i:
-            col = GREEN if K[q]["outcome"] == "s" else RED
-            if q == i and T - K[q]["t"] < 0.08: col = WHITE
+            col = GREEN if k["outcome"] == "s" else RED
+            if q == i and T - k["t"] < 0.2: col = WHITE
         else:
             col = (22, 26, 36)
-        d.rectangle([x, y, x + 2, y + 2], fill=col)
+        d.rectangle([x, y, x + 5, y + 2], fill=col)
     n = i + 1; nm = sum(1 for q in range(n) if K[q]["outcome"] != "s")
-    text(W, 36, 588, f"KICKS {n}", fill=INK)
-    text(W, 180, 588, f"IN {n - nm}", fill=GREEN, align="c")
-    text(W, 324, 588, f"MISSED {nm}", fill=RED if nm else INK2, align="r")
-    text(W, 180, 610, "EVERY WORLD CUP PENALTY SHOOTOUT", fill=INK2, align="c")
+    text(W, 36, 574, f"KICKS {n}", fill=INK)
+    text(W, 180, 574, f"IN {n - nm}", fill=GREEN, align="c")
+    text(W, 324, 574, f"MISSED {nm}", fill=RED if nm else INK2, align="r")
+    text(W, 180, 597, "SEMI-FINALS & FINALS ON PENALTIES", fill=INK2, align="c")
+    text(W, 180, 615, "MEN'S WORLD CUP · SINCE 1982", fill=INK2, align="c")
 
 def hud(c, T):
     W = c.t; s = SO[so_index(T)]; i = kick_index(T)
@@ -319,6 +330,10 @@ def taker_line(c, T):
     W = c.t; s = SO[so_index(T)]; i = kick_index(T)
     if banner_so(T) is not None: return
     last = s["kicks"][-1]
+    if s["i"] > 1 and T < s["kicks"][0]["t"]:               # next up
+        text(W, 180, 286, f"{s['year']} {s['round']}", size=40, fill=GOLD, align="c")
+        text(W, 180, 330, f"{NAME[s['first']]} v {NAME[s['second']]}", fill=INK, align="c")
+        return
     if T >= last["t"] - G * S and T < last["t"]:            # held breath
         tag = "TO WIN IT" if last["outcome"] == "s" else "MUST SCORE"
         text(W, 180, 290, tag, size=40, fill=GOLD, align="c")
@@ -331,25 +346,20 @@ def taker_line(c, T):
 
 def ordinal(n): return {1: "1ST", 2: "2ND", 3: "3RD"}.get(n, f"{n}TH")
 BANNERS = {}
-for s in SO:
-    w, l = s["a"], s["b"]
-    if s["loser_refrain"]:
-        rw, rl = s["rec"][l]
-        BANNERS[s["i"]] = (f"{NAME[l]} OUT", f"{ordinal(rl)} SHOOTOUT LOSS · {rw} WIN" + ("" if rw == 1 else "S"), RED)
-    elif s["round"] == "FINAL":
-        BANNERS[s["i"]] = (f"{NAME[w]} WIN THE CUP", "ON PENALTIES", GOLD)
 SO_BY = {(s["year"], s["a"], s["b"]): s["i"] for s in SO}
-BANNERS[1] = ("THE FIRST ONE", "W. GERMANY BEAT FRANCE", GOLD)
+BANNERS[SO_BY[("1982", "FRG", "FRA")]] = ("THE FIRST ONE", "W. GERMANY BEAT FRANCE", GOLD)
+BANNERS[SO_BY[("1990", "ARG", "ITA")]] = ("HOSTS ITALY OUT", "2 SAVED · ARGENTINA THROUGH", RED)
+BANNERS[SO_BY[("1990", "FRG", "ENG")]] = ("WADDLE MISSES", "ENGLAND OUT", RED)
 BANNERS[SO_BY[("1994", "BRA", "ITA")]] = ("BAGGIO OVER THE BAR", "BRAZIL WIN THE CUP", GOLD)
-BANNERS[SO_BY[("2006", "UKR", "SUI")]] = ("SWITZERLAND: 0 OF 3", "UKRAINE THROUGH", RED)
+BANNERS[SO_BY[("1998", "BRA", "NED")]] = ("NETHERLANDS OUT", "2 SAVED · BRAZIL THROUGH", RED)
 BANNERS[SO_BY[("2006", "ITA", "FRA")]] = ("ITALY: 5 OF 5", "ITALY WIN THE CUP", GOLD)
-BANNERS[SO_BY[("2022", "CRO", "BRA")]] = ("CROATIA: 4 OF 4", "4 SHOOTOUTS · 4 WINS", GOLD)
-BANNERS[SO_BY[("2022", "ARG", "FRA")]] = ("ARGENTINA WIN THE CUP", "6TH SHOOTOUT WIN · 1 LOSS", GOLD)
-BANNERS[SO_BY[("2022", "MAR", "ESP")]] = ("SPAIN: 0 OF 3", "4TH SHOOTOUT LOSS · 1 WIN", RED)
+BANNERS[SO_BY[("2014", "ARG", "NED")]] = ("DUTCH OUT AGAIN", "2ND SEMI LOST ON PENS", RED)
+BANNERS[SO_BY[("2022", "ARG", "FRA")]] = ("ARGENTINA CHAMPIONS", "3 OF 3 IN SEMIS & FINALS", GOLD)
+BANNER_D = {s["i"]: (1.30 if s["round"] != "FINAL" else 2.70) for s in SO}
 def banner_so(T):
     """the shoot-out whose banner is on screen (it may linger into the first kicks of the next one)"""
     for s in SO[max(0, so_index(T) - 1): so_index(T) + 1][::-1]:
-        if s["i"] in BANNERS and 0.10 < T - s["dec_t"] < 1.25: return s
+        if s["i"] in BANNERS and 0.15 < T - s["dec_t"] < BANNER_D[s["i"]]: return s
     return None
 def banner(c, T):
     s = banner_so(T)
@@ -360,7 +370,7 @@ def banner(c, T):
     W.rectangle([180 - w / 2, yb, 180 + w / 2, yb + 62], fill=PANEL)
     W.rectangle([180 - w / 2, yb, 180 + w / 2, yb + 2], fill=col); W.rectangle([180 - w / 2, yb + 60, 180 + w / 2, yb + 62], fill=col)
     text(W, 180, yb + 4, tt, size=40, fill=col if col == RED else INK, align="c")
-    if a > 0.2: text(W, 180, yb + 40, sub, fill=col if col != RED else INK2, align="c")
+    if a > 0.35: text(W, 180, yb + 40, sub, fill=col if col != RED else INK2, align="c")
 
 def result_line(c, T):
     """after the last kick: who goes through"""
@@ -387,14 +397,14 @@ def sc_intro(t):
 def title(c, T):
     W = c.t
     W.rectangle([16, 12, 344, 112], fill=PANEL); W.rectangle([16, 12, 344, 13], fill=GOLD); W.rectangle([16, 111, 344, 112], fill=GOLD)
-    text(W, 180, 18, "EVERY WORLD CUP", size=40, fill=INK, align="c")
-    text(W, 180, 54, "SHOOTOUT SINCE 1982", size=40, fill=GOLD, align="c")
-    if T > 0.4: text(W, 180, 90, "39 SHOOTOUTS · 360 KICKS", fill=INK2, align="c")
+    text(W, 180, 18, "WORLD CUP SEMIS", size=40, fill=INK, align="c")
+    text(W, 180, 54, "& FINALS ON PENS", size=40, fill=GOLD, align="c")
+    if T > 0.3: text(W, 180, 90, f"ALL {NSO} SINCE 1982 · {N} KICKS", fill=INK2, align="c")
 
 def rules(c, T):
     W = c.t
-    if T > 0.5: text(W, 180, 276, "EVERY NOTE = ONE PENALTY", fill=INK, align="c")
-    if T > 1.0: text(W, 180, 298, "WRONG NOTE = MISSED", fill=RED, align="c")
+    if T > 0.3: text(W, 180, 276, "EVERY NOTE = ONE PENALTY", fill=INK, align="c")
+    if T > 0.8: text(W, 180, 298, "WRONG NOTE = MISSED", fill=RED, align="c")
     if T > 1.2: text(W, 196, 384, "< 11 M · 12 YD", fill=INK2)
 
 def sc_year(y):
@@ -403,27 +413,24 @@ def sc_year(y):
         last = s["kicks"][-1]
         dim = 0.35 if last["t"] - G * S <= T < last["t"] else 0.0
         c = frame_ctx(T, dim)
-        if T < SOT[1]: title(c, T)
+        if T < INTRO + 1.4: title(c, T)
         else: hud(c, T)
         if s["i"] == 1 and T < s["kicks"][-1]["t"] - G * S: rules(c, T)
         else:
             if not os.environ.get("WC_CLEAN"): taker_line(c, T); banner(c, T); result_line(c, T)
-        # year card when a new World Cup starts
-        a = T - SOT[[q["i"] for q in SO].index(SO[so_index(T)]["i"])]
-        first_of_year = s["i"] == 1 or SO[s["i"] - 2]["year"] != s["year"]
-        if first_of_year and s["i"] > 1 and 0 <= a < 0.45:
-            W = c.t; W.rectangle([100, 226, 260, 262], fill=PANEL); text(W, 180, 228, s["year"], size=40, fill=GOLD, align="c")
         return c
     return f
 
+OUT_REC = {tm: f"{w}-{l}" for tm, (w, l) in REC.items()}
+assert OUT_REC["ARG"] == "3-0" and OUT_REC["BRA"] == "2-0" and OUT_REC["FRG"] == "2-0" and OUT_REC["FRA"] == "0-3"
 def sc_outro(t):
     T = START["outro"] + t
     c = frame_ctx(T, 0.25); W = c.t
     W.rectangle([16, 12, 344, 392], fill=PANEL); W.rectangle([16, 12, 344, 14], fill=GOLD)
     text(W, 180, 20, f"{NSO} SHOOTOUTS", size=40, fill=INK, align="c")
-    text(W, 180, 58, "MEN'S WORLD CUP · 1982-2026", fill=INK2, align="c")
+    text(W, 180, 58, "WORLD CUP SEMIS & FINALS · 1982-2026", fill=INK2, align="c")
     rows = [(f"{N}", "KICKS TAKEN", INK), (f"{NMISS}", f"MISSED · {round(100 * NMISS / N)}%", RED),
-            ("4-0", "CROATIA NEVER LOST ONE", GOLD), ("6-1", "ARGENTINA", VC[0]), ("1-4", "SPAIN & NETHERLANDS", RED)]
+            (OUT_REC["ARG"], "ARGENTINA", GOLD), (OUT_REC["BRA"], "BRAZIL & W. GERMANY", VC[0]), (OUT_REC["FRA"], "FRANCE · LOST ALL 3", RED)]
     for j, (b, a, col) in enumerate(rows):
         if t > 0.3 + j * 0.45:
             y = 84 + j * 44
@@ -432,7 +439,7 @@ def sc_outro(t):
         text(W, 180, 310, "WHO CRACKED HARDEST?", size=40, fill=GOLD, align="c")
     if t > 3.6:
         text(W, 180, 352, "DATA: RSSSF · DFB · MATCH REPORTS", fill=INK2, align="c")
-        text(W, 180, 370, "W/L = SHOOTOUTS WON-LOST", fill=INK2, align="c")
+        text(W, 180, 370, "W-L = SHOOTOUTS WON-LOST", fill=INK2, align="c")
     return c
 
 SCENEFN = {"intro": sc_intro, "outro": sc_outro}
@@ -501,6 +508,14 @@ def render_audio(path):
         n = int(.9 * SR); tt = np.arange(n) / SR
         s = np.sin(2 * np.pi * f * tt) + .3 * np.sin(2 * np.pi * f * 2.0 * tt) * np.exp(-tt * 8) + .15 * np.sin(2 * np.pi * f * 3.01 * tt) * np.exp(-tt * 14)
         return lowpass(s * env(n, .003, dec), 5000)
+    def brass(f):                                  # first-kicker voice: punchy brass stab (2 detuned saws)
+        n = int(.45 * SR); tt = np.arange(n) / SR
+        s = sum(2 * ((f * d * tt) % 1) - 1 for d in (.996, 1.004)) / 2 + .4 * np.sin(2 * np.pi * f / 2 * tt)
+        fc = 600 + 2600 * np.exp(-tt * 14)
+        out = np.zeros(n); y = 0.0                 # one-pole filter with a falling cutoff (the "blat")
+        a = 1 - np.exp(-2 * np.pi * fc / SR)
+        for j in range(n): y += a[j] * (s[j] - y); out[j] = y
+        return out * env(n, .006, .16) * 1.3
     def sour(f):                                   # wrong note: detuned cluster a semitone either side, buzzy
         n = int(.6 * SR); tt = np.arange(n) / SR
         s = 0
@@ -527,7 +542,17 @@ def render_audio(path):
             nn = int(S * 1.8 * SR); tt = np.arange(nn) / SR
             put(t, v * lowpass(saw(mtof(kw["m"]), S * 1.8), 700) * np.exp(-tt * 7))
         elif k == "note":
-            f = mtof(kw["m"]); put(t, v * (marimba(f) if kw["voice"] == 0 else bell(f)))
+            f = mtof(kw["m"]); put(t, v * (brass(f) if kw["voice"] == 0 else 0.9 * bell(f)))
+        elif k == "snare":
+            nn = int(.16 * SR); tt = np.arange(nn) / SR
+            put(t, v * (bandpass(np.random.RandomState(int(t * 1013) % 99991).randn(nn), 1200, 7000) * np.exp(-tt * 26)
+                        + .6 * np.sin(2 * np.pi * 190 * tt) * np.exp(-tt * 35)))
+        elif k == "ohat": put(t, noise(.16, 11000, 22, int(t * 1021), 7000), v)
+        elif k == "horn":
+            dd = kw["d"]; nn = int(dd * SR); tt = np.arange(nn) / SR; s = 0
+            for mm in (kw["m"], kw["m"] + 7, kw["m"] - 12):
+                s = s + lowpass(saw(mtof(mm), dd, (.99, 1.0, 1.01)), 2400)
+            put(t, v * s / 2 * np.minimum(1, tt / .02) * np.clip((dd - tt) / .05, 0, 1))
         elif k == "sour": put(t, v * sour(mtof(kw["m"])))
         elif k == "thud":
             nn = int(.18 * SR); tt = np.arange(nn) / SR
@@ -575,7 +600,8 @@ def render_audio(path):
         k_ = int(dly * SR); out[k_:] += g * .55 * L[:-k_]
     L = .86 * L + .14 * lowpass(out, 4200)
     tt = np.arange(n) / SR; L *= np.clip((TOTAL + 1.6 - tt) / 1.4, 0, 1)
-    L = L / (np.max(np.abs(L)) + 1e-9) * 0.89
+    L = L / (np.percentile(np.abs(L), 99.95) + 1e-9)          # loud and punchy: soft limiter
+    L = np.tanh(1.1 * L) / np.tanh(1.1 * np.max(np.abs(L))) * 0.89
     st = np.stack([L, np.roll(L, int(.009 * SR)) * .97], 1)
     wavfile.write(path, SR, (st * 32767).astype(np.int16))
     print(path, round(n / SR, 2), "s")
