@@ -238,8 +238,23 @@ const BIP = (() => {
 
 </script>
 <script>
-/* Intégré au Control Room : la page est servie dans un cadre du Control Room (même origine) ; elle emprunte son runtime Claude (base, utilisateur, Claude, téléchargements). */
-(function(){ if (!window.claude){ try { if (window.parent !== window && window.parent.claude) window.claude = window.parent.claude; } catch(_){} } })();
+/* Intégré au Control Room : l'Atelier tourne dans un cadre ; il ne touche pas au runtime Claude directement (les objets d'un cadre
+   sont refusés par la base de l'autre). Il passe par un petit pont postMessage : le Control Room fait les appels (base, utilisateur,
+   Claude, téléchargements) pour lui et renvoie les résultats. Ouvert seul (pas dans un cadre), il utilise son propre runtime. */
+(function(){
+  if (window.parent === window) return;
+  let n = 0; const wait = new Map(), subs = new Map();
+  const call = (op, args) => new Promise((res, rej) => { const id = ++n; wait.set(id, { res, rej }); parent.postMessage({ am: 1, id, op, args }, "*"); });
+  addEventListener("message", e => { if (e.source !== parent || !e.data || e.data.am !== 2) return; const d = e.data;
+    if (d.snap){ const cb = subs.get(d.snap); if (cb){ if (d.err) cb[1] && cb[1](d.err); else cb[0]({ docs: d.docs.map(x => ({ id: x.id, exists: true, data: () => x.data })) }); } return; }
+    const w = wait.get(d.id); if (!w) return; wait.delete(d.id); d.error ? w.rej(Object.assign(new Error(d.error.message || d.error.code), d.error)) : w.res(d.result); });
+  const coll = path => ({ doc: id => ({ set: data => call("db.set", { path, id, data }), update: data => call("db.update", { path, id, data }), delete: () => call("db.delete", { path, id }) }),
+    onSnapshot: (cb, err) => { const sid = "s" + (++n); subs.set(sid, [cb, err]); parent.postMessage({ am: 1, op: "db.sub", args: { path, sid } }, "*"); return () => { subs.delete(sid); parent.postMessage({ am: 1, op: "db.unsub", args: { sid } }, "*"); }; } });
+  const API = { db: { collection: coll }, user: { id: () => call("user.id") },
+    sample: Object.assign((input, opts) => call("sample", { input, opts }), { json: (input, opts) => call("sample.json", { input, opts }), limits: () => call("sample.limits") }),
+    downloads: { save: o => call("dl.save", o) } };
+  window.claude = { use: async name => { try { return (await call("use", { name })) ? API[name] || null : null; } catch (_) { return null; } } };
+})();
 </script>
 <script>
 {
@@ -648,7 +663,7 @@ try { if (!localStorage.getItem("am-tour")) tour(0); } catch (_) { tour(0); }
   const [db, user, sample, dl] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("sample"), claude.use("downloads")]);
   SAMPLE = sample; DL = dl; if (!DL){ $("rec").hidden = true; $("json").hidden = true; }
   try { const lim = SAMPLE && await SAMPLE.limits(); if (lim && lim.images) $("drop").hidden = false; } catch (_) {}
-  if (!db || !user){ libNote("Sauvegarde indisponible sur cet écran : tes morceaux restent le temps de la visite."); return; }
+  if (!db || !user){ libNote("⚠ Sauvegarde indisponible : tes morceaux seront perdus en quittant. Exporte-les (Partition .json) ou ouvre l'Atelier dans sa propre page."); $("libnote").style.color = "#c0392b"; return; }
   let uid = null; try { uid = await user.id(); } catch (_) {}
   if (!uid){ libNote("Sauvegarde indisponible sur cet écran."); return; }
   DB = db; LIB = "data/users/" + uid;
