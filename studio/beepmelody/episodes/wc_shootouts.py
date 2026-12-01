@@ -1,5 +1,5 @@
 """BEEPMELODY — WORLD CUP SEMIS & FINALS ON PENALTIES (rework v2, 2026-12-01: "too fast, too many dates, music not hype").
-The 8 men's World Cup semi-finals and finals decided on penalties (1982 -> 2026; none in 2026), 72 kicks, kick by kick,
+The 8 men's World Cup semi-finals and finals decided on penalties (1982 -> 2022; none in 2026), 72 kicks, kick by kick,
 in the order they were taken (subset of wc_shootouts.csv, built by wc_shootouts_data.py, 2 sources each).
 Every kick = one BEAT at 128 BPM (0.47 s, was a 16th at 148). Four-on-the-floor stadium house in E minor (Em-C-G-D).
 The team that kicks first is the brass voice (cyan), the other the bell voice (amber): each team's n-th kick climbs one
@@ -180,18 +180,25 @@ RED = (255, 60, 70); GREEN = (90, 230, 120); GOLD = (255, 214, 90)
 GL, GR_, GT, GB = 36, 144, 74, 128                        # posts x, crossbar y, goal line y
 SPOT = (90, 196)
 
-_hr = lambda *a: (hash(a) & 0xffffffff) / 0xffffffff
+# real placement of every kick (wc_kick_placement.csv, sources per kick; "?" = not on record)
+PL = {(int(r["so_all"]), int(r["kick"])): r for r in csv.DictReader(open(os.path.join(HERE, "wc_kick_placement.csv")))}
+for k in K:
+    p = PL[(k["so_all"], k["kick"])]; k["pl"] = p
+    assert p["taker"][:4].lower() == k["taker"][:4].lower(), (p["taker"], k["taker"])
+SIDE_X = {"L": 52, "C": 90, "R": 128, "?": 90}
+HGT_Y = {"low": 121, "mid": 106, "high": 85, "?": 106}
 def target(k):
-    """decorative landing point of the ball (not data: only the outcome is data)"""
-    r1 = random.Random(f"{k['so']}-{k['kick']}"); o = k["outcome"]; side = -1 if r1.random() < 0.5 else 1
-    if o == "s": return (90 + side * r1.uniform(14, 46), r1.uniform(GT + 8, GB - 6))
-    if o == "v": return (90 + side * r1.uniform(8, 30), r1.uniform(GT + 14, GB - 8))
-    if o == "p":
-        if r1.random() < 0.4: return (r1.uniform(GL + 10, GR_ - 10), GT)
-        return (GL if side < 0 else GR_, r1.uniform(GT + 8, GB - 10))
-    if r1.random() < 0.5: return (r1.uniform(GL + 6, GR_ - 6), GT - r1.uniform(8, 18))
-    return ((GL - r1.uniform(6, 16)) if side < 0 else (GR_ + r1.uniform(6, 16)), r1.uniform(GT + 10, GB - 6))
-
+    """where the ball ends up, from the real placement (taker's view: L = left of the screen)"""
+    p = k["pl"]; x = SIDE_X[p["side"]]; y = HGT_Y[p["height"]]
+    if p["miss"] == "over": return (x if p["side"] != "?" else 90, GT - 34)
+    if p["miss"] == "wide": return ((GL - 14) if p["side"] == "L" else (GR_ + 14), y)
+    if p["miss"] == "bar": return (x + 6, GT + 1)
+    if p["save"] == "post_in": return (GL + 2, y)
+    return (x, y)
+def known(k): return k["pl"]["side"] != "?"
+def dive_of(k):
+    kp = k["pl"]["keeper"]
+    return {"L": -1, "R": 1}.get(kp, 0), kp
 def draw_stadium(c, T, dim=0.0):
     a = np.zeros((AH, AW, 3), np.float32); a[:] = BG
     yy = np.arange(AH)[:, None]
@@ -232,40 +239,99 @@ def keeper(d0, x, y, col, dive=0.0, side=1, hold=False):
         d.rectangle([cx - side * 11, cy - 1, cx - side * 7, cy + 2], fill=(30, 30, 40))
         if hold: d.rectangle([hx + side * 6, cy - 8, hx + side * 8, cy - 6], fill=WHITE)
 
+def ghost(col): return tuple(int(v * 0.45 + b * 0.55) for v, b in zip(col, BG))
+def taker(d, x, y, col, strike=0.0):
+    """small pixel taker seen from behind; strike 0..1 swings the leg"""
+    d.rectangle([x - 2, y - 11, x + 2, y - 5], fill=col)                  # shirt
+    d.rectangle([x - 1, y - 14, x + 1, y - 12], fill=(60, 40, 30))           # hair (back of head)
+    d.rectangle([x - 2, y - 4, x - 1, y], fill=(30, 30, 40))
+    lx = x + 1 + int(round(3 * strike)); ly = y - int(round(3 * strike))
+    d.rectangle([lx, ly - 4, lx + 1, ly], fill=(30, 30, 40))
+def keeper_at(d, k, age, kc, fly):
+    """keeper dives where he really went; '?' = not on record -> ghosted, stays on his line"""
+    sd, kp = dive_of(k); o = k["outcome"]; p = k["pl"]; tx, ty = target(k)
+    if kp == "?":
+        keeper(d, 90, GB - 1, ghost(kc)); return
+    if kp == "stay":
+        keeper(d, 90, GB - 1 - (1 if age < 0.2 else 0), kc); return
+    dv = min(1.0, age / 0.13)
+    if o == "v" or (p["side"] != "?" and sd == (-1 if tx < 90 else 1 if tx > 90 else 0)):
+        # went the right way: body travels toward the ball (reaches it on a save, falls just short on a goal)
+        reach = 1.0 if o == "v" else 0.72
+        bx = 90 + (tx - sd * 26 - 90) * reach; by = GB - 1 + (ty - (GB - 9)) * reach * 0.9
+        x = lerp(90, bx, dv); y = lerp(GB - 1, by, dv)
+        keeper(d, x, y, kc, dive=dv, side=sd, hold=False)
+    else:
+        keeper(d, lerp(90, 90 + sd * 12, dv), lerp(GB - 1, GB - 1 + (4 if p["height"] == "low" else -4), dv), kc, dive=dv, side=sd)
+
 def draw_kick(c, T):
     d = c.a; i = kick_index(T); s = SO[so_index(T)]
     live = i >= 0 and K[i]["so"] == s["i"]
     breath = s["dec_t"] - G * S + S <= T < s["dec_t"]
     if not live or breath:
-        # before the first kick of a shoot-out, or during the held breath: ball on the spot, keeper ready
         nxt = s["kicks"][-1] if live else s["kicks"][0]
         kc = VC[1 - nxt["voice"]]
         bob = int(round(math.sin(T * 18) * 1))
         keeper(d, 90 + bob, GB - 1, kc)
         d.rectangle([SPOT[0] - 1, SPOT[1] - 3, SPOT[0] + 1, SPOT[1] - 1], fill=WHITE)
+        taker(d, SPOT[0] - 5, SPOT[1] + 6, VC[nxt["voice"]])
         return
-    k = K[i]; age = T - k["t"]; kc = VC[1 - k["voice"]]; o = k["outcome"]
-    tx, ty = target(k); side = -1 if tx < 90 else 1
-    fly = min(1.0, age / 0.14)
-    bx = lerp(SPOT[0], tx, fly); by = lerp(SPOT[1] - 2, ty, fly) - 10 * math.sin(math.pi * fly) * (o == "m")
-    if o == "v":
-        keeper(d, 90, GB - 1, kc, dive=min(1.0, age / 0.12), side=side, hold=fly >= 1)
-        if fly < 1: d.rectangle([bx - 1, by - 1, bx + 1, by + 1], fill=WHITE)
+    k = K[i]; age = T - k["t"]; kc = VC[1 - k["voice"]]; o = k["outcome"]; p = k["pl"]
+    nxt = K[i + 1] if i + 1 < N and K[i + 1]["so"] == s["i"] else None
+    tx, ty = target(k)
+    FL = 0.15; fly = min(1.0, age / FL)
+    sx, sy = SPOT[0], SPOT[1] - 2
+    if p["miss"] == "over":
+        bx = lerp(sx, tx, fly); by = lerp(sy, ty, fly)
     else:
-        dv = 0.0 if o != "s" else min(1.0, age / 0.12) * 0.9
-        keeper(d, 90, GB - 1, kc, dive=dv, side=-side)
-        d.rectangle([bx - 1, by - 1, bx + 1, by + 1], fill=WHITE)
+        bx = lerp(sx, tx, fly); by = lerp(sy, ty, fly)
+    # after the flight: what really happened next
+    a2 = max(0.0, age - FL)
     if fly >= 1:
-        if o == "s":                                           # net ripple
-            rr = 2 + (age - 0.14) * 40
-            if age < 0.40: d.ellipse([tx - rr, ty - rr * 0.7, tx + rr, ty + rr * 0.7], outline=VC[k["voice"]])
-        elif o == "p":                                         # spark on the woodwork
-            if age < 0.4:
-                for q in range(6):
-                    ang = q * 1.047 + 0.3; sp = 3 + (age - 0.14) * 30
-                    d.point((tx + math.cos(ang) * sp, ty + math.sin(ang) * sp), fill=GOLD)
+        if o == "v" and p["save"] == "legs":                       # Pearce: off the legs, back upfield
+            bx = tx + a2 * 20; by = ty + a2 * 420
+        elif o == "v" and p["save"] == "body":                     # Serena: blocked by the body, drops in front
+            bx = tx; by = ty + min(a2, 0.1) * 200
+        elif o == "v":                                             # parried / tipped out, away from goal
+            sd = -1 if tx < 90 else 1
+            bx = tx + sd * a2 * 140; by = ty + a2 * 160
+        elif p["miss"] == "bar":                                   # Trezeguet: bar, down, out
+            bx = tx; by = ty + min(a2, 0.12) * 330 - max(0, a2 - 0.12) * 80
+        elif p["miss"] == "over":
+            by = ty - a2 * 120
+        elif p["miss"] == "wide":
+            bx = tx - a2 * 60; by = ty - a2 * 10
+        elif p["save"] == "post_in":                               # Romario: in off the post
+            bx = tx + min(a2, 0.06) * 160; by = ty + min(a2, 0.06) * 60
+    keeper_at(d, k, age, kc, fly)
+    # the taker: strikes, then walks off; the next one steps up near the end of the beat
+    if age < 0.36:
+        taker(d, SPOT[0] - 4 + int(min(age, 0.05) * 60), SPOT[1] + 5, VC[k["voice"]], strike=min(1.0, age / 0.05))
+    elif nxt is not None:
+        taker(d, SPOT[0] - 5, SPOT[1] + 6, VC[nxt["voice"]])
+    if -4 < by < AH: d.rectangle([bx - 1, by - 1, bx + 1, by + 1], fill=WHITE if known(k) or fly < 1 else (200, 200, 200))
+    if fly >= 1:
+        if o == "s" and age < 0.42:                                # net ripple at the real spot
+            rr = 2 + a2 * 40
+            d.ellipse([tx - rr, ty - rr * 0.7, tx + rr, ty + rr * 0.7], outline=VC[k["voice"]])
+        elif (p["miss"] == "bar" or p["save"] == "post_in") and age < 0.42:
+            for q in range(6):
+                ang = q * 1.047 + 0.3; sp = 3 + a2 * 30
+                d.point((tx + math.cos(ang) * sp, ty + math.sin(ang) * sp), fill=GOLD)
         if o != "s" and age < 0.45 and k["decisive"]:
-            rr = 4 + (age - 0.14) * 70; d.ellipse([90 - rr, 100 - rr * 0.6, 90 + rr, 100 + rr * 0.6], outline=RED)
+            rr = 4 + a2 * 70; d.ellipse([90 - rr, 100 - rr * 0.6, 90 + rr, 100 + rr * 0.6], outline=RED)
+
+def unknown_note(c, T):
+    """honesty line: when the side or the keeper's dive of this kick is not on record"""
+    i = kick_index(T)
+    if i < 0 or not (0 <= T - K[i]["t"] < BEAT): return
+    k = K[i]; s = SO[so_index(T)]
+    if k["so"] != s["i"] or banner_so(T) is not None: return
+    p = k["pl"]
+    if p["side"] == "?": msg = "SIDE NOT ON RECORD"
+    elif p["keeper"] == "?": msg = "KEEPER'S DIVE NOT ON RECORD"
+    else: return
+    text(c.t, 180, 262, msg, fill=INK2, align="c")
 
 def draw_card(c, T):
     """TV shoot-out card: two rows of kicks, first kicker on top"""
@@ -417,7 +483,7 @@ def sc_year(y):
         else: hud(c, T)
         if s["i"] == 1 and T < s["kicks"][-1]["t"] - G * S: rules(c, T)
         else:
-            if not os.environ.get("WC_CLEAN"): taker_line(c, T); banner(c, T); result_line(c, T)
+            if not os.environ.get("WC_CLEAN"): taker_line(c, T); banner(c, T); result_line(c, T); unknown_note(c, T)
         return c
     return f
 
@@ -428,7 +494,7 @@ def sc_outro(t):
     c = frame_ctx(T, 0.25); W = c.t
     W.rectangle([16, 12, 344, 392], fill=PANEL); W.rectangle([16, 12, 344, 14], fill=GOLD)
     text(W, 180, 20, f"{NSO} SHOOTOUTS", size=40, fill=INK, align="c")
-    text(W, 180, 58, "WORLD CUP SEMIS & FINALS · 1982-2026", fill=INK2, align="c")
+    text(W, 180, 58, "WORLD CUP SEMIS & FINALS · 1982-2022", fill=INK2, align="c")
     rows = [(f"{N}", "KICKS TAKEN", INK), (f"{NMISS}", f"MISSED · {round(100 * NMISS / N)}%", RED),
             (OUT_REC["ARG"], "ARGENTINA", GOLD), (OUT_REC["BRA"], "BRAZIL & W. GERMANY", VC[0]), (OUT_REC["FRA"], "FRANCE · LOST ALL 3", RED)]
     for j, (b, a, col) in enumerate(rows):
