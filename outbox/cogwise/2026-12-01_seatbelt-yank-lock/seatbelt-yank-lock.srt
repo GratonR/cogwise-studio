@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:05,128
+Pull your seat belt slowly, it slides out. Yank it, and it locks.
+
+2
+00:00:05,298 --> 00:00:10,169
+That lock comes from a tiny weight inside, flung outward by speed.
+
+3
+00:00:10,339 --> 00:00:14,341
+Open the reel by your shoulder: the belt is wound on a spool.
+
+4
+00:00:14,511 --> 00:00:18,640
+Bolted to that spool is a steel gear with slanted teeth.
+
+5
+00:00:18,810 --> 00:00:23,545
+Beside it waits a red pawl, a hook that can drop into those teeth.
+
+6
+00:00:23,715 --> 00:00:29,212
+And riding on the gear is a weighted arm, held in by a small spring.
+
+7
+00:00:29,382 --> 00:00:35,144
+Pull slowly: the spool turns gently, the spring wins, and the arm stays tucked in.
+
+8
+00:00:35,314 --> 00:00:40,991
+Yank it: the spool spins fast, and the weight swings out, like a kid on a merry-go-round.
+
+9
+00:00:41,161 --> 00:00:47,585
+It catches a toothed ring, and that ring shoves the red pawl into the gear. Locked.
+
+10
+00:00:47,755 --> 00:00:53,622
+By law, a sharp tug must lock it within twenty-five millimetres, one inch.
+
+11
+00:00:53,792 --> 00:00:57,745
+Let the belt slide back: the weight and pawl drop free again.
+
+12
+00:00:57,915 --> 00:01:03,207
+Slow pull, nothing moves. Fast yank, a flung weight locks your belt.
+
+13
+00:01:03,377 --> 00:01:09,290
+Cogwise: how things work. Follow for the next one!

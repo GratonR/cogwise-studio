@@ -1,0 +1,41 @@
+{
+  "duration": 69.333,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "seatbelt-yank-lock",
+  "title": "Yank your seat belt and it locks. Pull it slowly and it never does 🚗 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.298,
+    10.339,
+    14.511,
+    18.81,
+    23.715,
+    29.382,
+    35.314,
+    41.161,
+    47.755,
+    53.792,
+    57.915,
+    63.377
+  ]
+}
