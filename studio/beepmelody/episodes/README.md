@@ -73,3 +73,8 @@ Commandes : voir `../README.md` (`<ep>` = `altitude`).
 - Image : nuit de stade, écran noir, but éclairé, gardien pixel ; carte TV des tirs (1er tireur cyan en haut) ; mur des 360 tirs en bas ; un temps figé + zoom avant le dernier tir.
 - Son : 148 BPM, Dm–B♭–Gm–A, 1 tir = 1 double croche, marimba (1er tireur) / cloche (2e), raté = fausse note ; silence d'un temps avant chaque tir décisif ; refrain Espagne / Pays-Bas (1-4 chacun).
 - 71,2 s. Rendu : `python3 wc_shootouts.py audio|render|final` (moteur non modifié). Contrôle : `wc_shootouts_CONTROLE.md`.
+
+## enso (2026-12-01) — « Every El Niño since 1950 … and 2026 isn't done » (pitch Rédac v-p-mx40hoxp-2, mode autonome)
+- `enso.py` + `enso.csv` (built by `enso_data.py`) : ONI NOAA CPC, 1 note par hiver (NDJ) 1950→2025, puis 2026 = JAS (dernière saison publiée).
+- Titre du pitch (« this one broke the scale ») changé : dans l'ONI (3 mois), JAS 2026 = +2.16 < 1997 (+2.37) et 2015 (+2.59). Le record est QUOTIDIEN (+3.11 °C le 21 sept. 2026 vs +3.08 le 18 nov. 2015, Carbon Brief + TIME), montré comme tel. Fin : « will 2026 beat it? ».
+- DA claire (carte du Pacifique tropical + boîte Niño 3.4, graphe en barres), musique Dm7–Bbmaj7–Fmaj7–Cadd9 100 BPM, marimba/cloche/pluck, fin non résolue. 67,2 s. Contrôle : `enso_CONTROLE.md`.
