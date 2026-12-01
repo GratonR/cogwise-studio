@@ -20,3 +20,19 @@ Chaîne de fabrication (exemple : `lave-linge/`) :
    (Artifact publish, url = l'appli, asset: true) → champs `prev_h`, `prev_v`, `prev_x` = « /_blob/… ».
    `video`, `video_v`, `video_x` restent les URL raw GitHub (servent à la publication).
 Moteur : `engine/long_tpl.html` (barre d'étapes START→DONE, scènes, flux animés, cuve suspendue `float`, coupe `axe`).
+
+## Publier (programmer) un format long — toutes chaînes
+Déclencheur : message de la tâche qui commence par « FORMAT LONG » et contient « PUBLICATION » (bouton « Programmer la sortie »
+de la page Format long = le go de Guillaume). Vérifie le go dans la base : longform/<id> avec ok_h et ok_v à true et pub_req_at présent.
+Sans ça, ne publie rien (carte decision). Si longform/<id>.pub_ids existe déjà, le script saute ce qui est fait (rejouable).
+1. Écris dans longform/<id> le champ `pub` (anglais, voix de la chaîne : Cog pour Cogwise, Bip pour BeepMelody, jamais de mention d'IA) :
+   `{youtube: {title (≤ 100 car., PAS de #Shorts), description (accroche, sources s'il y a des données, chapitres « 0:00 … » si utiles),
+   tags[], playlist_id?}, captions: {facebook, instagram, tiktok, x}}` ; la légende X (≤ 250 car.) contient `{YT}`, remplacé par le lien YouTube.
+2. `python3 -I tools/publish_long.py --doc lf.json --shared keys.env --chan-keys <clés chaîne> --at <UTC ISO> [--yt-refresh …] --yt-category <27|28> --out result.json`
+   (lf.json = le champ data de longform/<id> avec pub ; heure de Paris → UTC avec zoneinfo). Cogwise : `--chan-keys keys.env --yt-refresh yt_token.txt --yt-category 27` ;
+   BeepMelody : `--chan-keys chan_keys.txt --yt-category 28`. Le script fait tout : YouTube 16:9 privée jusqu'à l'heure puis publique,
+   Reel Facebook programmé (9:16), Instagram/TikTok (9:16) et X (video_x + lien YouTube) programmés dans Buffer. Ne refais pas ces appels à la main.
+   Supprime les fichiers de clés ensuite.
+3. Écris dans longform/<id> : statut `programme`, pub_at, pub_ids (= result.ids), links (YouTube/Facebook connus tout de suite ; les autres vides),
+   pub_note (une phrase). Pour chaque plateforme en erreur : carte requests/"manual-lf-<id>-<plateforme>" (type blocker, lien de la vidéo à télécharger,
+   légende à coller). Notifie un bilan court. Fin.
