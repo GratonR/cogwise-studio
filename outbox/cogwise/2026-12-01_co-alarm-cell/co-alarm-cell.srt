@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:05,989
+Your carbon monoxide alarm hides a tiny battery that only works in poisoned air.
+
+2
+00:00:06,159 --> 00:00:11,097
+The gas has no smell and no color, so the sensor uses it as fuel.
+
+3
+00:00:11,267 --> 00:00:16,765
+The sensor is a cell the size of a fingertip: two electrodes, with acid between.
+
+4
+00:00:16,935 --> 00:00:21,609
+Room air seeps in through a pinhole that sets how much gas gets in.
+
+5
+00:00:21,779 --> 00:00:27,623
+On the top electrode, carbon monoxide reacts with water and becomes carbon dioxide.
+
+6
+00:00:27,793 --> 00:00:32,688
+That frees two electrons per molecule. They escape into the wire.
+
+7
+00:00:32,858 --> 00:00:37,242
+At the bottom, oxygen from the air takes them back and makes water.
+
+8
+00:00:37,412 --> 00:00:42,580
+More gas, more current: about two billionths of an amp per part per million.
+
+9
+00:00:42,750 --> 00:00:48,477
+By U.S. rules, seventy parts per million must trigger it within four hours.
+
+10
+00:00:48,647 --> 00:00:52,354
+Four hundred parts per million, within fifteen minutes.
+
+11
+00:00:52,524 --> 00:00:58,229
+In November, over two hundred thousand plug-in alarms were recalled: they may not sound.
+
+12
+00:00:58,399 --> 00:01:03,416
+Poison in, electricity out. No gas, no current, no alarm.
+
+13
+00:01:03,586 --> 00:01:09,482
+Cogwise: how things work. Follow for the next one!
