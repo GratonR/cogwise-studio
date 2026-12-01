@@ -1,5 +1,6 @@
 """Version récit (un cycle de lavage suivi de bout en bout), sans cartes de chapitre."""
-import json, subprocess, os
+import json, subprocess, os, sys
+VERT = len(sys.argv) > 1 and sys.argv[1] == "v"
 H = os.path.dirname(os.path.abspath(__file__))
 S = json.load(open(f"{H}/script.json"))["R"]; ST = json.load(open(f"{H}/voix_R/starts.json")); SC = json.load(open(f"{H}/scenes.json"))
 V = [("START","front",["selecteur","boutons"],[],"Press start",None),
@@ -34,5 +35,5 @@ for i, (step, sc, hi, fl, key, ex) in enumerate(V):
     TL.append({"k":"beat","t0":t0,"t1":t1,"ch":0,"title":"","step":step,"scene":sc,"hi":hi,"fl":fl,"key":key,"ex":ex,"cap":S[i]["t"]})
 TOTAL = dur + 1.0
 subprocess.run(["ffmpeg","-loglevel","error","-y","-i",f"{H}/voix_R/voice.mp3","-af",f"apad=whole_dur={TOTAL:.3f}","-ar","44100","-ac","2",f"{H}/audio_R.wav"],check=True)
-html = open(f"{H}/long_tpl.html").read().replace("/*SCENES*/", json.dumps(SC)).replace("/*TL*/", json.dumps({"TL":TL,"TOTAL":TOTAL}))
-open(f"{H}/long_R.html","w").write(html); print("R total", round(TOTAL,1))
+html = open(f"{H}/long_tpl.html").read().replace("/*SCENES*/", json.dumps(SC)).replace("/*TL*/", json.dumps({"TL":TL,"TOTAL":TOTAL})).replace("/*VERT*/0", "1" if VERT else "0")
+open(f"{H}/long_R{'v' if VERT else ''}.html","w").write(html); print("R total", round(TOTAL,1))

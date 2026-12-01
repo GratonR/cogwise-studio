@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const [,,html,out,only]=process.argv;
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:+(process.env.W||1920),height:+(process.env.H||1080)}});
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
 await p.goto('file://'+process.cwd()+'/'+html);await p.waitForTimeout(800);
 if(errs.length){console.log(errs.join('\n'));process.exit(1)}

@@ -11,4 +11,7 @@ Chaîne de fabrication (exemple : `lave-linge/`) :
 4. Voix : `tools/voice_queue.py` (send puis `wait JOB voix_R`) → voice.mp3 + starts.json.
 5. `python3 make2.py` → long_R.html + audio_R.wav ; `node ../engine/rec.js long_R.html frR` → images 30 i/s ;
    ffmpeg (libx264 veryfast crf 20, loudnorm -14 LUFS).
+6. Deux formats à chaque épisode, même timeline et même voix : 16:9 pour YouTube (en vertical < 3 min, YouTube le classerait en Short)
+   et 9:16 pour Facebook, Instagram, TikTok, X (`python3 make2.py v` puis `W=1080 H=1920 node ../engine/rec.js long_Rv.html frRv`).
+   Guillaume valide les DEUX versions : `video` (16:9) et `video_v` (9:16) dans longform/<id>.
 Moteur : `engine/long_tpl.html` (barre d'étapes START→DONE, scènes, flux animés, cuve suspendue `float`, coupe `axe`).

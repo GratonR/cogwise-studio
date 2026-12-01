@@ -19,6 +19,16 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f4ead6
 #intro p b{display:inline-block;width:70px;color:#f2b134;font:28px InterB}
 svg.sc{position:absolute;inset:0;display:none}
 .flow{fill:none;stroke-linecap:round}
+
+body.v,body.v html{width:1080px;height:1920px}
+html:has(body.v){width:1080px;height:1920px}
+body.v #t{left:60px;top:60px;width:960px}
+body.v .kick{font-size:28px}
+body.v #steps{font-size:30px;gap:10px 22px;margin-top:20px}
+body.v #key{left:60px;top:250px;width:960px;font-size:76px}
+body.v svg.sc{top:390px;left:0;right:auto;bottom:auto;width:1080px;height:1296px}
+body.v #band{height:250px;padding:0 60px 34px;font-size:42px;line-height:1.24}
+body.v #disc{right:auto;left:60px;bottom:14px;font-size:22px}
 </style></head><body>
 <div id="t"><div class="kick">COGWISE · INSIDE YOUR WASHING MACHINE</div><div id="steps"></div></div>
 <div id="key"></div>
@@ -30,7 +40,7 @@ svg.sc{position:absolute;inset:0;display:none}
  <p><b>1</b>The box and the brain<br><b>2</b>Water in<br><b>3</b>The heart: a tub that floats<br><b>4</b>Heat and spin<br><b>5</b>The shaft, where it wears<br><b>6</b>Water out<br><b>7</b>Bonus: how it dries<br><b>8</b>The six faults that kill it</p></div>
 <div class="card" id="outro"><div class="k">COGWISE</div><h1>That's the<br>whole machine.</h1><p>Next time: we open the dishwasher. Follow for it.</p></div>
 <script>
-const SC=/*SCENES*/;const D=/*TL*/;const TL=D.TL;
+const VERT=/*VERT*/0;if(VERT)document.body.classList.add('v');const SC=/*SCENES*/;const D=/*TL*/;const TL=D.TL;
 const $=id=>document.getElementById(id);const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 const DEFS=`<defs><pattern id="perf" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.6" fill="#26232b" opacity=".5"/></pattern><pattern id="hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#26232b" stroke-width="2" opacity=".22"/></pattern><radialGradient id="glass" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#bfe5e0"/><stop offset="1" stop-color="#5aa7a1"/></radialGradient></defs>`;
 const OV={
@@ -98,7 +108,7 @@ function spring(x0,y0,x1,y1,n=10,w=20){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,d
 function damper(g,xf,yf,xa,ya){const dx=xa-xf,dy=ya-yf,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;g.querySelector('.o').setAttribute('d',`M${xf} ${yf} L${xf+ux*170} ${yf+uy*170}`);g.querySelector('.i').setAttribute('d',`M${xf+ux*120} ${yf+uy*120} L${xa} ${ya}`)}
 const STEPS=['START','LOCK','FILL','HEAT','WASH','DRAIN','RINSE','SPIN','DRY','DONE'];
 const OVIDS=['carteF','pumpX','sump','dd','rouille','frott','fuite'];const FLOWS=['fSump','fIn','fHose','fHopper','fAir','fAirHot','fCond','fBelt','fDrain','fCondB'];
-for(const k of ['front','top','back','axe','float']){const d=document.createElement('div');d.innerHTML=`<svg class="sc" id="sc_${k}" viewBox="0 0 1920 1080">${DEFS}<g transform="translate(205 12) scale(0.855)">${SC[k]}${OV[k]}</g></svg>`;$('stage').append(d.firstChild);}
+for(const k of ['front','top','back','axe','float']){const d=document.createElement('div');d.innerHTML=`<svg class="sc" id="sc_${k}" viewBox="${VERT?'925 -20 970 1164':'0 0 1920 1080'}">${DEFS}<g transform="${VERT?'':'translate(205 12) scale(0.855)'}">${SC[k]}${OV[k]}</g></svg>`;$('stage').append(d.firstChild);}
 const PARTS=['tiroir','selecteur','ecran','boutons','manchette','gache','porte','trappe','tirette','poulie','courroie','moteur','electrovanne','resistance','condenseur','cuve','contrepoids','ressorts','tremie','carte','tunnel','bandeau','pressostat','vidange','cuve2','tambour','croisillon','axe','roulements','joint','poulie2','manchette2'];
 window.draw=function(t){
  const it=TL.find(x=>t>=x.t0&&t<x.t1)||TL[TL.length-1];const lt=t-it.t0;
