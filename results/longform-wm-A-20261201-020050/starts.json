@@ -1,0 +1,28 @@
+{
+ "id": "longform-wm-A-20261201-020050",
+ "beat_starts": [
+  0.15,
+  7.633,
+  12.088,
+  19.826,
+  25.5,
+  30.988,
+  37.667,
+  42.766,
+  48.208,
+  54.014,
+  59.621
+ ],
+ "duration": 69.417,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-01T03:01:56",
+ "seconds": 52.4
+}
