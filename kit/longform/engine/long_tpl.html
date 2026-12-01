@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lora;src:url(file:///usr/share/fonts/truetype/google-fonts/Lora-Variable.ttf)}
+@font-face{font-family:InterB;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f4ead6}
+#t{position:absolute;left:90px;top:90px;width:760px;font-family:Lora;color:#26232b}
+.kick{font:26px InterB;letter-spacing:.12em;color:#e4472f}
+#steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font:24px InterB;letter-spacing:.06em}#steps span{color:#c9bb9c}#steps span.done{color:#5a5560}#steps span.on{color:#fbf5e8;background:#e4472f;padding:2px 10px;border-radius:6px}
+#key{position:absolute;left:90px;top:400px;width:800px;font:700 84px/1.02 Lora;color:#26232b}
+#faults{position:absolute;left:90px;top:300px;width:800px;font:34px/1.2 Lora;display:none}
+#faults div{padding:12px 0;border-bottom:2px solid #d8c9a8;color:#a99d86}
+#faults div.on{color:#26232b;font-weight:700}#faults div.on b{color:#e4472f}
+#faults div.done{color:#5a5560}
+#faults b{font:30px InterB;display:inline-block;width:48px;color:inherit}
+#band{position:absolute;left:0;right:0;bottom:0;height:130px;background:#f2b134;border-top:5px solid #e4472f;display:flex;align-items:center;padding:0 520px 0 60px;font:34px/1.25 InterB;color:#26232b}
+#disc{position:absolute;right:60px;bottom:14px;font:18px Lora;color:#6b4d10}
+.card{position:absolute;inset:0;background:#26232b;color:#fbf5e8;display:none;flex-direction:column;justify-content:center;padding-left:160px;font-family:Lora}
+.card .k{font:30px InterB;letter-spacing:.14em;color:#f2b134}.card h1{font:700 104px/1.02 Lora;margin:16px 0}.card p{font:32px/1.6 Lora;opacity:.85;margin:0}
+#intro p b{display:inline-block;width:70px;color:#f2b134;font:28px InterB}
+svg.sc{position:absolute;inset:0;display:none}
+.flow{fill:none;stroke-linecap:round}
+</style></head><body>
+<div id="t"><div class="kick">COGWISE · INSIDE YOUR WASHING MACHINE</div><div id="steps"></div></div>
+<div id="key"></div>
+<div id="faults"><div><b>1</b>Won't drain</div><div><b>2</b>Leaks at the front</div><div><b>3</b>Cold water</div><div><b>4</b>Door stays locked</div><div><b>5</b>Jet-engine spin</div><div><b>6</b>Drawer overflows</div></div>
+<div id="stage"></div>
+<div id="band"><span id="cap"></span><span id="disc">Simplified educational model • not a repair guide</span></div>
+<div class="card" id="chcard"><div class="k">COGWISE · INSIDE YOUR WASHING MACHINE</div><h1 id="chh"></h1></div>
+<div class="card" id="intro"><div class="k">COGWISE · LONG FORMAT</div><h1>Inside your<br>washing machine</h1>
+ <p><b>1</b>The box and the brain<br><b>2</b>Water in<br><b>3</b>The heart: a tub that floats<br><b>4</b>Heat and spin<br><b>5</b>The shaft, where it wears<br><b>6</b>Water out<br><b>7</b>Bonus: how it dries<br><b>8</b>The six faults that kill it</p></div>
+<div class="card" id="outro"><div class="k">COGWISE</div><h1>That's the<br>whole machine.</h1><p>Next time: we open the dishwasher. Follow for it.</p></div>
+<script>
+const SC=/*SCENES*/;const D=/*TL*/;const TL=D.TL;
+const $=id=>document.getElementById(id);const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const DEFS=`<defs><pattern id="perf" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.6" fill="#26232b" opacity=".5"/></pattern><pattern id="hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#26232b" stroke-width="2" opacity=".22"/></pattern><radialGradient id="glass" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#bfe5e0"/><stop offset="1" stop-color="#5aa7a1"/></radialGradient></defs>`;
+const OV={
+ front:`<g id="carteF"><rect x="1290" y="92" width="400" height="128" rx="6" fill="#1f5a3a" opacity=".9" stroke="#c8f135" stroke-width="4" stroke-dasharray="12 8"/><path d="M1310 120 h360 M1310 150 h300 M1310 180 h340" stroke="#c8f135" stroke-width="3"/></g>
+  <g id="pumpX"><rect x="1560" y="790" width="130" height="80" rx="14" fill="#e2d3b5" stroke="#26232b" stroke-width="5" stroke-dasharray="12 8"/><circle cx="1625" cy="830" r="24" fill="#fbf5e8" stroke="#26232b" stroke-width="4"/></g>
+  <path id="sump" d="M1390 790 C1420 830 1500 820 1560 830" fill="none" stroke="#5a5560" stroke-width="24" stroke-dasharray="10 6"/>
+  <path id="fSump" class="flow" d="M1390 790 C1420 830 1500 820 1560 830" stroke="#1f8a8a" stroke-width="10"/>`,
+ top:`<path id="fIn" class="flow" d="M1125 30 L1125 100" stroke="#1f8a8a" stroke-width="12"/>
+  <path id="fHose" class="flow" d="M1120 165 C1117 400 1122 600 1130 780" stroke="#1f8a8a" stroke-width="10"/>
+  <path id="fHopper" class="flow" d="M1250 790 C1290 740 1290 700 1280 640" stroke="#1f8a8a" stroke-width="10"/>
+  <path id="fAir" class="flow" d="M1600 760 C1620 720 1660 700 1672 658" stroke="#5a5560" stroke-width="7"/>
+  <path id="fAirHot" class="flow" d="M1671 380 L1671 580 C1650 680 1620 760 1580 810" stroke="#e4472f" stroke-width="12"/>
+  <path id="fCond" class="flow" d="M1668 300 L1668 130" stroke="#1f8a8a" stroke-width="10"/>`,
+ back:`<path id="fBelt" class="flow" d="M1215 480 C1215 640 1330 760 1370 790 M1410 790 C1450 760 1565 640 1565 480" stroke="#f2b134" stroke-width="6"/>
+  <path id="fDrain" class="flow" d="M1130 900 C1100 700 1110 300 1130 120" stroke="#1f8a8a" stroke-width="9"/>
+  <path id="fCondB" class="flow" d="M1202 270 L1202 790" stroke="#1f8a8a" stroke-width="9"/>
+  <g id="dd"><circle cx="1390" cy="480" r="78" fill="none" stroke="#e4472f" stroke-width="22" stroke-dasharray="18 10"/></g>`};
+const AXE=`<text x="1390" y="52" text-anchor="middle" font-family="Lora" font-size="22" fill="#5a5560">SIDE VIEW, CUT IN HALF</text>
+<g stroke="#26232b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="1000" y="70" width="780" height="900" fill="#efe4cd"/>
+<path d="M1004 320 Q960 510 1004 700 Z" fill="url(#glass)"/>
+<g id="manchette2"><path d="M1006 330 Q1040 300 1080 290 L1080 330 Q1045 340 1026 362 Z" fill="#5a5560"/><path d="M1006 690 Q1040 720 1080 730 L1080 690 Q1045 680 1026 658 Z" fill="#5a5560"/><rect x="1072" y="282" width="14" height="56" rx="4" fill="#cfd3d6"/><rect x="1072" y="682" width="14" height="56" rx="4" fill="#cfd3d6"/></g>
+<g id="cuve2"><rect x="1080" y="240" width="520" height="560" rx="40" fill="#fbf5e8"/><rect x="1080" y="240" width="520" height="560" rx="40" fill="url(#hat)" stroke="none"/></g>
+<rect x="1094" y="712" width="492" height="74" rx="20" fill="#5aa7a1" opacity=".55" stroke="none"/>
+<g id="tambour"><rect x="1120" y="280" width="420" height="480" rx="18" fill="#cfd3d6"/><rect x="1120" y="280" width="420" height="480" rx="18" fill="url(#perf)" stroke="none"/>
+ <g id="croisillon"><path d="M1540 300 L1578 500 L1540 740" fill="none" stroke="#8a8f94" stroke-width="24"/><circle cx="1578" cy="510" r="30" fill="#a9b0b5"/></g></g>
+<rect x="1600" y="440" width="92" height="140" rx="10" fill="#e2d3b5"/>
+<g id="axe"><rect x="1578" y="494" width="182" height="32" rx="6" fill="#8a8f94"/></g>
+<g id="roulements"><g fill="#cfd3d6"><rect x="1622" y="466" width="26" height="28"/><rect x="1622" y="526" width="26" height="28"/><rect x="1660" y="466" width="26" height="28"/><rect x="1660" y="526" width="26" height="28"/></g>
+ <g fill="#5a5560" stroke="none"><circle cx="1635" cy="480" r="8"/><circle cx="1635" cy="540" r="8"/><circle cx="1673" cy="480" r="8"/><circle cx="1673" cy="540" r="8"/></g></g>
+<g id="joint"><rect x="1603" y="474" width="14" height="20" fill="#26232b"/><rect x="1603" y="526" width="14" height="20" fill="#26232b"/></g>
+<g id="poulie2"><rect x="1744" y="300" width="28" height="420" rx="8" fill="#fbf5e8"/><path d="M1758 715 L1700 860" stroke-width="8" stroke="#e4472f"/><rect x="1610" y="850" width="150" height="80" rx="10" fill="#e2d3b5"/></g>
+</g>
+<path id="rouille" d="M1612 588 C1606 650 1618 720 1608 800" fill="none" stroke="#a0522d" stroke-width="12" stroke-linecap="round"/>
+<g id="frott"><path d="M1200 772 l20 -18 l20 18 l20 -18 l20 18 l20 -18 l20 18 l20 -18 l20 18" fill="none" stroke="#e4472f" stroke-width="8"/><path d="M1330 774 q70 -30 150 0" fill="none" stroke="#26232b" stroke-width="7"/><g stroke="#f2b134" stroke-width="6"><path d="M1215 740 l-14 -24"/><path d="M1260 735 l0 -28"/><path d="M1305 740 l14 -24"/></g></g>
+<g id="fuite" fill="#1f8a8a">${[[1050,745],[1100,800],[1612,815]].map(([x,y])=>`<path class="drop" data-x="${x}" data-y="${y}" d="M0 0 q-12 18 0 26 q12 -8 0 -26z" transform="translate(${x} ${y})"/>`).join('')}</g>
+<g font-family="InterB" font-size="21" fill="#5a5560">
+<text x="1100" y="228">tub</text><text x="1140" y="312" fill="#26232b">drum</text><text x="1440" y="282">spider</text>
+<text x="1622" y="430">bearings</text><text x="1598" y="616" text-anchor="end">seal</text><text x="1700" y="290">pulley</text><text x="1640" y="960">motor</text></g>`;
+SC.axe=AXE;OV.axe='';
+const FLOAT=`<g stroke="#26232b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <!-- caisse sans façade -->
+ <rect x="1000" y="70" width="40" height="890" fill="#fbf5e8"/><rect x="1740" y="70" width="40" height="890" fill="#fbf5e8"/>
+ <rect x="1000" y="70" width="780" height="36" fill="#efe4cd"/><rect x="1000" y="900" width="780" height="60" fill="#efe4cd"/>
+ <path id="springL" fill="none" stroke-width="6"/><path id="springR" fill="none" stroke-width="6"/>
+ <g id="dampL"><path class="o" stroke-width="26"/><path class="i" stroke-width="10" stroke="#5a5560"/></g>
+ <g id="dampR"><path class="o" stroke-width="26"/><path class="i" stroke-width="10" stroke="#5a5560"/></g>
+ <g id="tub">
+  <rect x="1290" y="805" width="200" height="70" rx="22" fill="none" stroke="#5a5560" stroke-dasharray="10 8" stroke-width="4"/>
+  <text x="1390" y="848" text-anchor="middle" font-family="InterB" font-size="20" fill="#5a5560" stroke="none">motor (at the back)</text>
+  <circle cx="1390" cy="470" r="300" fill="#fbf5e8"/><circle cx="1390" cy="470" r="300" fill="url(#hat)" stroke="none" opacity=".45"/>
+  <g id="cw"><rect x="1250" y="128" width="280" height="62" rx="8" fill="#e2d3b5"/><rect x="1250" y="128" width="280" height="62" rx="8" fill="url(#hat)" stroke="none"/></g>
+  <circle cx="1390" cy="470" r="232" fill="#cfd3d6"/><circle cx="1390" cy="470" r="214" fill="none" stroke-width="4" stroke="#5a5560"/>
+  <circle cx="1390" cy="470" r="196" fill="#26232b"/>
+  <g id="drum">
+   <circle cx="1390" cy="470" r="188" fill="#5aa7a1"/><circle cx="1390" cy="470" r="188" fill="url(#perf)" stroke="none"/>
+   <path d="M1390 282 L1370 340 L1410 340 Z" fill="#cfd3d6"/><path d="M1227 564 L1277 528 L1290 566 Z" fill="#cfd3d6"/><path d="M1553 564 L1503 528 L1490 566 Z" fill="#cfd3d6"/>
+   <path id="lump" d="M1330 610 q30 -40 80 -30 q50 5 70 30 q-40 40 -80 38 q-50 -2 -70 -38z" fill="#e4472f" stroke-width="4"/>
+  </g>
+ </g>
+</g>
+<g id="ftags" font-family="InterB" font-size="24"></g>`;
+SC.float=FLOAT;OV.float="";
+function spring(x0,y0,x1,y1,n=10,w=20){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;let d=`M${x0} ${y0}`;const a=L*.12;d+=` L${x0+ux*a} ${y0+uy*a}`;for(let i=1;i<=n;i++){const s=a+(L-2*a)*i/(n+1),k=i%2?w:-w;d+=` L${x0+ux*s+px*k} ${y0+uy*s+py*k}`}d+=` L${x1-ux*a} ${y1-uy*a} L${x1} ${y1}`;return d}
+function damper(g,xf,yf,xa,ya){const dx=xa-xf,dy=ya-yf,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;g.querySelector('.o').setAttribute('d',`M${xf} ${yf} L${xf+ux*170} ${yf+uy*170}`);g.querySelector('.i').setAttribute('d',`M${xf+ux*120} ${yf+uy*120} L${xa} ${ya}`)}
+const STEPS=['START','LOCK','FILL','HEAT','WASH','DRAIN','RINSE','SPIN','DRY','DONE'];
+const OVIDS=['carteF','pumpX','sump','dd','rouille','frott','fuite'];const FLOWS=['fSump','fIn','fHose','fHopper','fAir','fAirHot','fCond','fBelt','fDrain','fCondB'];
+for(const k of ['front','top','back','axe','float']){const d=document.createElement('div');d.innerHTML=`<svg class="sc" id="sc_${k}" viewBox="0 0 1920 1080">${DEFS}<g transform="translate(205 12) scale(0.855)">${SC[k]}${OV[k]}</g></svg>`;$('stage').append(d.firstChild);}
+const PARTS=['tiroir','selecteur','ecran','boutons','manchette','gache','porte','trappe','tirette','poulie','courroie','moteur','electrovanne','resistance','condenseur','cuve','contrepoids','ressorts','tremie','carte','tunnel','bandeau','pressostat','vidange','cuve2','tambour','croisillon','axe','roulements','joint','poulie2','manchette2'];
+window.draw=function(t){
+ const it=TL.find(x=>t>=x.t0&&t<x.t1)||TL[TL.length-1];const lt=t-it.t0;
+ for(const c of ['chcard','intro','outro'])$(c).style.display='none';
+ for(const k of ['front','top','back','axe','float'])$('sc_'+k).style.display='none';
+ $('faults').style.display='none';
+ if(it.k==='card'){$('chcard').style.display='flex';$('chh').innerHTML='Chapter '+(it.ch===1?1:it.ch===2?2:it.ch)+'<br>'+it.title;$('cap').textContent='';return;}
+ if(it.scene==='intro'||it.scene==='outro'){$(it.scene).style.display='flex';$('cap').textContent=it.cap;return;}
+ const sv=$('sc_'+it.scene);sv.style.display='block';
+ const si=STEPS.indexOf(it.step);$('steps').innerHTML=STEPS.map((x,i)=>`<span class="${i===si?'on':i<si?'done':''}">${x}</span>`).join('');
+ const isF=it.ex&&it.ex[0]==='f';$('key').style.display=isF?'none':'block';$('key').textContent=it.key;
+ if(isF){$('faults').style.display='block';const n=+it.ex.slice(1);[...$('faults').children].forEach((d,i)=>{d.className=i+1===n?'on':i+1<n?'done':''});}
+ const a=ease(lt/0.5);
+ for(const id of PARTS){const e=sv.querySelector('#'+id);if(!e)continue;const on=it.hi.includes(id);
+   e.style.opacity=it.hi.length&&!on?String(1-0.7*a):'1';
+   e.style.filter=on?`drop-shadow(0 0 ${6+8*Math.abs(Math.sin(lt*3))}px ${it.ex==='hot'&&id==='resistance'?'#ff5a1f':'#f2b134'})`:'none';}
+ for(const id of OVIDS){const e=sv.querySelector('#'+id);if(e)e.style.opacity=it.hi.includes(id)?String(a):'0';}
+ for(const id of FLOWS){const e=sv.querySelector('#'+id);if(!e)continue;const on=it.fl.includes(id);e.style.opacity=on?String(a):'0';e.setAttribute('stroke-dasharray','16 22');e.setAttribute('stroke-dashoffset',String(-lt*90));}
+ const hr=sv.querySelector('#resistance rect');if(hr){const hot=it.ex==='hot';hr.setAttribute('fill',hot?'#ff7a3d':'#e2d3b5');if(hot)sv.querySelector('#resistance').style.filter=`drop-shadow(0 0 ${14+12*Math.abs(Math.sin(lt*2.5))}px #ff5a1f)`;}
+ if(it.scene==='axe'){sv.querySelectorAll('#joint rect').forEach(r=>r.setAttribute('fill',it.hi.includes('joint')?'#e4472f':'#26232b'));const dy=it.ex==='play'?11*Math.sin(lt*9)*Math.min(1,lt/0.6):0;
+   for(const id of ['tambour','axe'])sv.querySelector('#'+id).setAttribute('transform',`translate(0 ${dy})`);
+   const fr=sv.querySelector('#frott');if(it.ex==='rub')fr.style.opacity=String(a*(0.55+0.45*Math.abs(Math.sin(lt*14))));
+   sv.querySelectorAll('.drop').forEach((d,i)=>{const y=+d.dataset.y+(it.ex==='drip'?((lt*110+i*37)%90):0);d.setAttribute('transform',`translate(${d.dataset.x} ${y})`)});}
+ if(it.scene==='float'){const F=q=>sv.querySelector(q);const ex=it.ex;
+   let th,A=0;if(ex==='tumble'){th=2.1*Math.sin(lt*1.3);}else{th=lt*2*Math.PI*2.6*Math.min(1,lt/3)*0.5+(ex!=='ramp'?lt*2*Math.PI*1.3:0);
+     A=ex==='lump'?22*ease(lt/1.5):ex==='calm'?22-12*ease(lt/2):0;}
+   const dx=A*Math.sin(th),dy=0.55*A*Math.cos(th);
+   F('#tub').setAttribute('transform',`translate(${dx} ${dy})`);F('#drum').setAttribute('transform',`rotate(${th*180/Math.PI} 1390 470)`);
+   F('#lump').style.opacity=ex==='ramp'?'0':'1';
+   F('#springL').setAttribute('d',spring(1160,106,1235+dx,215+dy));F('#springR').setAttribute('d',spring(1620,106,1545+dx,215+dy));
+   damper(F('#dampL'),1150,900,1250+dx,720+dy);damper(F('#dampR'),1630,900,1530+dx,720+dy);
+   F('#cw rect').setAttribute('fill',ex==='calm'?'#f2b134':'#e2d3b5');
+   const tg=[];if(ex==='calm'){tg.push([1060,250,'spring'],[1640,250,'spring'],[1060,840,'shock absorber'],[1265+dx,245+dy,'25 kg of concrete','#e4472f']);}
+   if(ex==='lump')tg.push([1395+dx,700+dy,'heavy wet lump','#e4472f']);if(ex==='tumble')tg.push([1300,700,'clothes','#e4472f']);
+   F('#ftags').innerHTML=tg.map(([x,y,t,c])=>`<text x="${x}" y="${y}" fill="${c||'#26232b'}" stroke="#f4ead6" stroke-width="6" paint-order="stroke">${t}</text>`).join('');
+   if(ex==='ramp')$('key').textContent=Math.round(1400*ease(lt/4.5)).toLocaleString('en-US')+' turns a minute';}
+ const p=sv.querySelector('#poulie');if(p)p.setAttribute('transform',it.ex==='spin'?`rotate(${lt*160} 1390 480)`:'');
+ $('cap').textContent=it.cap;
+};
+window.TOTAL=D.TOTAL;draw(0);
+</script></body></html>

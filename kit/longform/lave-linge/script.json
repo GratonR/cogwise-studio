@@ -1,0 +1,100 @@
+{
+ "R": [
+  {
+   "ch": 0,
+   "t": "You load the drum, pick a program, and press start. Let's follow everything that happens next."
+  },
+  {
+   "ch": 0,
+   "t": "Behind the buttons, a thin circuit board wakes up. It runs the whole cycle, step by step."
+  },
+  {
+   "ch": 0,
+   "t": "First, it locks the door. A hook on the door drops into a latch, and the latch bolts shut."
+  },
+  {
+   "ch": 0,
+   "t": "Then an electric valve at the back clicks open, on the same side as the drawer."
+  },
+  {
+   "ch": 0,
+   "t": "Water rushes through the drawer and washes your powder out,"
+  },
+  {
+   "ch": 0,
+   "t": "falls through a hopper, and runs down a hose into the tub."
+  },
+  {
+   "ch": 0,
+   "t": "How does it know when to stop? A thin tube at the bottom of the tub traps air. As the water rises, that air gets squeezed, and a pressure switch clicks."
+  },
+  {
+   "ch": 0,
+   "t": "Now, heat. Low at the back, under the pulley, a heating element glows hot, right in the water."
+  },
+  {
+   "ch": 0,
+   "t": "A sensor next to it tells the board when the water is warm enough."
+  },
+  {
+   "ch": 0,
+   "t": "Then the motor, low at the back, pulls a belt that turns a big pulley on the drum's shaft."
+  },
+  {
+   "ch": 0,
+   "t": "Some machines skip the belt: the motor wraps right around the shaft. That's direct drive."
+  },
+  {
+   "ch": 0,
+   "t": "That shaft leaves the tub through two ball bearings, behind a single rubber seal."
+  },
+  {
+   "ch": 0,
+   "t": "The drum turns one way, pauses, then turns back. Paddles inside lift your clothes and drop them into the water. That's what scrubs them clean."
+  },
+  {
+   "ch": 0,
+   "t": "Washing done. A pump at the front pulls the dirty water out of the tub,"
+  },
+  {
+   "ch": 0,
+   "t": "through a filter behind that little hatch, where coins, clips and socks get caught."
+  },
+  {
+   "ch": 0,
+   "t": "and pushes the water up the drain hose, out of the house."
+  },
+  {
+   "ch": 0,
+   "t": "Rinse: fresh water again, this time through the softener compartment. Then it drains again."
+  },
+  {
+   "ch": 0,
+   "t": "Now, the big moment. The spin. The drum climbs to fourteen hundred turns a minute."
+  },
+  {
+   "ch": 0,
+   "t": "Wet laundry never spreads evenly, and that heavy lump yanks the whole tub around."
+  },
+  {
+   "ch": 0,
+   "t": "That's why the tub isn't bolted down. It hangs on two springs, stands on two shock absorbers, and carries a block of concrete to stay calm."
+  },
+  {
+   "ch": 0,
+   "t": "On a washer-dryer, it keeps going: a fan blows air over a heater, and a tunnel pushes it into the drum."
+  },
+  {
+   "ch": 0,
+   "t": "That damp air drops down a condenser at the back, where cold water turns the steam back into water."
+  },
+  {
+   "ch": 0,
+   "t": "Cycle over. The drum stops, and after a minute or two, the latch lets go."
+  },
+  {
+   "ch": 0,
+   "t": "That's a whole wash, from start to finish. Next time, we open the dishwasher."
+  }
+ ]
+}
