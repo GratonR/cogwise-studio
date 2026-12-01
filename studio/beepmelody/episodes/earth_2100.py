@@ -246,7 +246,7 @@ _P0 = math.radians(18)
 _LAT = np.degrees(np.arcsin(np.clip(_Zi * math.sin(_P0) + _Yi * math.cos(_P0), -1, 1)))
 def globe(img, T, c):
     arr = np.array(img)
-    lon0 = -20 + T * 9
+    lon0 = -20 - T * 9          # Earth spins eastward: seen with north up, the near side moves left to right
     lon = lon0 + np.degrees(np.arctan2(_Xi, _Zi * math.cos(_P0) - _Yi * math.sin(_P0)))
     lon = (lon + 180) % 360 - 180
     gi = np.clip(((90 - _LAT) / 0.5).astype(int), 0, GH - 1); gj = np.clip(((lon + 180) / 0.5).astype(int), 0, GW - 1)

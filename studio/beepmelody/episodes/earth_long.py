@@ -119,7 +119,7 @@ KICKS = sorted(t for t, k, _ in EV if k in ("kick", "boom"))
 def globe_ice(img, T, c):
     """earth_2100's globe, with ice caps that grow when it is cold."""
     arr = np.array(img)
-    lon0 = -20 + T * 9
+    lon0 = -20 - T * 9          # Earth spins eastward: seen with north up, the near side moves left to right
     lon = lon0 + np.degrees(np.arctan2(E._Xi, E._Zi * math.cos(E._P0) - E._Yi * math.sin(E._P0)))
     lon = (lon + 180) % 360 - 180
     gi = np.clip(((90 - E._LAT) / 0.5).astype(int), 0, E.GH - 1); gj = np.clip(((lon + 180) / 0.5).astype(int), 0, E.GW - 1)
