@@ -1,0 +1,305 @@
+<title>Atelier musique</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creative tool, playful but exact
+   IDEA a chiptune tracker / cassette deck: the score is visible, every note drawn on a timeline
+   PICTURE the song itself: section bands, melody notes, layer lanes, a moving playhead
+   COLOUR warm black ground (night) or paper (day), hot orange, gold, teal as the working colours
+   TYPE VT323 display + IBM Plex Sans text
+   LAYOUT laptop: title + transport row, the song timeline full width, then compose / retouch panels side by side; phone: stacked, timeline first */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#14110f);--panel:light-dark(#fffaf0,#1e1a17);--ink:light-dark(#221d1a,#f3ece0);--mute:light-dark(#6f665d,#a89d90);--line:light-dark(#ddd3c2,#332c27);--hot:#e4472f;--gold:#f2b134;--teal:#1f9a8f;--lane:light-dark(#ece4d4,#26211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,64px)/1 VT323,monospace;margin:0;letter-spacing:.01em}
+h1 b{color:var(--hot);font-weight:400}
+.top{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;justify-content:space-between}
+.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.deck{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{background:var(--lane)}button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff}
+button.play{width:56px;font-size:20px;padding:0}
+.time{font:28px VT323,monospace;color:var(--mute);white-space:nowrap}
+.song{margin-top:16px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.song h2{font:400 30px/1 VT323,monospace;margin:0 0 2px}
+.meta{color:var(--mute);font-size:14px}
+.fig{position:relative;height:330px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+.card h3{font:400 28px/1 VT323,monospace;margin:0}
+textarea,input[type=text]{width:100%;font:16px "IBM Plex Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:36px;font-size:14px;border-color:var(--line);font-weight:400}
+.sl{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:14px}
+.sl span:last-child{color:var(--mute);text-align:right}
+input[type=range]{accent-color:var(--hot);width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 220px}
+.status{font-size:14px;color:var(--mute);min-height:1.5em}
+.status.err{color:var(--hot)}
+.hist{display:flex;flex-wrap:wrap;gap:6px}
+.hist button{min-height:32px;font-size:13px;font-weight:400;border-color:var(--line)}
+.hist button[aria-current]{border-color:var(--hot);color:var(--hot)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:280px}.sl{grid-template-columns:90px minmax(0,1fr) 70px}}
+</style>
+
+<div class="band">
+  <div class="top">
+    <div><h1>Atelier <b>musique</b></h1><p class="sub">Tu décris, Claude écrit la partition, ton navigateur la joue. Chaque note est visible et modifiable.</p></div>
+    <div class="deck"><button class="play go" id="play" aria-label="Lire">▶</button><span class="time" id="time">0:00 / 0:00</span><button id="rec">Enregistrer (.webm)</button><button id="json">Partition (.json)</button></div>
+  </div>
+
+  <div class="song">
+    <h2 id="stitle">—</h2>
+    <div class="meta" id="smeta"></div>
+    <div class="fig" id="fig"><svg id="svg" aria-label="Le morceau : sections, mélodie et couches"></svg></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Composer</h3>
+      <textarea id="prompt">Un thème chiptune mélancolique qui monte vers un drop, comme une planète qui chauffe.</textarea>
+      <div class="chips" id="presets"></div>
+      <div class="sl"><span>Énergie</span><input type="range" id="s-energy" min="0" max="100" value="60"><span id="v-energy"></span></div>
+      <div class="sl"><span>Tension</span><input type="range" id="s-tension" min="0" max="100" value="55"><span id="v-tension"></span></div>
+      <div class="sl"><span>Couleur</span><input type="range" id="s-light" min="0" max="100" value="30"><span id="v-light"></span></div>
+      <div class="sl"><span>Durée</span><input type="range" id="s-len" min="30" max="180" step="15" value="75"><span id="v-len"></span></div>
+      <div class="row"><button class="go" id="compose">Composer</button><span class="status" id="cstat"></span></div>
+    </div>
+    <div class="card">
+      <h3>Retoucher</h3>
+      <div class="row"><input type="text" id="tweak" placeholder="ex. plus hype, drop plus tôt, pas de batterie au début"><button id="apply">Appliquer</button></div>
+      <div class="chips" id="quick"></div>
+      <span class="status" id="tstat"></span>
+      <div><div class="note" style="margin-bottom:6px">Versions (clique pour revenir)</div><div class="hist" id="hist"></div></div>
+      <p class="note">Le son est synthétisé ici, dans ton navigateur : aucun échantillon, aucune musique existante. Claude n'entend pas : il compose par la théorie, ton oreille décide.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NOTE = {C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
+const SCALES = {minor:[0,2,3,5,7,8,10],major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],mixolydian:[0,2,4,5,7,9,10],harmonic:[0,2,3,5,7,8,11]};
+const LEADS = ["mallet","bell","lead","none"];
+const DEMO = {title:"Earth's fever (loop)",bpm:116,root:"F",scale:"minor",progression:[0,5,2,6],sections:[
+ {name:"intro",bars:4,keys:1,pad:0,bass:0,drums:0,arp:0,lead:"mallet",melody:[[0,4,1],[2,2,1],[4,4,1],[6,7,2],[8,5,1],[10,4,1],[12,2,2],[14,0,2]]},
+ {name:"couplet",bars:8,keys:2,pad:0,bass:1,drums:1,arp:0,lead:"mallet",melody:[[0,4,.5],[1,4,.5],[2,7,1],[4,5,1],[6,4,1],[8,2,.5],[9,4,.5],[10,5,1],[12,4,1],[14,2,2]]},
+ {name:"montée",bars:4,keys:2,pad:1,bass:2,drums:2,arp:1,lead:"bell",riser:true,melody:[[0,7,1],[2,9,1],[4,7,1],[6,11,2],[8,9,1],[10,7,1],[12,9,1],[14,11,2]]},
+ {name:"drop",bars:8,keys:2,pad:1,bass:2,drums:3,arp:1,lead:"lead",melody:[[0,11,1],[1,9,.5],[1.5,7,.5],[2,9,1],[3,11,1],[4,14,2],[6,11,1],[7,9,1],[8,7,1],[9,9,.5],[9.5,11,.5],[10,9,1],[11,7,1],[12,9,2],[14,7,2]]},
+ {name:"fin",bars:4,keys:1,pad:1,bass:0,drums:0,arp:0,lead:"bell",melody:[[0,7,2],[4,4,2],[8,2,2],[12,0,4]]}]};
+
+/* ---------- score -> events ---------- */
+function clean(s){
+  const n = x => Number.isFinite(+x) ? +x : 0, cl = (x,a,b) => Math.max(a, Math.min(b, Math.round(n(x))));
+  const o = {title:String(s.title||"Sans titre").slice(0,60), bpm:cl(s.bpm||110,60,180), root:NOTE[s.root]!=null?s.root:"C", scale:SCALES[s.scale]?s.scale:"minor",
+    progression:(Array.isArray(s.progression)&&s.progression.length?s.progression:[0,5,3,4]).slice(0,8).map(x=>cl(x,0,6)), sections:[]};
+  for (const x of (Array.isArray(s.sections)?s.sections:[]).slice(0,12)){
+    o.sections.push({name:String(x.name||"section").slice(0,20), bars:cl(x.bars||4,1,32), keys:cl(x.keys,0,2), pad:cl(x.pad,0,1), bass:cl(x.bass,0,2), drums:cl(x.drums,0,3), arp:cl(x.arp,0,1),
+      lead:LEADS.includes(x.lead)?x.lead:"mallet", riser:!!x.riser,
+      melody:(Array.isArray(x.melody)?x.melody:[]).slice(0,64).filter(m=>Array.isArray(m)&&m.length>=2).map(m=>[Math.max(0,Math.min(15.75,n(m[0]))),cl(m[1],-7,16),Math.max(.25,Math.min(4,n(m[2])||1))])});
+  }
+  if (!o.sections.length) throw new Error("partition vide");
+  return o;
+}
+function deg(d, sc){ const k = sc.length, o = Math.floor(d / k); return 12 * o + sc[((d % k) + k) % k]; }
+function build(S){
+  const sc = SCALES[S.scale], R = 48 + NOTE[S.root] + (NOTE[S.root] > 6 ? -12 : 0), B = 60 / S.bpm, E = [], secs = [];
+  const ev = (t, k, o) => E.push(Object.assign({t, k}, o || {}));
+  let bar = 0;
+  for (const s of S.sections){
+    const t0 = bar * 4 * B; secs.push({name:s.name, t0, t1:t0 + s.bars * 4 * B, s});
+    if (s.drums && bar) ev(t0, "crash", {v:.22});
+    for (let b = 0; b < s.bars; b++, bar++){
+      const cd = S.progression[bar % S.progression.length];
+      const ch = [0,2,4].map(i => R + 12 + deg(cd + i, sc)), ro = R - 12 + deg(cd, sc);
+      for (let p = 0; p < 4; p++){
+        const t = (bar * 4 + p) * B;
+        if (s.keys && p === 0) ev(t, "keys", {ch, d:1.4 * B, v:.18});
+        if (s.keys > 1 && p === 2) ev(t + B / 2, "keys", {ch, d:.45 * B, v:.11});
+        if (s.pad && p === 0) ev(t, "pad", {ch, d:4 * B, v:.12});
+        if (s.bass){ ev(t, "bass", {m:ro, d:B * (s.bass > 1 ? .4 : .8), v:.3}); if (s.bass > 1) ev(t + B / 2, "bass", {m:ro + (p % 2 ? 12 : 7), d:B * .35, v:.2}); }
+        if (s.drums === 3){ ev(t, "kick", {v:.6}); if (p % 2) ev(t, "snare", {v:.32}); for (let h = 0; h < 4; h++) ev(t + h * B / 4, "hat", {v:h % 2 ? .08 : .05}); ev(t + B / 2, "ohat", {v:.05}); }
+        else if (s.drums){ if (p % 2 === 0) ev(t, "kick", {v:.55}); if (s.drums > 1 && p === 1) ev(t + B / 2, "kick", {v:.32}); if (p % 2) ev(t, "snare", {v:s.drums > 1 ? .3 : .2});
+          const nh = s.drums > 1 ? 4 : 2; for (let h = 0; h < nh; h++) ev(t + h * B / nh, "hat", {v:h % 2 ? .07 : .05}); }
+        if (s.arp) for (let h = 0; h < 4; h++) ev(t + h * B / 4, "arp", {m:ch[h % 3] + 12 * (1 + (h === 3)), v:.05});
+      }
+      if (s.riser && b === s.bars - 1) ev((bar * 4 + 2) * B, "riser", {d:2 * B, v:.14});
+    }
+    if (s.lead !== "none") for (let r = 0; r < s.bars; r += 4) for (const [bt, dg, ln] of s.melody){
+      const t = t0 + (r * 4 + bt) * B; if (t >= t0 + s.bars * 4 * B) continue;
+      ev(t, s.lead, {m:R + 24 + deg(dg, sc), d:ln * B, v:.4, sec:secs.length - 1});
+    }
+  }
+  E.sort((a, b) => a.t - b.t);
+  return {E, secs, total:bar * 4 * B + 2, B};
+}
+
+/* ---------- synth (Web Audio) ---------- */
+let AC = null, OUT, DUCK, REV, NOISE, REC;
+function audio(){
+  if (AC) return AC;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  const master = AC.createGain(); master.gain.value = .75;
+  DUCK = AC.createGain(); OUT = AC.createGain(); OUT.connect(DUCK); DUCK.connect(comp); comp.connect(master); master.connect(AC.destination);
+  REC = AC.createMediaStreamDestination(); master.connect(REC);
+  const len = AC.sampleRate * 2.4, ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (AC.sampleRate * .45)); }
+  REV = AC.createConvolver(); REV.buffer = ir; const rg = AC.createGain(); rg.gain.value = .35; REV.connect(rg); rg.connect(DUCK);
+  NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  return AC;
+}
+const f = m => 440 * 2 ** ((m - 69) / 12);
+function amp(t, a, peak, dec, end, send){
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setTargetAtTime(0, t + a, dec);
+  if (end) { g.gain.setTargetAtTime(0, end, .04); }
+  g.connect(OUT); if (send){ const s = AC.createGain(); s.gain.value = send; g.connect(s); s.connect(REV); } return g;
+}
+function osc(type, fr, t, stop, dest){ const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(fr, t); o.connect(dest); o.start(t); o.stop(stop); return o; }
+function noise(t, stop, dest){ const n = AC.createBufferSource(); n.buffer = NOISE; n.loop = true; n.connect(dest); n.start(t, Math.random() * .5); n.stop(stop); return n; }
+function play(e, t){
+  const v = e.v;
+  switch (e.k){
+    case "keys": e.ch.forEach((m, j) => { const tt = t + j * .006, fr = f(m), g = amp(tt, .004, v * .5, .9, tt + e.d + .1, .1), stop = tt + e.d + .5;
+      const c = osc("sine", fr, tt, stop, g), mg = AC.createGain(); mg.gain.setValueAtTime(fr * 1.2, tt); mg.gain.setTargetAtTime(0, tt, .15); osc("sine", fr, tt, stop, mg); mg.connect(c.frequency); }); break;
+    case "pad": e.ch.forEach(m => { const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .6); g.gain.setValueAtTime(v * .3, t + e.d); g.gain.linearRampToValueAtTime(0, t + e.d + .5);
+      g.connect(OUT); const s = AC.createGain(); s.gain.value = .2; g.connect(s); s.connect(REV); osc("sine", f(m), t, t + e.d + .6, g); osc("sine", f(m) * 1.003, t, t + e.d + .6, g); }); break;
+    case "bass": { const g = amp(t, .004, v * .8, .5, t + e.d), ws = AC.createWaveShaper(), cv = new Float32Array(256); for (let i = 0; i < 256; i++) cv[i] = Math.tanh((i / 128 - 1) * 2); ws.curve = cv; ws.connect(g); osc("sine", f(e.m), t, t + e.d + .2, ws); break; }
+    case "kick": case "boom": { const [b0, sw, dec] = e.k === "kick" ? [48, 110, .14] : [36, 90, .7]; const g = amp(t, .001, v, dec);
+      const o = osc("sine", b0 + sw, t, t + dec * 5, g); o.frequency.setTargetAtTime(b0, t, .035);
+      DUCK.gain.setValueAtTime(1, t); DUCK.gain.setValueAtTime(.78, t + .001); DUCK.gain.setTargetAtTime(1, t + .002, .08); break; }
+    case "snare": { const g = amp(t, .001, v * 1.1, .08, 0, .2), bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = .7; bp.connect(g); noise(t, t + .35, bp);
+      osc("sine", 200, t, t + .2, amp(t, .001, v * .35, .04)); break; }
+    case "hat": case "ohat": { const g = amp(t, .001, v, e.k === "hat" ? .016 : .12), hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 8000; hp.connect(g); noise(t, t + (e.k === "hat" ? .08 : .4), hp); break; }
+    case "crash": { const g = amp(t, .002, v * .5, .6, 0, .2), hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5000; hp.connect(g); noise(t, t + 2.5, hp); break; }
+    case "riser": { const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + e.d); g.gain.linearRampToValueAtTime(0, t + e.d + .05); g.connect(OUT);
+      const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(800, t); hp.frequency.exponentialRampToValueAtTime(6000, t + e.d); hp.connect(g); noise(t, t + e.d + .1, hp); break; }
+    case "arp": { const g = amp(t, .002, v, .06, 0, .15); osc("sine", f(e.m), t, t + .25, g); const h = AC.createGain(); h.gain.value = .3; h.connect(g); osc("sine", f(e.m) * 3, t, t + .25, h); break; }
+    case "bell": { const g = amp(t, .002, v * .55, .9, 0, .3), fr = f(e.m); osc("sine", fr, t, t + 3, g);
+      const a = AC.createGain(); a.gain.setValueAtTime(.35, t); a.gain.setTargetAtTime(0, t, .3); a.connect(g); osc("sine", fr * 2, t, t + 1.5, a);
+      const b = AC.createGain(); b.gain.setValueAtTime(.1, t); b.gain.setTargetAtTime(0, t, .05); b.connect(g); osc("sine", fr * 5.4, t, t + .4, b); break; }
+    case "mallet": { const g = amp(t, .001, v * .62, .32, 0, .18), fr = f(e.m); osc("sine", fr, t, t + 1.4, g);
+      const a = AC.createGain(); a.gain.setValueAtTime(.5, t); a.gain.setTargetAtTime(0, t, .03); a.connect(g); osc("sine", fr * 4, t, t + .3, a); break; }
+    case "lead": { const g = amp(t, .01, v * .4, .5, t + Math.max(.15, e.d), .35), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(g);
+      const o = osc("square", f(e.m), t, t + e.d + .6, lp), lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5.5; lg.gain.value = f(e.m) * .005; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + e.d + .6); break; }
+  }
+}
+
+/* ---------- transport ---------- */
+let SCORE, SONG, t0 = 0, idx = 0, timer = null, raf = null, recorder = null;
+const fmtT = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function stop(){ clearInterval(timer); timer = null; cancelAnimationFrame(raf); $("play").textContent = "▶"; $("play").setAttribute("aria-label", "Lire");
+  if (AC){ try { OUT.disconnect(); } catch (_) {} OUT = AC.createGain(); OUT.connect(DUCK); DUCK.gain.cancelScheduledValues(AC.currentTime); DUCK.gain.setValueAtTime(1, AC.currentTime); }
+  playhead(0); $("time").textContent = "0:00 / " + fmtT(SONG.total - 2); if (recorder && recorder.state === "recording") recorder.stop(); }
+function start(){
+  audio(); AC.resume(); t0 = AC.currentTime + .12; idx = 0; $("play").textContent = "■"; $("play").setAttribute("aria-label", "Arrêter");
+  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .3){ play(SONG.E[idx], t0 + SONG.E[idx].t); idx++; } if (now > SONG.total) stop(); }, 30);
+  const tick = () => { const now = Math.max(0, AC.currentTime - t0); playhead(now); $("time").textContent = fmtT(Math.min(now, SONG.total - 2)) + " / " + fmtT(SONG.total - 2); if (timer) raf = requestAnimationFrame(tick); };
+  tick();
+}
+$("play").onclick = () => timer ? stop() : start();
+
+/* ---------- picture ---------- */
+const COL = ["var(--teal)", "var(--gold)", "var(--hot)", "#8f7aa8", "#5b8ad6"];
+let X = () => 0, PH = null;
+function draw(){
+  const svg = $("svg"), W = svg.clientWidth, H = svg.clientHeight; if (!SONG || !W) return;
+  const L = 74, Rr = 8, T = SONG.total - 2; X = t => L + (W - L - Rr) * t / T;
+  const lanes = [["Batterie", "drums", 3], ["Basse", "bass", 2], ["Arpège", "arp", 1], ["Nappe", "pad", 1], ["Accords", "keys", 2]];
+  const mTop = 30, mBot = H - lanes.length * 18 - 22, mel = SONG.E.filter(e => LEADS.includes(e.k));
+  const ms = mel.map(e => e.m), lo = Math.min(...ms, 60), hi = Math.max(...ms, 72), Y = m => mBot - (mBot - mTop - 6) * (m - lo) / Math.max(1, hi - lo);
+  let h = "";
+  SONG.secs.forEach((s, i) => { const x0 = X(s.t0), x1 = X(s.t1);
+    h += `<rect x="${x0}" y="0" width="${x1 - x0 - 2}" height="22" rx="5" fill="${COL[i % 5]}" opacity=".9"/>`;
+    if (x1 - x0 > 46) h += `<text x="${x0 + 7}" y="15" style="fill:#fff;font-weight:600">${esc(s.name)}</text>`;
+    h += `<rect x="${x0}" y="${mTop - 4}" width="${x1 - x0 - 2}" height="${mBot - mTop + 10}" fill="var(--lane)" opacity=".55"/>`;
+    lanes.forEach(([lab, key, mx], j) => { const lv = s.s[key] / mx, y = mBot + 14 + j * 18; if (lv > 0) h += `<rect x="${x0}" y="${y}" width="${x1 - x0 - 2}" height="12" rx="3" fill="${COL[i % 5]}" opacity="${.25 + .6 * lv}"/>`; }); });
+  lanes.forEach(([lab], j) => h += `<text x="0" y="${mBot + 24 + j * 18}">${lab}</text>`);
+  h += `<text x="0" y="${(mTop + mBot) / 2}">Mélodie</text>`;
+  for (const e of mel) h += `<rect x="${X(e.t)}" y="${Y(e.m) - 3}" width="${Math.max(3, X(e.t + e.d) - X(e.t) - 1)}" height="6" rx="2" fill="${COL[e.sec % 5]}"/>`;
+  h += `<line id="ph" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="2"/>`;
+  svg.innerHTML = h; PH = svg.querySelector("#ph"); playhead(timer ? AC.currentTime - t0 : 0);
+}
+function playhead(t){ if (PH){ const x = X(Math.max(0, t)); PH.setAttribute("x1", x); PH.setAttribute("x2", x); } }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const ro = new ResizeObserver(draw); ro.observe($("fig"));
+
+/* ---------- versions ---------- */
+const HIST = []; let cur = -1;
+function load(s, label){
+  if (timer) stop();
+  SCORE = clean(s); SONG = build(SCORE);
+  if (label){ HIST.splice(cur + 1); HIST.push({s:SCORE, label}); cur = HIST.length - 1; }
+  $("stitle").textContent = SCORE.title;
+  const bars = SCORE.sections.reduce((a, x) => a + x.bars, 0);
+  $("smeta").textContent = `${SCORE.bpm} BPM · ${SCORE.root} ${({minor:"mineur",major:"majeur",dorian:"dorien",mixolydian:"mixolydien",harmonic:"mineur harmonique"})[SCORE.scale]} · ${bars} mesures · ${fmtT(SONG.total - 2)}`;
+  $("time").textContent = "0:00 / " + fmtT(SONG.total - 2);
+  const hb = $("hist"); hb.replaceChildren(...HIST.map((h, i) => { const b = document.createElement("button"); b.textContent = (i + 1) + ". " + h.label; if (i === cur) b.setAttribute("aria-current", "true");
+    b.onclick = () => { cur = i; load(HIST[i].s); }; return b; }));
+  draw();
+}
+
+/* ---------- Claude ---------- */
+const SPEC = `Réponds UNIQUEMENT par un objet JSON (aucun texte autour) qui décrit un morceau instrumental pour un moteur de synthèse chiptune fixe.
+Schéma : {"title":"court, en anglais","bpm":60-180,"root":"C|C#|D|Eb|E|F|F#|G|Ab|A|Bb|B","scale":"minor|major|dorian|mixolydian|harmonic",
+"progression":[degrés d'accord 0-6 dans la gamme, 2 à 8 valeurs, un accord par mesure, en boucle],
+"sections":[{"name":"en français, court","bars":multiple de 4 (4 à 16),"keys":0-2,"pad":0|1,"bass":0-2,"drums":0-3,"arp":0|1,"lead":"mallet|bell|lead|none","riser":true si la section suivante est un drop,
+"melody":[[temps 0-15.75 dans un motif de 4 mesures, degré de gamme -7 à 16 (0 = tonique, 7 = octave), durée en temps 0.25-4], ...]}]}
+Instruments : keys = piano électrique FM, pad = nappe, bass = basse saturée (2 = croches), drums 1 = calme, 2 = plus dense, 3 = quatre temps, arp = arpège en doubles croches, lead = mélodie (mallet = marimba doux, bell = cloche, lead = synthé carré).
+Le motif de mélodie (16 temps) se répète sur la section. Écris une vraie mélodie : un motif mémorable, des notes de l'accord sur les temps forts, de la respiration, des réponses entre sections, un sommet mélodique au moment fort. Varie l'arrangement entre sections (intro légère, montée, moment fort, fin).`;
+function intent(){
+  const e = +$("s-energy").value, t = +$("s-tension").value, l = +$("s-light").value, d = +$("s-len").value;
+  return `Demande : ${$("prompt").value.trim() || "un thème chiptune accrocheur"}
+Énergie ${e}/100, tension ${t}/100, couleur ${l}/100 (0 = sombre/mineur, 100 = lumineux/majeur). Durée visée : environ ${d} secondes (durée = mesures × 4 × 60 / bpm).`;
+}
+let SAMPLE = null;
+async function ask(input, statusEl, label){
+  if (!SAMPLE){ statusEl.textContent = "Claude n'est pas joignable sur cet écran : ouvre la page depuis ton compte."; statusEl.className = "status err"; return; }
+  const btns = [$("compose"), $("apply")]; btns.forEach(b => b.disabled = true); statusEl.className = "status"; statusEl.textContent = "Claude écrit la partition…";
+  try { const s = await SAMPLE.json(input, {modelTier: "default"}); load(s, label); statusEl.textContent = "Prêt : appuie sur ▶."; }
+  catch (e){ statusEl.className = "status err"; statusEl.textContent = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans une minute." : e && e.code === "not_granted" ? "Accès à Claude refusé pour cette page." : "La partition n'a pas pu être lue. Réessaie, ou simplifie la demande."; }
+  btns.forEach(b => b.disabled = false);
+}
+$("compose").onclick = () => ask(SPEC + "\n\n" + intent(), $("cstat"), ($("prompt").value.trim() || "composition").slice(0, 24));
+function tweak(txt){ if (!txt.trim()) { $("tweak").focus(); return; }
+  ask(SPEC + "\n\nVoici la partition actuelle :\n" + JSON.stringify(SCORE) + "\n\nModifie-la selon cette demande de Guillaume (il n'est pas musicien, interprète en musicien) : " + txt + "\nGarde tout ce que la demande ne concerne pas.", $("tstat"), txt.slice(0, 24)); }
+$("apply").onclick = () => tweak($("tweak").value);
+$("tweak").addEventListener("keydown", e => { if (e.key === "Enter") tweak($("tweak").value); });
+
+const PRESETS = [["Data song", "Un thème chiptune 8-bit façon BeepMelody, boucle en mineur, qui accompagne une courbe de données qui grimpe."], ["Lo-fi calme", "Une boucle lo-fi douce pour travailler, tempo lent, nappe et marimba, batterie légère."], ["Épique", "Un thème épique qui monte en trois paliers jusqu'à un final triomphant."], ["Joyeux", "Un petit air chiptune joyeux et sautillant, en majeur, pour une vidéo d'astuce."], ["Mystère", "Une ambiance de mystère, comme une enquête, tension qui monte, mode dorien."]];
+$("presets").replaceChildren(...PRESETS.map(([l, p]) => { const b = document.createElement("button"); b.textContent = l; b.onclick = () => { $("prompt").value = p; }; return b; }));
+const QUICK = ["Plus hype", "Plus calme", "Drop plus tôt", "Mélodie plus simple", "Plus long", "Plus sombre"];
+$("quick").replaceChildren(...QUICK.map(q => { const b = document.createElement("button"); b.textContent = q; b.onclick = () => tweak(q); return b; }));
+for (const k of ["energy", "tension", "light", "len"]){ const s = $("s-" + k), v = $("v-" + k);
+  const up = () => v.textContent = k === "len" ? fmtT(+s.value) : k === "light" ? (+s.value < 35 ? "sombre" : +s.value > 65 ? "lumineux" : "entre deux") : s.value + " / 100"; s.oninput = up; up(); }
+
+/* ---------- exports ---------- */
+let DL = null;
+$("json").onclick = async () => { if (!DL) { $("tstat").textContent = "Les téléchargements ne sont pas disponibles sur cet écran."; return; }
+  try { await DL.save({filename: SCORE.title.replace(/[^\w-]+/g, "-").toLowerCase() + ".json", data: JSON.stringify(SCORE, null, 1)}); } catch (_) {} };
+$("rec").onclick = () => {
+  if (!DL) { $("tstat").textContent = "Les téléchargements ne sont pas disponibles sur cet écran."; return; }
+  if (recorder && recorder.state === "recording") { stop(); return; }
+  if (timer) stop(); audio(); let mime = ["audio/webm;codecs=opus", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) { $("tstat").textContent = "Ce navigateur ne sait pas enregistrer le son."; return; }
+  const chunks = []; recorder = new MediaRecorder(REC.stream, {mimeType: mime}); recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = async () => { $("rec").textContent = "Enregistrer (.webm)"; const blob = new Blob(chunks, {type: "audio/webm"});
+    try { await DL.save({filename: SCORE.title.replace(/[^\w-]+/g, "-").toLowerCase() + ".webm", data: blob}); } catch (_) {} };
+  recorder.start(); $("rec").textContent = "■ Enregistrement…"; $("tstat").textContent = "Enregistrement en temps réel : le fichier arrive à la fin du morceau."; start();
+};
+
+load(DEMO, "démo");
+(async () => { if (!window.claude) { $("rec").hidden = true; $("json").hidden = true; return; } SAMPLE = await claude.use("sample"); DL = await claude.use("downloads"); if (!DL){ $("rec").hidden = true; $("json").hidden = true; } })();
+}
+</script>
