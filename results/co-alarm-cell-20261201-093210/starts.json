@@ -1,0 +1,30 @@
+{
+ "id": "co-alarm-cell-20261201-093210",
+ "beat_starts": [
+  0.15,
+  6.159,
+  11.267,
+  16.935,
+  21.779,
+  27.793,
+  32.858,
+  37.412,
+  42.75,
+  48.647,
+  52.524,
+  59.313,
+  64.499
+ ],
+ "duration": 68.49,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-01T10:34:38",
+ "seconds": 48.3
+}
