@@ -14,4 +14,9 @@ Chaîne de fabrication (exemple : `lave-linge/`) :
 6. Deux formats à chaque épisode, même timeline et même voix : 16:9 pour YouTube (en vertical < 3 min, YouTube le classerait en Short)
    et 9:16 pour Facebook, Instagram, TikTok, X (`python3 make2.py v` puis `W=1080 H=1920 node ../engine/rec.js long_Rv.html frRv`).
    Guillaume valide les DEUX versions : `video` (16:9) et `video_v` (9:16) dans longform/<id>.
+7. Version X tronquée (< 2 min 20, avec lien vers YouTube) : `video_x`. Son : loudnorm en 2 passes (I=-14, TP=-1.5, linear).
+8. Aperçus pour le Control Room (la page ne lit pas GitHub) : versions légères
+   (`-vf scale=-2:540 -c:v libx264 -crf 30 -c:a aac -b:a 96k`, < 20 Mo) envoyées en assets de l'appli
+   (Artifact publish, url = l'appli, asset: true) → champs `prev_h`, `prev_v`, `prev_x` = « /_blob/… ».
+   `video`, `video_v`, `video_x` restent les URL raw GitHub (servent à la publication).
 Moteur : `engine/long_tpl.html` (barre d'étapes START→DONE, scènes, flux animés, cuve suspendue `float`, coupe `axe`).
