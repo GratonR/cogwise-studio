@@ -1,0 +1,29 @@
+[
+ {
+  "id": "earth-long",
+  "title": "Earth's fever: 160,000 years → 2100",
+  "channel": "BeepMelody",
+  "kind": "format long",
+  "json": "videos/earth-long.json",
+  "video": "videos/earth-long.mp4",
+  "duration": 243.6
+ },
+ {
+  "id": "earth-2100",
+  "title": "Earth's fever → 2100",
+  "channel": "BeepMelody",
+  "kind": "format long",
+  "json": "videos/earth-2100.json",
+  "video": "videos/earth-2100.mp4",
+  "duration": 192.4
+ },
+ {
+  "id": "earth-fever",
+  "title": "Earth has a fever",
+  "channel": "BeepMelody",
+  "kind": "short",
+  "json": "videos/earth-fever.json",
+  "video": "videos/earth-fever.mp4",
+  "duration": 70.3
+ }
+]

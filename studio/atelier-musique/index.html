@@ -1,54 +1,83 @@
 <title>Atelier musique</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday creative tool, playful but exact
-   IDEA a chiptune tracker / cassette deck: the score is visible, every note drawn on a timeline
-   PICTURE the song itself: section bands, melody notes, layer lanes, a moving playhead
-   COLOUR warm black ground (night) or paper (day), hot orange, gold, teal as the working colours
+/* VOICE everyday creative tool, warm and playful, exact like a tracker
+   IDEA a cassette shelf + a tracker: your tapes on the left, the open tape plays big on the right, every note drawn
+   PICTURE the song timeline (sections, melody notes, layer lanes, playhead), with the video beside it when the music comes from a video
+   COLOUR paper / warm black ground, ink, hot orange as the action colour, gold and teal as section colours
    TYPE VT323 display + IBM Plex Sans text
-   LAYOUT laptop: title + transport row, the song timeline full width, then compose / retouch panels side by side; phone: stacked, timeline first */
-:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#14110f);--panel:light-dark(#fffaf0,#1e1a17);--ink:light-dark(#221d1a,#f3ece0);--mute:light-dark(#6f665d,#a89d90);--line:light-dark(#ddd3c2,#332c27);--hot:#e4472f;--gold:#f2b134;--teal:#1f9a8f;--lane:light-dark(#ece4d4,#26211d)}
+   LAYOUT laptop: library column 300px + main (now playing, stage, tools); phone: library behind a button, stage first */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#14110f);--panel:light-dark(#fffaf0,#1e1a17);--ink:light-dark(#221d1a,#f3ece0);--mute:light-dark(#6f665d,#a89d90);--line:light-dark(#ddd3c2,#332c27);--hot:#e4472f;--gold:#f2b134;--teal:#1f9a8f;--lane:light-dark(#ece4d4,#26211d);--sel:light-dark(#fde7df,#3a201a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
-.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
-h1{font:400 clamp(40px,6vw,64px)/1 VT323,monospace;margin:0;letter-spacing:.01em}
+.wrap{padding-block:clamp(16px,2.6vw,30px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font:400 clamp(36px,5vw,52px)/1 VT323,monospace;margin:0}
 h1 b{color:var(--hot);font-weight:400}
-.top{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;justify-content:space-between}
-.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
-.deck{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 0}
 button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{background:var(--lane)}button:disabled{opacity:.4;cursor:default}
 button.go{background:var(--hot);border-color:var(--hot);color:#fff}
-button.play{width:56px;font-size:20px;padding:0}
-.time{font:28px VT323,monospace;color:var(--mute);white-space:nowrap}
-.song{margin-top:16px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px}
-.song h2{font:400 30px/1 VT323,monospace;margin:0 0 2px}
+button.soft{border-color:var(--line);font-weight:500}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.lib{position:sticky;top:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;max-height:calc(100svh - 24px);overflow:auto}
+.lib h2{font:400 30px/1 VT323,monospace;margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;font-size:14px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;border:1.5px solid transparent;border-radius:12px;padding:9px 10px;background:transparent;min-height:56px;font-weight:500}
+.item:hover{background:var(--lane)}
+.item[aria-current=true]{background:var(--sel);border-color:var(--hot)}
+.item b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.star{border:0;background:none;min-height:36px;padding:0 6px;font-size:18px;color:var(--mute)}
+.star.on{color:var(--gold)}
+.empty{color:var(--mute);font-size:14px;padding:6px 2px}
+.libtoggle{display:none}
+.now{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.nowtop{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.titlein{font:400 clamp(28px,3.2vw,40px)/1 VT323,monospace;text-overflow:ellipsis;border:0;border-bottom:1.5px dashed transparent;background:transparent;color:var(--ink);padding:0;width:100%;max-width:640px}
+.titlein:not([readonly]):hover,.titlein:focus{border-bottom-color:var(--line);outline:none}
 .meta{color:var(--mute);font-size:14px}
-.fig{position:relative;height:330px;margin-top:10px}
+.deck{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.play{width:64px;height:64px;border-radius:50%;padding:0;font-size:22px}
+.time{font:30px VT323,monospace;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:stretch}
+.stage video{width:200px;aspect-ratio:9/16;background:#000;border-radius:12px;display:block}
+.stage video[hidden]{display:none}
+.fig{position:relative;height:340px;cursor:pointer}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
-.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
-.card h3{font:400 28px/1 VT323,monospace;margin:0}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;align-content:start}
+.card h3{font:400 30px/1 VT323,monospace;margin:0}
+.card h3 small{font:14px "IBM Plex Sans",sans-serif;color:var(--mute);margin-left:6px}
 textarea,input[type=text]{width:100%;font:16px "IBM Plex Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:36px;font-size:14px;border-color:var(--line);font-weight:400}
-.sl{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:14px}
+.sl{display:grid;grid-template-columns:100px minmax(0,1fr) 84px;align-items:center;gap:10px;font-size:14px}
 .sl span:last-child{color:var(--mute);text-align:right}
 input[type=range]{accent-color:var(--hot);width:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row input{flex:1 1 220px}
 .status{font-size:14px;color:var(--mute);min-height:1.5em}
 .status.err{color:var(--hot)}
-.hist{display:flex;flex-wrap:wrap;gap:6px}
-.hist button{min-height:32px;font-size:13px;font-weight:400;border-color:var(--line)}
-.hist button[aria-current]{border-color:var(--hot);color:var(--hot)}
-.note{font-size:13px;color:var(--mute)}
+.vers{display:flex;flex-wrap:wrap;gap:6px}
+.vers button{min-height:32px;font-size:13px;font-weight:400;border-color:var(--line)}
+.vers button[aria-current=true]{border-color:var(--hot);color:var(--hot)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);cursor:pointer}
+.drop.on{border-color:var(--hot);color:var(--ink)}
+.drop img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.drop button{min-height:36px;font-size:14px;margin-left:auto}
+.danger{border-color:var(--line);color:var(--hot)}
 .tour{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
 .tbox{width:min(680px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--panel);border:1.5px solid var(--ink);border-radius:18px;padding:22px;display:grid;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 .tbox h3{font:400 38px/1 VT323,monospace;margin:0}
@@ -57,48 +86,60 @@ input[type=range]{accent-color:var(--hot);width:100%}
 .pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .pads button{display:grid;gap:2px;justify-items:start;text-align:left;padding:10px 12px;min-height:64px;border-color:var(--line);font-weight:600}
 .pads button small{font-weight:400;color:var(--mute);font-size:13px}
-.pads button[aria-pressed=true]{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,var(--panel))}
+.pads button[aria-pressed=true]{border-color:var(--hot);background:var(--sel)}
 .tnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
-.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);cursor:pointer}
-.drop.on{border-color:var(--hot);color:var(--ink)}
-.drop img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
-.drop button{min-height:36px;font-size:14px;margin-left:auto}
-@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:280px}.sl{grid-template-columns:90px minmax(0,1fr) 70px}}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.lib{position:static;max-height:none}.lib[data-open=false] .libbody{display:none}.libtoggle{display:inline-flex;align-items:center}}
+@media(max-width:720px){.tools{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage video{width:min(220px,60%);margin:0 auto}.fig{height:290px}.sl{grid-template-columns:84px minmax(0,1fr) 70px}.play{width:56px;height:56px}}
 </style>
 
 <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-label="Visite guidée"><div class="tbox" id="tbox"></div></div>
-<div class="band">
-  <div class="top">
-    <div><h1>Atelier <b>musique</b></h1><p class="sub">Tu décris, Claude écrit la partition, ton navigateur la joue. Chaque note est visible et modifiable.</p></div>
-    <div class="deck"><button id="tourbtn">Visite guidée</button><button class="play go" id="play" aria-label="Lire">▶</button><span class="time" id="time">0:00 / 0:00</span><button id="rec">Enregistrer (.webm)</button><button id="json">Partition (.json)</button></div>
-  </div>
-
-  <div class="song">
-    <h2 id="stitle">—</h2>
-    <div class="meta" id="smeta"></div>
-    <div class="fig" id="fig"><svg id="svg" aria-label="Le morceau : sections, mélodie et couches"></svg></div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3>Composer</h3>
-      <textarea id="prompt">Un thème chiptune mélancolique qui monte vers un drop, comme une planète qui chauffe.</textarea>
-      <label class="drop" id="drop" hidden><img id="thumb" alt="Image jointe" hidden><span id="droptxt">Colle une image (Ctrl+V), glisse-la ici ou clique : Claude compose la musique de l'image.</span><input type="file" id="img" accept="image/*" hidden><button type="button" id="rmimg" hidden>Retirer</button></label>
-      <div class="chips" id="presets"></div>
-      <div class="sl"><span>Énergie</span><input type="range" id="s-energy" min="0" max="100" value="60"><span id="v-energy"></span></div>
-      <div class="sl"><span>Tension</span><input type="range" id="s-tension" min="0" max="100" value="55"><span id="v-tension"></span></div>
-      <div class="sl"><span>Couleur</span><input type="range" id="s-light" min="0" max="100" value="30"><span id="v-light"></span></div>
-      <div class="sl"><span>Durée</span><input type="range" id="s-len" min="30" max="180" step="15" value="75"><span id="v-len"></span></div>
-      <div class="row"><button class="go" id="compose">Composer</button><span class="status" id="cstat"></span></div>
-    </div>
-    <div class="card">
-      <h3>Retoucher</h3>
-      <div class="row"><input type="text" id="tweak" placeholder="ex. plus hype, drop plus tôt, pas de batterie au début"><button id="apply">Appliquer</button></div>
-      <div class="chips" id="quick"></div>
-      <span class="status" id="tstat"></span>
-      <div><div class="note" style="margin-bottom:6px">Versions (clique pour revenir)</div><div class="hist" id="hist"></div></div>
-      <p class="note">Le son est synthétisé ici, dans ton navigateur : aucun échantillon, aucune musique existante. Claude n'entend pas : il compose par la théorie, ton oreille décide.</p>
-    </div>
+<div class="wrap">
+  <header>
+    <div><h1>Atelier <b>musique</b></h1><p class="hint">Tu décris, Claude écrit la partition, ton navigateur la joue. Tout est gardé dans ta bibliothèque.</p></div>
+    <div class="row"><button class="soft" id="tourbtn">Visite guidée</button></div>
+  </header>
+  <div class="app">
+    <aside class="lib" id="lib" data-open="false">
+      <div class="row" style="justify-content:space-between"><h2>Bibliothèque</h2><button class="soft libtoggle" id="libtoggle" aria-expanded="false">Ouvrir</button></div>
+      <div class="libbody" style="display:grid;gap:10px">
+        <div class="seg"><button id="tab-mine" aria-pressed="true">Mes morceaux</button><button id="tab-vid" aria-pressed="false">Vidéos</button></div>
+        <button class="go" id="newbtn">+ Nouveau morceau</button>
+        <div class="list" id="list"></div>
+        <p class="note" id="libnote"></p>
+      </div>
+    </aside>
+    <main>
+      <section class="now">
+        <div class="nowtop">
+          <div style="flex:1 1 320px"><input class="titlein" id="title" aria-label="Titre du morceau" maxlength="60"><div class="meta" id="meta"></div></div>
+          <div class="deck"><button class="play go" id="play" aria-label="Lire">▶</button><span class="time" id="time">0:00 / 0:00</span></div>
+        </div>
+        <div class="stage"><video id="vid" muted playsinline preload="metadata" hidden></video><div class="fig" id="fig" title="Clique pour lire à partir de ce point"><svg id="svg" aria-label="Le morceau : sections, mélodie et couches"></svg></div></div>
+        <div class="row" style="justify-content:space-between"><span class="note">Clique sur la frise pour lire à partir d'un moment.</span>
+          <div class="row"><button class="soft" id="favbtn">☆ Favori</button><button class="soft" id="json">Partition .json</button><button class="soft" id="rec">Enregistrer .webm</button><button class="soft danger" id="del">Supprimer</button></div></div>
+      </section>
+      <div class="tools">
+        <section class="card" id="c-compose">
+          <h3>Nouveau morceau <small>Claude compose</small></h3>
+          <textarea id="prompt">Un thème chiptune mélancolique qui monte vers un drop, comme une planète qui chauffe.</textarea>
+          <label class="drop" id="drop" hidden><img id="thumb" alt="Image jointe" hidden><span id="droptxt">Colle une image (Ctrl+V), glisse-la ici ou clique : Claude compose la musique de l'image.</span><input type="file" id="img" accept="image/*" hidden><button type="button" id="rmimg" hidden>Retirer</button></label>
+          <div class="chips" id="presets"></div>
+          <div class="sl"><span>Énergie</span><input type="range" id="s-energy" min="0" max="100" value="60"><span id="v-energy"></span></div>
+          <div class="sl"><span>Tension</span><input type="range" id="s-tension" min="0" max="100" value="55"><span id="v-tension"></span></div>
+          <div class="sl"><span>Couleur</span><input type="range" id="s-light" min="0" max="100" value="30"><span id="v-light"></span></div>
+          <div class="sl"><span>Durée</span><input type="range" id="s-len" min="30" max="180" step="15" value="75"><span id="v-len"></span></div>
+          <div class="row"><button class="go" id="compose">Composer</button><span class="status" id="cstat"></span></div>
+        </section>
+        <section class="card" id="c-tweak">
+          <h3 id="tweakh">Retoucher <small>ce morceau</small></h3>
+          <div class="row"><input type="text" id="tweak" placeholder="ex. plus hype, drop plus tôt, pas de batterie au début"><button id="apply">Appliquer</button></div>
+          <div class="chips" id="quick"></div>
+          <span class="status" id="tstat"></span>
+          <div id="versbox"><p class="note" style="margin-bottom:6px">Versions : clique pour revenir à une version, rien n'est perdu.</p><div class="vers" id="vers"></div></div>
+          <p class="note">Le son est synthétisé dans ton navigateur : aucun échantillon, aucune musique existante. Claude n'entend pas : il compose par la théorie, ton oreille décide.</p>
+        </section>
+      </div>
+    </main>
   </div>
 </div>
 
@@ -207,66 +248,14 @@ function play(e, t){
       const b = AC.createGain(); b.gain.setValueAtTime(.1, t); b.gain.setTargetAtTime(0, t, .05); b.connect(g); osc("sine", fr * 5.4, t, t + .4, b); break; }
     case "mallet": { const g = amp(t, .001, v * .62, .32, 0, .18), fr = f(e.m); osc("sine", fr, t, t + 1.4, g);
       const a = AC.createGain(); a.gain.setValueAtTime(.5, t); a.gain.setTargetAtTime(0, t, .03); a.connect(g); osc("sine", fr * 4, t, t + .3, a); break; }
+    case "tick": { const g = amp(t, .0005, v, .008); osc("sine", 2400, t, t + .06, g); const h = AC.createGain(); h.gain.value = .6; h.connect(g); osc("sine", 1200, t, t + .06, h); break; }
+    case "heart": { const g = amp(t, .001, v * 1.4, .10), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 300; lp.connect(g); const o = osc("sine", 92, t, t + .4, lp); o.frequency.setTargetAtTime(52, t, .035); break; }
     case "lead": { const g = amp(t, .01, v * .4, .5, t + Math.max(.15, e.d), .35), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(g);
       const o = osc("square", f(e.m), t, t + e.d + .6, lp), lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5.5; lg.gain.value = f(e.m) * .005; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + e.d + .6); break; }
   }
 }
 
-/* ---------- transport ---------- */
-let SCORE, SONG, t0 = 0, idx = 0, timer = null, raf = null, recorder = null;
-const fmtT = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-function stop(){ clearInterval(timer); timer = null; cancelAnimationFrame(raf); $("play").textContent = "▶"; $("play").setAttribute("aria-label", "Lire");
-  if (AC){ try { OUT.disconnect(); } catch (_) {} OUT = AC.createGain(); OUT.connect(DUCK); DUCK.gain.cancelScheduledValues(AC.currentTime); DUCK.gain.setValueAtTime(1, AC.currentTime); }
-  playhead(0); $("time").textContent = "0:00 / " + fmtT(SONG.total - 2); if (recorder && recorder.state === "recording") recorder.stop(); }
-function start(){
-  audio(); AC.resume(); t0 = AC.currentTime + .12; idx = 0; $("play").textContent = "■"; $("play").setAttribute("aria-label", "Arrêter");
-  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .3){ play(SONG.E[idx], t0 + SONG.E[idx].t); idx++; } if (now > SONG.total) stop(); }, 30);
-  const tick = () => { const now = Math.max(0, AC.currentTime - t0); playhead(now); $("time").textContent = fmtT(Math.min(now, SONG.total - 2)) + " / " + fmtT(SONG.total - 2); if (timer) raf = requestAnimationFrame(tick); };
-  tick();
-}
-$("play").onclick = () => timer ? stop() : start();
 
-/* ---------- picture ---------- */
-const COL = ["var(--teal)", "var(--gold)", "var(--hot)", "#8f7aa8", "#5b8ad6"];
-let X = () => 0, PH = null;
-function draw(){
-  const svg = $("svg"), W = svg.clientWidth, H = svg.clientHeight; if (!SONG || !W) return;
-  const L = 74, Rr = 8, T = SONG.total - 2; X = t => L + (W - L - Rr) * t / T;
-  const lanes = [["Batterie", "drums", 3], ["Basse", "bass", 2], ["Arpège", "arp", 1], ["Nappe", "pad", 1], ["Accords", "keys", 2]];
-  const mTop = 30, mBot = H - lanes.length * 18 - 22, mel = SONG.E.filter(e => LEADS.includes(e.k));
-  const ms = mel.map(e => e.m), lo = Math.min(...ms, 60), hi = Math.max(...ms, 72), Y = m => mBot - (mBot - mTop - 6) * (m - lo) / Math.max(1, hi - lo);
-  let h = "";
-  SONG.secs.forEach((s, i) => { const x0 = X(s.t0), x1 = X(s.t1);
-    h += `<rect x="${x0}" y="0" width="${x1 - x0 - 2}" height="22" rx="5" fill="${COL[i % 5]}" opacity=".9"/>`;
-    if (x1 - x0 > 46) h += `<text x="${x0 + 7}" y="15" style="fill:#fff;font-weight:600">${esc(s.name)}</text>`;
-    h += `<rect x="${x0}" y="${mTop - 4}" width="${x1 - x0 - 2}" height="${mBot - mTop + 10}" fill="var(--lane)" opacity=".55"/>`;
-    lanes.forEach(([lab, key, mx], j) => { const lv = s.s[key] / mx, y = mBot + 14 + j * 18; if (lv > 0) h += `<rect x="${x0}" y="${y}" width="${x1 - x0 - 2}" height="12" rx="3" fill="${COL[i % 5]}" opacity="${.25 + .6 * lv}"/>`; }); });
-  lanes.forEach(([lab], j) => h += `<text x="0" y="${mBot + 24 + j * 18}">${lab}</text>`);
-  h += `<text x="0" y="${(mTop + mBot) / 2}">Mélodie</text>`;
-  for (const e of mel) h += `<rect x="${X(e.t)}" y="${Y(e.m) - 3}" width="${Math.max(3, X(e.t + e.d) - X(e.t) - 1)}" height="6" rx="2" fill="${COL[e.sec % 5]}"/>`;
-  h += `<line id="ph" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="2"/>`;
-  svg.innerHTML = h; PH = svg.querySelector("#ph"); playhead(timer ? AC.currentTime - t0 : 0);
-}
-function playhead(t){ if (PH){ const x = X(Math.max(0, t)); PH.setAttribute("x1", x); PH.setAttribute("x2", x); } }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const ro = new ResizeObserver(draw); ro.observe($("fig"));
-
-/* ---------- versions ---------- */
-const HIST = []; let cur = -1;
-function load(s, label){
-  if (timer) stop();
-  SCORE = clean(s); SONG = build(SCORE);
-  if (label){ HIST.splice(cur + 1); HIST.push({s:SCORE, label}); cur = HIST.length - 1; }
-  $("stitle").textContent = SCORE.title;
-  const bars = SCORE.sections.reduce((a, x) => a + x.bars, 0);
-  $("smeta").textContent = `${SCORE.bpm} BPM · ${SCORE.root} ${({minor:"mineur",major:"majeur",dorian:"dorien",mixolydian:"mixolydien",harmonic:"mineur harmonique"})[SCORE.scale]} · ${bars} mesures · ${fmtT(SONG.total - 2)}`;
-  $("time").textContent = "0:00 / " + fmtT(SONG.total - 2);
-  const hb = $("hist"); hb.replaceChildren(...HIST.map((h, i) => { const b = document.createElement("button"); b.textContent = (i + 1) + ". " + h.label; if (i === cur) b.setAttribute("aria-current", "true");
-    b.onclick = () => { cur = i; load(HIST[i].s); }; return b; }));
-  draw();
-}
-
-/* ---------- Claude ---------- */
 const SPEC = `Réponds UNIQUEMENT par un objet JSON (aucun texte autour) qui décrit un morceau instrumental pour un moteur de synthèse chiptune fixe.
 Schéma : {"title":"court, en anglais","bpm":60-180,"root":"C|C#|D|Eb|E|F|F#|G|Ab|A|Bb|B","scale":"minor|major|dorian|mixolydian|harmonic",
 "progression":[degrés d'accord 0-6 dans la gamme, 2 à 8 valeurs, un accord par mesure, en boucle],
@@ -274,78 +263,253 @@ Schéma : {"title":"court, en anglais","bpm":60-180,"root":"C|C#|D|Eb|E|F|F#|G|A
 "melody":[[temps 0-15.75 dans un motif de 4 mesures, degré de gamme -7 à 16 (0 = tonique, 7 = octave), durée en temps 0.25-4], ...]}]}
 Instruments : keys = piano électrique FM, pad = nappe, bass = basse saturée (2 = croches), drums 1 = calme, 2 = plus dense, 3 = quatre temps, arp = arpège en doubles croches, lead = mélodie (mallet = marimba doux, bell = cloche, lead = synthé carré).
 Le motif de mélodie (16 temps) se répète sur la section. Écris une vraie mélodie : un motif mémorable, des notes de l'accord sur les temps forts, de la respiration, des réponses entre sections, un sommet mélodique au moment fort. Varie l'arrangement entre sections (intro légère, montée, moment fort, fin).`;
+
 function intent(){
   const e = +$("s-energy").value, t = +$("s-tension").value, l = +$("s-light").value, d = +$("s-len").value;
   return `Demande : ${$("prompt").value.trim() || "un thème chiptune accrocheur"}
 Énergie ${e}/100, tension ${t}/100, couleur ${l}/100 (0 = sombre/mineur, 100 = lumineux/majeur). Durée visée : environ ${d} secondes (durée = mesures × 4 × 60 / bpm).`;
 }
-let SAMPLE = null;
-async function ask(input, statusEl, label, extra){
-  if (!SAMPLE){ statusEl.textContent = "Claude n'est pas joignable sur cet écran : ouvre la page depuis ton compte."; statusEl.className = "status err"; return; }
-  const btns = [$("compose"), $("apply")]; btns.forEach(b => b.disabled = true); statusEl.className = "status"; statusEl.textContent = "Claude écrit la partition…";
-  try { const s = await SAMPLE.json(input, Object.assign({modelTier: "default"}, extra || {})); load(s, label); statusEl.textContent = "Prêt : appuie sur ▶."; }
-  catch (e){ statusEl.className = "status err"; statusEl.textContent = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans une minute." : e && e.code === "not_granted" ? "Accès à Claude refusé pour cette page." : "La partition n'a pas pu être lue. Réessaie, ou simplifie la demande."; }
-  btns.forEach(b => b.disabled = false);
-}
-let IMG = null;
-function setImg(file){ if (!file || !/^image\//.test(file.type)) return; IMG = file; const u = URL.createObjectURL(file); $("thumb").src = u; $("thumb").hidden = false; $("rmimg").hidden = false; $("drop").classList.add("on"); $("droptxt").textContent = "Image jointe : la musique partira de son ambiance, de ses couleurs et de sa lumière."; }
-$("img").onchange = e => setImg(e.target.files[0]);
-$("rmimg").onclick = e => { e.preventDefault(); IMG = null; $("thumb").hidden = true; $("rmimg").hidden = true; $("drop").classList.remove("on"); $("img").value = ""; $("droptxt").textContent = "Colle une image (Ctrl+V), glisse-la ici ou clique : Claude compose la musique de l'image."; };
-$("drop").addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("on"); });
-$("drop").addEventListener("drop", e => { e.preventDefault(); setImg(e.dataTransfer.files[0]); });
-document.addEventListener("paste", e => { if ($("drop").hidden) return; const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith("image/")); if (it){ e.preventDefault(); setImg(it.getAsFile()); } });
-$("compose").onclick = () => ask(SPEC + "\n\n" + intent() + (IMG ? "\nUne image est jointe : compose LA MUSIQUE DE CETTE IMAGE. Lis son ambiance, ses couleurs, sa lumière, son mouvement et ce qu'elle raconte, et traduis-les en tempo, gamme, arrangement et mélodie. La demande écrite et les curseurs nuancent l'image. Donne au morceau un titre inspiré de l'image." : ""), $("cstat"), IMG ? "image" : ($("prompt").value.trim() || "composition").slice(0, 24), IMG ? {images: [IMG]} : null);
-function tweak(txt){ if (!txt.trim()) { $("tweak").focus(); return; }
-  ask(SPEC + "\n\nVoici la partition actuelle :\n" + JSON.stringify(SCORE) + "\n\nModifie-la selon cette demande de Guillaume (il n'est pas musicien, interprète en musicien) : " + txt + "\nGarde tout ce que la demande ne concerne pas.", $("tstat"), txt.slice(0, 24)); }
-$("apply").onclick = () => tweak($("tweak").value);
-$("tweak").addEventListener("keydown", e => { if (e.key === "Enter") tweak($("tweak").value); });
 
 const PRESETS = [["Data song", "Un thème chiptune 8-bit façon BeepMelody, boucle en mineur, qui accompagne une courbe de données qui grimpe."], ["Lo-fi calme", "Une boucle lo-fi douce pour travailler, tempo lent, nappe et marimba, batterie légère."], ["Épique", "Un thème épique qui monte en trois paliers jusqu'à un final triomphant."], ["Joyeux", "Un petit air chiptune joyeux et sautillant, en majeur, pour une vidéo d'astuce."], ["Mystère", "Une ambiance de mystère, comme une enquête, tension qui monte, mode dorien."]];
 $("presets").replaceChildren(...PRESETS.map(([l, p]) => { const b = document.createElement("button"); b.textContent = l; b.onclick = () => { $("prompt").value = p; }; return b; }));
 const QUICK = ["Plus hype", "Plus calme", "Drop plus tôt", "Mélodie plus simple", "Plus long", "Plus sombre"];
+
+/* ---------- songs: from a score, or from a video's event list ---------- */
+const NICE = {intro:"intro", a1:"ères glaciaires", a2a:"pic glaciaire", a2b:"dégel, holocène", past1:"1940-1983", past2:"1983-2025", fork:"2026", f0:"futur 1", f1:"futur 2", f2:"futur 3", f3:"futur 4", f4:"futur 5", finale:"politiques actuelles", outro:"fin", early:"1940-1980", rise:"1980-2010", hot:"2010-2025", fever:"nov. 2026"};
+function fromEvents(d){
+  const E = (d.events || []).map(e => Object.assign({}, e)).sort((a, b) => a.t - b.t);
+  const secs = (d.secs || []).filter(s => s.t1 - s.t0 > .3).map(s => ({name:NICE[s.name.replace(/^e_/, "")] || s.name.replace(/^e_/, ""), t0:s.t0, t1:s.t1}));
+  const K = {drums:["kick","snare","hat","ohat"], bass:["bass"], arp:["arp"], pad:["pad"], keys:["keys"]}, mx = {};
+  for (const s of secs){ s.lv = {}; for (const [k, ks] of Object.entries(K)){ const n = E.filter(e => e.t >= s.t0 && e.t < s.t1 && ks.includes(e.k)).length / (s.t1 - s.t0); s.lv[k] = n; mx[k] = Math.max(mx[k] || 0, n); } }
+  for (const s of secs) for (const k in K) s.lv[k] = mx[k] ? s.lv[k] / mx[k] : 0;
+  E.forEach(e => { const i = secs.findIndex(s => e.t >= s.t0 && e.t < s.t1); e.sec = i < 0 ? 0 : i; });
+  return {E, secs, total:d.total || (E.length ? E[E.length - 1].t + 2 : 2)};
+}
+function fromScore(S){
+  const s = build(S); s.secs.forEach(x => { x.lv = {drums:x.s.drums / 3, bass:x.s.bass / 2, arp:x.s.arp, pad:x.s.pad, keys:x.s.keys / 2}; }); return s;
+}
+
+/* ---------- transport (with seek and video sync) ---------- */
+let SONG = null, t0 = 0, idx = 0, timer = null, raf = null, recorder = null;
+const VID = $("vid");
+const fmtT = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const dur = () => Math.max(0, SONG.total - 2);
+function silence(){ if (AC){ try { OUT.disconnect(); } catch (_) {} OUT = AC.createGain(); OUT.connect(DUCK); DUCK.gain.cancelScheduledValues(AC.currentTime); DUCK.gain.setValueAtTime(1, AC.currentTime); } }
+function stop(){ clearInterval(timer); timer = null; cancelAnimationFrame(raf); $("play").textContent = "▶"; $("play").setAttribute("aria-label", "Lire"); silence();
+  try { VID.pause(); } catch (_) {} playhead(0); $("time").textContent = "0:00 / " + fmtT(dur()); if (recorder && recorder.state === "recording") recorder.stop(); }
+function start(from){
+  from = Math.max(0, Math.min(dur() - .5, from || 0)); pvStop(); audio(); AC.resume(); t0 = AC.currentTime + .12 - from;
+  idx = SONG.E.findIndex(e => e.t >= from - .01); if (idx < 0) idx = SONG.E.length;
+  $("play").textContent = "■"; $("play").setAttribute("aria-label", "Arrêter");
+  if (!VID.hidden){ try { VID.currentTime = from; VID.play().catch(() => {}); } catch (_) {} }
+  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .3){ play(SONG.E[idx], t0 + SONG.E[idx].t); idx++; } if (now > SONG.total) stop(); }, 30);
+  const tick = () => { const now = Math.max(0, AC.currentTime - t0); playhead(now); $("time").textContent = fmtT(Math.min(now, dur())) + " / " + fmtT(dur());
+    if (!VID.hidden && !VID.paused && Math.abs(VID.currentTime - now) > .3) { try { VID.currentTime = now; } catch (_) {} }
+    if (timer) raf = requestAnimationFrame(tick); };
+  tick();
+}
+$("play").onclick = () => timer ? stop() : start(0);
+
+/* ---------- picture ---------- */
+const COL = ["var(--teal)", "var(--gold)", "var(--hot)", "#8f7aa8", "#5b8ad6"];
+const LEADK = ["mallet", "bell", "lead"];
+let X = () => 0, XI = () => 0, PH = null;
+function draw(){
+  const svg = $("svg"), W = svg.clientWidth, H = svg.clientHeight; if (!SONG || !W) return;
+  const L = 74, Rr = 8, T = Math.max(1, dur()); X = t => L + (W - L - Rr) * t / T; XI = x => (x - L) / (W - L - Rr) * T;
+  const lanes = [["Batterie", "drums"], ["Basse", "bass"], ["Arpège", "arp"], ["Nappe", "pad"], ["Accords", "keys"]];
+  const mTop = 30, mBot = H - lanes.length * 18 - 22, mel = SONG.E.filter(e => LEADK.includes(e.k));
+  const ms = mel.map(e => e.m), lo = Math.min(...ms, 60), hi = Math.max(...ms, 72), Y = m => mBot - (mBot - mTop - 6) * (m - lo) / Math.max(1, hi - lo);
+  let h = "";
+  SONG.secs.forEach((s, i) => { const x0 = X(s.t0), x1 = Math.min(X(s.t1), W - Rr);
+    h += `<rect x="${x0}" y="0" width="${Math.max(1, x1 - x0 - 2)}" height="22" rx="5" fill="${COL[i % 5]}" opacity=".92"/>`;
+    if (x1 - x0 > 8 * s.name.length + 10) h += `<text x="${x0 + 7}" y="15" style="fill:#fff;font-weight:600">${esc(s.name)}</text>`;
+    h += `<rect x="${x0}" y="${mTop - 4}" width="${Math.max(1, x1 - x0 - 2)}" height="${mBot - mTop + 10}" fill="var(--lane)" opacity=".55"/>`;
+    lanes.forEach(([, key], j) => { const lv = s.lv[key] || 0, y = mBot + 14 + j * 18; if (lv > .02) h += `<rect x="${x0}" y="${y}" width="${Math.max(1, x1 - x0 - 2)}" height="12" rx="3" fill="${COL[i % 5]}" opacity="${.25 + .65 * Math.min(1, lv)}"/>`; }); });
+  lanes.forEach(([lab], j) => h += `<text x="0" y="${mBot + 24 + j * 18}">${lab}</text>`);
+  h += `<text x="0" y="${(mTop + mBot) / 2}">Mélodie</text>`;
+  for (const e of mel) h += `<rect x="${X(e.t)}" y="${Y(e.m) - 3}" width="${Math.max(2.5, X(e.t + (e.d || .25)) - X(e.t) - 1)}" height="6" rx="2" fill="${COL[(e.sec || 0) % 5]}"/>`;
+  h += `<line id="ph" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="2"/>`;
+  svg.innerHTML = h; PH = svg.querySelector("#ph"); playhead(timer ? AC.currentTime - t0 : 0);
+}
+function playhead(t){ if (PH){ const x = X(Math.max(0, t)); PH.setAttribute("x1", x); PH.setAttribute("x2", x); } }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+new ResizeObserver(draw).observe($("fig"));
+$("fig").addEventListener("click", e => { if (!SONG) return; const r = $("svg").getBoundingClientRect(); const t = XI(e.clientX - r.left); if (timer) stop(); start(t); });
+
+/* ---------- library (persistent, private to you) ---------- */
+let DB = null, LIB = null, MY = [], VIDS = [], TAB = "mine", CUR = null;
+const SCALEFR = {minor:"mineur", major:"majeur", dorian:"dorien", mixolydian:"mixolydien", harmonic:"mineur harmonique"};
+const DEMO_ITEM = {_id:"demo", kind:"morceau", title:"Démo · Earth's fever (boucle)", versions:[{label:"démo", score:DEMO}], cur:0, demo:true};
+function libNote(s){ $("libnote").textContent = s || ""; }
+function renderLib(){
+  const box = $("list"); box.replaceChildren();
+  $("tab-mine").setAttribute("aria-pressed", TAB === "mine"); $("tab-vid").setAttribute("aria-pressed", TAB === "vid"); $("newbtn").hidden = TAB !== "mine";
+  const rows = TAB === "mine" ? [...MY].sort((a, b) => (b.fav === true) - (a.fav === true) || String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).concat([DEMO_ITEM]) : VIDS;
+  if (!rows.length) box.append(Object.assign(document.createElement("p"), {className:"empty", textContent: TAB === "vid" ? "Aucune vidéo pour l'instant." : "Rien encore."}));
+  for (const it of rows){
+    const b = document.createElement("div"); b.className = "item"; b.tabIndex = 0; b.setAttribute("role", "button");
+    if (CUR && CUR.id === (it._id || it.id)) b.setAttribute("aria-current", "true");
+    const t = document.createElement("div"); const tt = document.createElement("b"); tt.textContent = it.title; const sm = document.createElement("small");
+    if (TAB === "vid") sm.textContent = it.channel + " · " + it.kind + " · " + fmtT(it.duration);
+    else sm.textContent = it.demo ? "toujours là" : ((it.versions || []).length + " version" + ((it.versions || []).length > 1 ? "s" : "") + " · " + new Date(it.updated_at || it.created_at || Date.now()).toLocaleDateString("fr-FR", {day:"numeric", month:"short"}));
+    t.append(tt, sm); b.append(t);
+    if (TAB === "mine" && !it.demo){ const s = document.createElement("button"); s.className = "star" + (it.fav ? " on" : ""); s.textContent = it.fav ? "★" : "☆"; s.setAttribute("aria-label", it.fav ? "Retirer des favoris" : "Mettre en favori");
+      s.onclick = ev => { ev.stopPropagation(); saveDoc(it._id, {fav:!it.fav}); }; b.append(s); }
+    const go = () => { TAB === "vid" ? openVideo(it) : openMorceau(it); if (matchMedia("(max-width:980px)").matches) setLib(false); };
+    b.onclick = go; b.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } };
+    box.append(b);
+  }
+}
+$("tab-mine").onclick = () => { TAB = "mine"; renderLib(); };
+$("tab-vid").onclick = () => { TAB = "vid"; renderLib(); };
+function setLib(open){ $("lib").dataset.open = open; $("libtoggle").textContent = open ? "Fermer" : "Ouvrir"; $("libtoggle").setAttribute("aria-expanded", open); }
+$("libtoggle").onclick = () => setLib($("lib").dataset.open !== "true");
+function remember(){ try { localStorage.setItem("am-cur", JSON.stringify({type:CUR.type, id:CUR.id})); } catch (_) {} }
+async function saveDoc(id, patch){
+  const it = MY.find(x => x._id === id); if (it) Object.assign(it, patch);
+  if (DB){ try { await DB.collection(LIB).doc(id).update(Object.assign({updated_at:new Date().toISOString()}, patch)); } catch (_) { libNote("Pas sauvegardé : réessaie."); } }
+  renderLib(); if (CUR && CUR.id === id) paintNow();
+}
+async function createDoc(doc){
+  const id = "m-" + Date.now().toString(36); const full = Object.assign({kind:"morceau", fav:false, created_at:new Date().toISOString(), updated_at:new Date().toISOString()}, doc);
+  MY.push(Object.assign({_id:id}, full));
+  if (DB){ try { await DB.collection(LIB).doc(id).set(full); } catch (_) { libNote("Pas sauvegardé : réessaie."); } }
+  return id;
+}
+
+/* ---------- what is open ---------- */
+function openMorceau(it, keepPlaying){
+  if (timer && !keepPlaying) stop();
+  const v = (it.versions || [])[it.cur ?? 0] || (it.versions || [])[0]; if (!v) return;
+  let sc; try { sc = clean(v.score); } catch (_) { return; }
+  CUR = {type:"morceau", id:it._id, it, score:sc}; SONG = fromScore(sc);
+  VID.hidden = true; VID.removeAttribute("src"); paintNow(); remember(); renderLib(); draw();
+}
+async function openVideo(v){
+  if (timer) stop();
+  $("meta").textContent = "Chargement de la partition…";
+  try { const d = await (await fetch(v.json)).json(); SONG = fromEvents(d); }
+  catch (_) { $("meta").textContent = "Partition introuvable."; return; }
+  CUR = {type:"video", id:v.id, v}; VID.src = v.video; VID.hidden = false; paintNow(); remember(); renderLib(); draw();
+}
+function paintNow(){
+  const ti = $("title"), mine = CUR.type === "morceau" && !CUR.it.demo;
+  if (CUR.type === "video"){
+    ti.value = CUR.v.title; ti.readOnly = true;
+    $("meta").textContent = `${CUR.v.channel} · ${CUR.v.kind} · ${fmtT(dur())} · ${SONG.E.filter(e => LEADK.includes(e.k)).length} notes de mélodie · la partition exacte de la vidéo`;
+  } else {
+    const S = CUR.score, bars = S.sections.reduce((a, x) => a + x.bars, 0); ti.value = CUR.it.title; ti.readOnly = !mine;
+    $("meta").textContent = `${S.bpm} BPM · ${S.root} ${SCALEFR[S.scale]} · ${bars} mesures · ${fmtT(dur())}` + (CUR.it.demo ? " · démo (compose ou remixe pour l'enregistrer)" : "");
+  }
+  $("time").textContent = "0:00 / " + fmtT(dur());
+  $("favbtn").hidden = !mine; $("del").hidden = !mine;
+  if (mine){ $("favbtn").textContent = CUR.it.fav ? "★ Favori" : "☆ Favori"; }
+  $("del").textContent = "Supprimer"; $("del").dataset.armed = "";
+  // tweak card: scores get versions; videos get a remix
+  const vid = CUR.type === "video";
+  $("tweakh").innerHTML = vid ? "Remixer <small>cette musique en partition</small>" : "Retoucher <small>ce morceau</small>";
+  $("tweak").placeholder = vid ? "ex. garde la mélodie des ères glaciaires, en plus calme" : "ex. plus hype, drop plus tôt, pas de batterie au début";
+  $("apply").textContent = vid ? "Remixer" : "Appliquer"; $("quick").hidden = vid; $("versbox").hidden = vid || !CUR.it.versions;
+  const vb = $("vers"); vb.replaceChildren();
+  if (!vid) (CUR.it.versions || []).forEach((v, i) => { const b = document.createElement("button"); b.textContent = (i + 1) + ". " + v.label; if (i === (CUR.it.cur ?? 0)) b.setAttribute("aria-current", "true");
+    b.onclick = () => { if (CUR.it.demo){ CUR.it.cur = i; openMorceau(CUR.it); return; } saveDoc(CUR.it._id, {cur:i}); openMorceau(MY.find(x => x._id === CUR.it._id)); }; vb.append(b); });
+}
+$("title").addEventListener("change", () => { const v = $("title").value.trim(); if (v && CUR.type === "morceau" && !CUR.it.demo) saveDoc(CUR.it._id, {title:v.slice(0, 60)}); });
+$("favbtn").onclick = () => { if (CUR.type === "morceau" && !CUR.it.demo) saveDoc(CUR.it._id, {fav:!CUR.it.fav}); };
+$("del").onclick = async () => {
+  if (CUR.type !== "morceau" || CUR.it.demo) return;
+  if (!$("del").dataset.armed){ $("del").dataset.armed = "1"; $("del").textContent = "Vraiment ? Clique encore"; setTimeout(() => { $("del").dataset.armed = ""; $("del").textContent = "Supprimer"; }, 4000); return; }
+  const id = CUR.it._id; MY = MY.filter(x => x._id !== id); if (DB){ try { await DB.collection(LIB).doc(id).delete(); } catch (_) {} }
+  openMorceau(MY[0] || DEMO_ITEM); renderLib();
+};
+$("newbtn").onclick = () => { $("prompt").focus(); $("prompt").select(); };
+
+/* ---------- Claude ---------- */
+let SAMPLE = null;
+async function ask(input, statusEl, extra){
+  if (!SAMPLE){ statusEl.textContent = "Claude n'est pas joignable sur cet écran : ouvre la page depuis ton compte."; statusEl.className = "status err"; return null; }
+  const btns = [$("compose"), $("apply")]; btns.forEach(b => b.disabled = true); statusEl.className = "status"; statusEl.textContent = "Claude écrit la partition…";
+  try { const s = clean(await SAMPLE.json(input, Object.assign({modelTier: "default"}, extra || {}))); statusEl.textContent = "Prêt : appuie sur ▶."; return s; }
+  catch (e){ statusEl.className = "status err"; statusEl.textContent = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans une minute." : e && e.code === "not_granted" ? "Accès à Claude refusé pour cette page." : "La partition n'a pas pu être lue. Réessaie, ou simplifie la demande."; return null; }
+  finally { btns.forEach(b => b.disabled = false); }
+}
+async function addMorceau(s, label, source){
+  const id = await createDoc({title:s.title, source, versions:[{label, at:new Date().toISOString(), score:s}], cur:0});
+  TAB = "mine"; openMorceau(MY.find(x => x._id === id)); renderLib();
+}
+async function addVersion(s, label){
+  const it = CUR.it; const versions = (it.versions || []).concat([{label, at:new Date().toISOString(), score:s}]).slice(-20);
+  if (it.demo){ await addMorceau(s, label, "remix"); return; }
+  await saveDoc(it._id, {versions, cur:versions.length - 1}); openMorceau(MY.find(x => x._id === it._id));
+}
+let IMG = null;
+$("compose").onclick = async () => {
+  const s = await ask(SPEC + "\n\n" + intent() + (IMG ? "\nUne image est jointe : compose LA MUSIQUE DE CETTE IMAGE. Lis son ambiance, ses couleurs, sa lumière, son mouvement et ce qu'elle raconte, et traduis-les en tempo, gamme, arrangement et mélodie. La demande écrite et les curseurs nuancent l'image. Donne au morceau un titre inspiré de l'image." : ""), $("cstat"), IMG ? {images:[IMG]} : null);
+  if (s) addMorceau(s, IMG ? "image" : ($("prompt").value.trim() || "composition").slice(0, 24), IMG ? "image" : "compose");
+};
+function tweak(txt){
+  if (!txt.trim() && CUR.type !== "video"){ $("tweak").focus(); return; }
+  if (CUR.type === "video"){
+    const secs = SONG.secs.map(s => `${s.name} (${Math.round(s.t1 - s.t0)} s, batterie ${Math.round(s.lv.drums * 3)}/3, basse ${Math.round(s.lv.bass * 2)}/2, arpège ${s.lv.arp > .3 ? "oui" : "non"})`).join(" ; ");
+    ask(SPEC + `\n\nRemixe la musique de la vidéo « ${CUR.v.title} » (BeepMelody) en une partition jouable : 116 BPM, fa mineur, grille i-VI-III-VII (degrés 0,5,2,6), timbres marimba, cloche et lead carré, mélancolique avec une vraie identité. Ses parties : ${secs}. Reprends son caractère et son arc (calme, montée, moment fort, fin).` + (txt.trim() ? `\nDemande de Guillaume : ${txt}` : ""), $("tstat"))
+      .then(s => { if (s) addMorceau(s, "remix vidéo", "remix"); });
+    return;
+  }
+  ask(SPEC + "\n\nVoici la partition actuelle :\n" + JSON.stringify(CUR.score) + "\n\nModifie-la selon cette demande de Guillaume (il n'est pas musicien, interprète en musicien) : " + txt + "\nGarde tout ce que la demande ne concerne pas.", $("tstat"))
+    .then(s => { if (s) addVersion(s, txt.slice(0, 24)); });
+}
+$("apply").onclick = () => tweak($("tweak").value);
+$("tweak").addEventListener("keydown", e => { if (e.key === "Enter") tweak($("tweak").value); });
+$("presets").replaceChildren(...PRESETS.map(([l, p]) => { const b = document.createElement("button"); b.textContent = l; b.onclick = () => { $("prompt").value = p; }; return b; }));
 $("quick").replaceChildren(...QUICK.map(q => { const b = document.createElement("button"); b.textContent = q; b.onclick = () => tweak(q); return b; }));
 for (const k of ["energy", "tension", "light", "len"]){ const s = $("s-" + k), v = $("v-" + k);
   const up = () => v.textContent = k === "len" ? fmtT(+s.value) : k === "light" ? (+s.value < 35 ? "sombre" : +s.value > 65 ? "lumineux" : "entre deux") : s.value + " / 100"; s.oninput = up; up(); }
+function setImg(file){ if (!file || !/^image\//.test(file.type)) return; IMG = file; $("thumb").src = URL.createObjectURL(file); $("thumb").hidden = false; $("rmimg").hidden = false; $("drop").classList.add("on"); $("droptxt").textContent = "Image jointe : la musique partira de son ambiance, de ses couleurs et de sa lumière."; }
+$("img").onchange = e => setImg(e.target.files[0]);
+$("rmimg").onclick = e => { e.preventDefault(); IMG = null; $("thumb").hidden = true; $("rmimg").hidden = true; $("drop").classList.remove("on"); $("img").value = ""; $("droptxt").textContent = "Colle une image (Ctrl+V), glisse-la ici ou clique : Claude compose la musique de l'image."; };
+$("drop").addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("on"); });
+$("drop").addEventListener("drop", e => { e.preventDefault(); setImg(e.dataTransfer.files[0]); });
+document.addEventListener("paste", e => { if ($("drop").hidden) return; const it = [...((e.clipboardData || {}).items || [])].find(i => i.type.startsWith("image/")); if (it){ e.preventDefault(); setImg(it.getAsFile()); } });
 
 /* ---------- exports ---------- */
 let DL = null;
-$("json").onclick = async () => { if (!DL) { $("tstat").textContent = "Les téléchargements ne sont pas disponibles sur cet écran."; return; }
-  try { await DL.save({filename: SCORE.title.replace(/[^\w-]+/g, "-").toLowerCase() + ".json", data: JSON.stringify(SCORE, null, 1)}); } catch (_) {} };
+const fname = () => ($("title").value || "morceau").replace(/[^\w-]+/g, "-").toLowerCase().replace(/^-|-$/g, "") || "morceau";
+$("json").onclick = async () => { if (!DL) return;
+  const data = CUR.type === "video" ? JSON.stringify({title:CUR.v.title, events:SONG.E.map(({sec, ...e}) => e)}) : JSON.stringify(CUR.score, null, 1);
+  try { await DL.save({filename: fname() + ".json", data}); } catch (_) {} };
 $("rec").onclick = () => {
-  if (!DL) { $("tstat").textContent = "Les téléchargements ne sont pas disponibles sur cet écran."; return; }
+  if (!DL) return;
   if (recorder && recorder.state === "recording") { stop(); return; }
-  if (timer) stop(); audio(); let mime = ["audio/webm;codecs=opus", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (timer) stop(); audio(); const mime = ["audio/webm;codecs=opus", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   if (!mime) { $("tstat").textContent = "Ce navigateur ne sait pas enregistrer le son."; return; }
   const chunks = []; recorder = new MediaRecorder(REC.stream, {mimeType: mime}); recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-  recorder.onstop = async () => { $("rec").textContent = "Enregistrer (.webm)"; const blob = new Blob(chunks, {type: "audio/webm"});
-    try { await DL.save({filename: SCORE.title.replace(/[^\w-]+/g, "-").toLowerCase() + ".webm", data: blob}); } catch (_) {} };
-  recorder.start(); $("rec").textContent = "■ Enregistrement…"; $("tstat").textContent = "Enregistrement en temps réel : le fichier arrive à la fin du morceau."; start();
+  recorder.onstop = async () => { $("rec").textContent = "Enregistrer .webm"; try { await DL.save({filename: fname() + ".webm", data: new Blob(chunks, {type: "audio/webm"})}); } catch (_) {} };
+  recorder.start(); $("rec").textContent = "■ Enregistrement…"; start(0);
 };
 
-/* ---------- visite guidée ---------- */
+/* ---------- guided tour ---------- */
 let pvTimer = null;
-function pvStop(){ clearInterval(pvTimer); pvTimer = null; if (AC){ try { OUT.disconnect(); } catch (_) {} OUT = AC.createGain(); OUT.connect(DUCK); }
-  document.querySelectorAll("#tbox [aria-pressed=true]").forEach(b => b.setAttribute("aria-pressed", "false")); }
+function pvStop(){ if (!pvTimer) return; clearInterval(pvTimer); pvTimer = null; silence(); document.querySelectorAll("#tbox [aria-pressed=true]").forEach(b => b.setAttribute("aria-pressed", "false")); }
 function pvPlay(score, btn){
   const was = btn && btn.getAttribute("aria-pressed") === "true"; if (timer) stop(); pvStop(); if (was) return;
   const s = build(clean(score)); audio(); AC.resume(); const t1 = AC.currentTime + .08; let i = 0; if (btn) btn.setAttribute("aria-pressed", "true");
   pvTimer = setInterval(() => { const now = AC.currentTime - t1; while (i < s.E.length && s.E[i].t < now + .3){ play(s.E[i], t1 + s.E[i].t); i++; } if (now > s.total - 1.4) pvStop(); }, 30);
 }
 const MEL = DEMO.sections[1].melody, MEL2 = DEMO.sections[3].melody;
-const sec = (o) => Object.assign({name:"démo", bars:2, keys:0, pad:0, bass:0, drums:0, arp:0, lead:"none", melody:[]}, o);
+const sec = o => Object.assign({name:"démo", bars:2, keys:0, pad:0, bass:0, drums:0, arp:0, lead:"none", melody:[]}, o);
 const mini = (o, top) => Object.assign({title:"démo", bpm:116, root:"F", scale:"minor", progression:[0,5,2,6], sections:[sec(o)]}, top || {});
 const INSTR = [["Marimba", "mélodie douce, boisée", {lead:"mallet", melody:MEL}], ["Cloche", "cristalline, qui résonne", {lead:"bell", melody:MEL}], ["Lead carré", "le son 8-bit qui chante", {lead:"lead", melody:MEL2}],
   ["Piano FM", "les accords", {keys:2}], ["Nappe", "un tapis de fond", {pad:1, bars:4}], ["Basse", "le pied qui pousse", {bass:2, keys:1}], ["Arpège", "les notes qui ruissellent", {arp:1, keys:1}],
   ["Batterie calme", "niveau 1", {drums:1}], ["Batterie dense", "niveau 2", {drums:2}], ["Quatre temps", "niveau 3, le drop", {drums:3, bass:2}], ["Montée", "le souffle avant le drop", {drums:2, riser:true, keys:1}]];
-const MOODS = [["Sombre", "mineur, la couleur de BeepMelody", {}], ["Lumineux", "même mélodie en majeur", {scale:"major", progression:[0,3,4,5]}], ["Mystère", "mode dorien", {scale:"dorian", progression:[0,3,0,6]}],
-  ["Lent", "80 BPM", {bpm:80}], ["Rapide", "150 BPM", {bpm:150}]];
+const MOODS = [["Sombre", "mineur, la couleur de BeepMelody", {}], ["Lumineux", "même mélodie en majeur", {scale:"major", progression:[0,3,4,5]}], ["Mystère", "mode dorien", {scale:"dorian", progression:[0,3,0,6]}], ["Lent", "80 BPM", {bpm:80}], ["Rapide", "150 BPM", {bpm:150}]];
 const LAYERS = [["1. Accords", {keys:1}], ["2. + basse", {keys:1, bass:1}], ["3. + batterie", {keys:2, bass:1, drums:1}], ["4. + arpège", {keys:2, bass:2, drums:2, arp:1}], ["5. + mélodie", {keys:2, bass:2, drums:3, arp:1, lead:"lead", melody:MEL2}]];
 const STEPS = [
-  {h:"Bienvenue à l'atelier", p:"Ici, Claude écrit une partition (des notes, pas du son), et ton navigateur la joue avec des instruments fabriqués en direct, comme une vieille console. Rien n'est enregistré à l'avance. En quatre étapes, tu vas entendre de quoi est fait un morceau.", pads:[["Écouter la démo", "le thème de « Earth's fever »", DEMO]]},
+  {h:"Bienvenue à l'atelier", p:"Claude écrit une partition (des notes, pas du son), et ton navigateur la joue avec des instruments fabriqués en direct, comme une vieille console. À gauche, ta bibliothèque garde tous tes morceaux et leurs versions, et l'onglet Vidéos ouvre la partition exacte de chaque vidéo.", pads:[["Écouter la démo", "le thème de « Earth's fever »", DEMO]]},
   {h:"Les instruments", p:"Clique pour écouter chaque instrument seul. Ce sont les briques de tous les morceaux.", pads:INSTR.map(([a, b, o]) => [a, b, mini(o)])},
   {h:"Même mélodie, autre couleur", p:"La gamme et le tempo changent tout. Écoute la même mélodie habillée de cinq façons.", pads:MOODS.map(([a, b, top]) => [a, b, mini({keys:2, bass:1, drums:1, lead:"mallet", melody:MEL, bars:4}, top)])},
   {h:"Construire une boucle", p:"Un morceau, c'est des couches qui s'empilent. Écoute-les arriver une par une.", pads:LAYERS.map(([a, o]) => [a, "", mini(Object.assign({bars:4}, o))])},
-  {h:"À toi", p:"Décris ce que tu veux entendre, choisis une ambiance, ou colle une image : Claude compose, tu écoutes, tu retouches avec des mots. Garde ce qui te touche.", pads:PRESETS.map(([a, txt]) => [a, "remplit la demande", null, txt])}];
+  {h:"À toi", p:"Décris ce que tu veux entendre, choisis une ambiance, ou colle une image : Claude compose, tu écoutes, tu retouches avec des mots. Chaque version est gardée.", pads:PRESETS.map(([a, txt]) => [a, "remplit la demande", null, txt])}];
 let TS = 0;
 function tour(i){
   TS = Math.max(0, Math.min(STEPS.length - 1, i)); pvStop(); const s = STEPS[TS], box = $("tbox"); $("tour").hidden = false;
@@ -364,10 +528,29 @@ function tour(i){
 }
 function closeTour(){ pvStop(); $("tour").hidden = true; try { localStorage.setItem("am-tour", "1"); } catch (_) {} }
 $("tourbtn").onclick = () => tour(0);
-addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) closeTour(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) closeTour(); if (e.key === " " && e.target === document.body){ e.preventDefault(); timer ? stop() : start(0); } });
 
-load(DEMO, "démo");
+/* ---------- boot ---------- */
+openMorceau(DEMO_ITEM); renderLib();
+fetch("videos/index.json").then(r => r.json()).then(v => { VIDS = v; renderLib(); let last = null; try { last = JSON.parse(localStorage.getItem("am-cur") || "null"); } catch (_) {}
+  if (last && last.type === "video"){ const it = VIDS.find(x => x.id === last.id); if (it) openVideo(it); } }).catch(() => {});
 try { if (!localStorage.getItem("am-tour")) tour(0); } catch (_) { tour(0); }
-(async () => { if (!window.claude) { $("rec").hidden = true; $("json").hidden = true; return; } SAMPLE = await claude.use("sample"); DL = await claude.use("downloads"); try { const lim = SAMPLE && await SAMPLE.limits(); if (lim && lim.images) $("drop").hidden = false; } catch (_) {} if (!DL){ $("rec").hidden = true; $("json").hidden = true; } })();
+(async () => {
+  if (!window.claude){ $("rec").hidden = true; $("json").hidden = true; libNote("Ouvre la page depuis ton compte Claude pour sauvegarder."); return; }
+  const [db, user, sample, dl] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("sample"), claude.use("downloads")]);
+  SAMPLE = sample; DL = dl; if (!DL){ $("rec").hidden = true; $("json").hidden = true; }
+  try { const lim = SAMPLE && await SAMPLE.limits(); if (lim && lim.images) $("drop").hidden = false; } catch (_) {}
+  if (!db || !user){ libNote("Sauvegarde indisponible sur cet écran : tes morceaux restent le temps de la visite."); return; }
+  let uid = null; try { uid = await user.id(); } catch (_) {}
+  if (!uid){ libNote("Sauvegarde indisponible sur cet écran."); return; }
+  DB = db; LIB = "data/users/" + uid;
+  let first = true; const guard = setTimeout(() => libNote("La bibliothèque met du temps à répondre…"), 10000);
+  DB.collection(LIB).onSnapshot(s => { clearTimeout(guard); libNote("");
+    MY = s.docs.map(d => Object.assign({_id:d.id}, d.data())).filter(x => x.kind === "morceau"); renderLib();
+    if (first){ first = false; let last = null; try { last = JSON.parse(localStorage.getItem("am-cur") || "null"); } catch (_) {}
+      if (last && last.type === "morceau"){ const it = MY.find(x => x._id === last.id); if (it && !timer) openMorceau(it); } }
+    else if (CUR && CUR.type === "morceau" && !CUR.it.demo){ const it = MY.find(x => x._id === CUR.it._id); if (it){ CUR.it = it; paintNow(); } } },
+    () => { clearTimeout(guard); libNote("Bibliothèque illisible : recharge la page."); });
+})();
 }
 </script>
