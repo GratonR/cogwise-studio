@@ -1,0 +1,24 @@
+{
+ "id": "seatbelt-yank-lock-20261201-205250",
+ "slug": "seatbelt-yank-lock",
+ "beats": [
+  "Pull your seat belt slowly, it slides out. Yank it, and it locks.",
+  "That lock comes from a tiny weight inside, flung outward by speed.",
+  "Open the reel by your shoulder: the belt is wound on a spool.",
+  "Bolted to that spool is a steel gear with slanted teeth.",
+  "Beside it waits a red pawl, a hook that can drop into those teeth.",
+  "And riding on the gear is a weighted arm, held in by a small spring.",
+  "Pull slowly: the spool turns gently, the spring wins, and the arm stays tucked in.",
+  "Yank it: the spool spins fast, and the weight swings out, like a kid on a merry-go-round.",
+  "It catches a toothed ring, and that ring shoves the red pawl into the gear. Locked.",
+  "By law, a sharp tug must lock it within twenty-five millimetres, one inch.",
+  "Let the belt slide back: the weight and pawl drop free again.",
+  "Slow pull, nothing moves. Fast yank, a flung weight locks your belt.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-12-01T20:52:50+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
