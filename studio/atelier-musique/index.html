@@ -49,6 +49,16 @@ input[type=range]{accent-color:var(--hot);width:100%}
 .hist button{min-height:32px;font-size:13px;font-weight:400;border-color:var(--line)}
 .hist button[aria-current]{border-color:var(--hot);color:var(--hot)}
 .note{font-size:13px;color:var(--mute)}
+.tour{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
+.tbox{width:min(680px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--panel);border:1.5px solid var(--ink);border-radius:18px;padding:22px;display:grid;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.tbox h3{font:400 38px/1 VT323,monospace;margin:0}
+.tbox p{margin:0}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--hot)}
+.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pads button{display:grid;gap:2px;justify-items:start;text-align:left;padding:10px 12px;min-height:64px;border-color:var(--line);font-weight:600}
+.pads button small{font-weight:400;color:var(--mute);font-size:13px}
+.pads button[aria-pressed=true]{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,var(--panel))}
+.tnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .drop{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);cursor:pointer}
 .drop.on{border-color:var(--hot);color:var(--ink)}
 .drop img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
@@ -56,10 +66,11 @@ input[type=range]{accent-color:var(--hot);width:100%}
 @media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:280px}.sl{grid-template-columns:90px minmax(0,1fr) 70px}}
 </style>
 
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-label="Visite guidée"><div class="tbox" id="tbox"></div></div>
 <div class="band">
   <div class="top">
     <div><h1>Atelier <b>musique</b></h1><p class="sub">Tu décris, Claude écrit la partition, ton navigateur la joue. Chaque note est visible et modifiable.</p></div>
-    <div class="deck"><button class="play go" id="play" aria-label="Lire">▶</button><span class="time" id="time">0:00 / 0:00</span><button id="rec">Enregistrer (.webm)</button><button id="json">Partition (.json)</button></div>
+    <div class="deck"><button id="tourbtn">Visite guidée</button><button class="play go" id="play" aria-label="Lire">▶</button><span class="time" id="time">0:00 / 0:00</span><button id="rec">Enregistrer (.webm)</button><button id="json">Partition (.json)</button></div>
   </div>
 
   <div class="song">
@@ -311,7 +322,52 @@ $("rec").onclick = () => {
   recorder.start(); $("rec").textContent = "■ Enregistrement…"; $("tstat").textContent = "Enregistrement en temps réel : le fichier arrive à la fin du morceau."; start();
 };
 
+/* ---------- visite guidée ---------- */
+let pvTimer = null;
+function pvStop(){ clearInterval(pvTimer); pvTimer = null; if (AC){ try { OUT.disconnect(); } catch (_) {} OUT = AC.createGain(); OUT.connect(DUCK); }
+  document.querySelectorAll("#tbox [aria-pressed=true]").forEach(b => b.setAttribute("aria-pressed", "false")); }
+function pvPlay(score, btn){
+  const was = btn && btn.getAttribute("aria-pressed") === "true"; if (timer) stop(); pvStop(); if (was) return;
+  const s = build(clean(score)); audio(); AC.resume(); const t1 = AC.currentTime + .08; let i = 0; if (btn) btn.setAttribute("aria-pressed", "true");
+  pvTimer = setInterval(() => { const now = AC.currentTime - t1; while (i < s.E.length && s.E[i].t < now + .3){ play(s.E[i], t1 + s.E[i].t); i++; } if (now > s.total - 1.4) pvStop(); }, 30);
+}
+const MEL = DEMO.sections[1].melody, MEL2 = DEMO.sections[3].melody;
+const sec = (o) => Object.assign({name:"démo", bars:2, keys:0, pad:0, bass:0, drums:0, arp:0, lead:"none", melody:[]}, o);
+const mini = (o, top) => Object.assign({title:"démo", bpm:116, root:"F", scale:"minor", progression:[0,5,2,6], sections:[sec(o)]}, top || {});
+const INSTR = [["Marimba", "mélodie douce, boisée", {lead:"mallet", melody:MEL}], ["Cloche", "cristalline, qui résonne", {lead:"bell", melody:MEL}], ["Lead carré", "le son 8-bit qui chante", {lead:"lead", melody:MEL2}],
+  ["Piano FM", "les accords", {keys:2}], ["Nappe", "un tapis de fond", {pad:1, bars:4}], ["Basse", "le pied qui pousse", {bass:2, keys:1}], ["Arpège", "les notes qui ruissellent", {arp:1, keys:1}],
+  ["Batterie calme", "niveau 1", {drums:1}], ["Batterie dense", "niveau 2", {drums:2}], ["Quatre temps", "niveau 3, le drop", {drums:3, bass:2}], ["Montée", "le souffle avant le drop", {drums:2, riser:true, keys:1}]];
+const MOODS = [["Sombre", "mineur, la couleur de BeepMelody", {}], ["Lumineux", "même mélodie en majeur", {scale:"major", progression:[0,3,4,5]}], ["Mystère", "mode dorien", {scale:"dorian", progression:[0,3,0,6]}],
+  ["Lent", "80 BPM", {bpm:80}], ["Rapide", "150 BPM", {bpm:150}]];
+const LAYERS = [["1. Accords", {keys:1}], ["2. + basse", {keys:1, bass:1}], ["3. + batterie", {keys:2, bass:1, drums:1}], ["4. + arpège", {keys:2, bass:2, drums:2, arp:1}], ["5. + mélodie", {keys:2, bass:2, drums:3, arp:1, lead:"lead", melody:MEL2}]];
+const STEPS = [
+  {h:"Bienvenue à l'atelier", p:"Ici, Claude écrit une partition (des notes, pas du son), et ton navigateur la joue avec des instruments fabriqués en direct, comme une vieille console. Rien n'est enregistré à l'avance. En quatre étapes, tu vas entendre de quoi est fait un morceau.", pads:[["Écouter la démo", "le thème de « Earth's fever »", DEMO]]},
+  {h:"Les instruments", p:"Clique pour écouter chaque instrument seul. Ce sont les briques de tous les morceaux.", pads:INSTR.map(([a, b, o]) => [a, b, mini(o)])},
+  {h:"Même mélodie, autre couleur", p:"La gamme et le tempo changent tout. Écoute la même mélodie habillée de cinq façons.", pads:MOODS.map(([a, b, top]) => [a, b, mini({keys:2, bass:1, drums:1, lead:"mallet", melody:MEL, bars:4}, top)])},
+  {h:"Construire une boucle", p:"Un morceau, c'est des couches qui s'empilent. Écoute-les arriver une par une.", pads:LAYERS.map(([a, o]) => [a, "", mini(Object.assign({bars:4}, o))])},
+  {h:"À toi", p:"Décris ce que tu veux entendre, choisis une ambiance, ou colle une image : Claude compose, tu écoutes, tu retouches avec des mots. Garde ce qui te touche.", pads:PRESETS.map(([a, txt]) => [a, "remplit la demande", null, txt])}];
+let TS = 0;
+function tour(i){
+  TS = Math.max(0, Math.min(STEPS.length - 1, i)); pvStop(); const s = STEPS[TS], box = $("tbox"); $("tour").hidden = false;
+  const dots = document.createElement("div"); dots.className = "dots"; STEPS.forEach((_, j) => { const d = document.createElement("i"); if (j <= TS) d.className = "on"; dots.append(d); });
+  const h = document.createElement("h3"); h.textContent = s.h; const p = document.createElement("p"); p.textContent = s.p;
+  const pads = document.createElement("div"); pads.className = "pads";
+  for (const [a, b, sc, txt] of s.pads){ const btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("aria-pressed", "false");
+    const t = document.createElement("span"); t.textContent = (sc ? "▶ " : "") + a; btn.append(t); if (b){ const sm = document.createElement("small"); sm.textContent = b; btn.append(sm); }
+    btn.onclick = () => { if (sc) pvPlay(sc, btn); else { $("prompt").value = txt; closeTour(); $("prompt").focus(); } }; pads.append(btn); }
+  const nav = document.createElement("div"); nav.className = "tnav";
+  const skip = document.createElement("button"); skip.textContent = "Fermer"; skip.onclick = closeTour;
+  const right = document.createElement("div"); right.className = "row";
+  if (TS){ const bk = document.createElement("button"); bk.textContent = "Précédent"; bk.onclick = () => tour(TS - 1); right.append(bk); }
+  const nx = document.createElement("button"); nx.className = "go"; nx.textContent = TS < STEPS.length - 1 ? "Suivant" : "Composer"; nx.onclick = () => TS < STEPS.length - 1 ? tour(TS + 1) : (closeTour(), $("prompt").focus()); right.append(nx);
+  nav.append(skip, right); box.replaceChildren(dots, h, p, pads, nav); nx.focus();
+}
+function closeTour(){ pvStop(); $("tour").hidden = true; try { localStorage.setItem("am-tour", "1"); } catch (_) {} }
+$("tourbtn").onclick = () => tour(0);
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) closeTour(); });
+
 load(DEMO, "démo");
+try { if (!localStorage.getItem("am-tour")) tour(0); } catch (_) { tour(0); }
 (async () => { if (!window.claude) { $("rec").hidden = true; $("json").hidden = true; return; } SAMPLE = await claude.use("sample"); DL = await claude.use("downloads"); try { const lim = SAMPLE && await SAMPLE.limits(); if (lim && lim.images) $("drop").hidden = false; } catch (_) {} if (!DL){ $("rec").hidden = true; $("json").hidden = true; } })();
 }
 </script>
