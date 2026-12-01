@@ -34,3 +34,12 @@ Portée cochée : musique, données, rythme, visuels. Titres et légendes mis à
 - Outro : 72 tirs, 18 ratés (25 %), Argentine 3-0, Brésil et RFA 2-0, France 0-3 (bilans calculés et assertés dans le module).
 - Unités : point de penalty « 11 M · 12 YD ». Rien de coupé (bannières raccourcies pour tenir dans 360 px), aucun mot sur la fabrication.
 - Couverture : finale 2006 (ITA 3-1), titre « WORLD CUP SEMIS & FINALS ON PENS ».
+
+# Contrôle v3 (retravail r1/r2, 2026-12-01) — après « Ça me va » à l'étape 3 (decision-wc-shootouts-r2)
+- 2026 retiré (aucune séance de tirs au but en demi ou finale) : 8 séances 1982-2022, 72 tirs, 18 ratés, mêmes données et même musique.
+- Chaque tir animé selon le vrai placement (`wc_kick_placement.csv`, sources par tir) : côté connu 55/72, plongeon 48/72 ;
+  sinon ballon au centre, gardien grisé, mention « SIDE NOT ON RECORD ».
+- Frames relues sur la vidéo finale (1,5 · 6,5 · 7,6 · 13,5 · 14,4 · 21,3 · 27,9 · 28,6 · 35,9 · 41 · 43,4 · 51,3 · 57,9 · 58,8 · 63 s) :
+  scores HUD = CSV (FRA 4-5 FRG, ITA 3-4 ARG, ENG 3-4 FRG, ITA 2-3 BRA, BRA 4-2 NED, ITA 5-3 FRA, NED 2-4 ARG, FRA 2-4 ARG),
+  compteurs finaux 72 / 54 / 18, outro 1982-2022, « 11 M · 12 YD », rien de coupé.
+- ffprobe : 66,13 s (vidéo + audio). Couverture : finale 2006 (ITA 5-3, --at 43.4).
