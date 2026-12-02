@@ -1027,6 +1027,15 @@ details.rd-old > summary{cursor:pointer;padding:14px 0;font:700 .76rem var(--mon
 }
 
 
+
+/* v127 : agenda · jeton format long ; banque dans la colonne de droite (2 colonnes) en disposition étroite */
+
+body.two-col .bk-row{grid-template-columns:46px minmax(0,1fr);gap:10px 12px;padding:9px}
+body.two-col .bk-th{grid-row:span 2;width:46px;height:82px}
+body.two-col .bk-act{grid-column:2;flex-wrap:wrap}
+body.two-col .bk-tx .meta{flex-wrap:wrap;row-gap:4px}
+body.two-col .pl-head{flex-wrap:wrap}
+
 /* ===== Rédac v126 · réunion ===== */
 .rd-view{display:inline-grid;grid-auto-flow:column;margin-bottom:12px}
 .rd-reu{border:1px solid var(--ink);background:var(--card);padding:18px;display:grid;gap:14px;max-width:900px}
@@ -1042,6 +1051,7 @@ details.rd-old > summary{cursor:pointer;padding:14px 0;font:700 .76rem var(--mon
 .reu-dec{font-weight:700}
 .reu-rather{display:grid;gap:8px}
 .reu-more > summary{cursor:pointer;padding:10px 0;font:700 .76rem var(--mono);letter-spacing:.06em}
+.reu-mem .grow{flex:1;min-width:0}.reu-mem .btn{min-height:34px;padding:6px 12px;font-size:.8rem}
 .reu-mem{display:flex;gap:10px;align-items:center;padding:6px 0}.reu-mem.idle b{color:var(--muted)}
 
 /* ===== Veille v78 ===== */
@@ -1330,7 +1340,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v126 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v127 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1352,7 +1362,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v126 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v127 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -4235,8 +4245,7 @@ function renderPlanning(){
   prev.addEventListener("click", () => { PL.week--; renderPlanning(); }); next.addEventListener("click", () => { PL.week++; renderPlanning(); }); now.addEventListener("click", () => { PL.week = 0; renderPlanning(); });
   box.append(el("div", { class: "actions pl-head" }, el("h2", { text: "Agenda" }), viewSeg([["semaine", "Semaine"], ["mois", "Mois"]]), el("span", { class: "note", text: dayLabel(days[0]) + " → " + dayLabel(days[6]) }), el("div", { class: "sp" }), prev, now, next));
   box.append(el("div", { class: "pl-legend note" }, platLegend(), el("span", { class: "tok pub" , text: "publié" }), el("span", { class: "tok placed", text: "vidéo placée" }), el("span", { class: "tok free", text: "créneau libre" }), el("span", { class: "tok miss", text: "manqué" }), el("span", { text: "Clique un jeton pour placer, changer ou publier." })));
-  { const lfr = lfReleases(null, days); if (lfr.length){ const w = el("div", { class: "panel" }, el("h3", { text: "Sorties longues cette semaine" })); const l = el("div", { class: "pm-list" });
-      for (const x of lfr){ const r = lfRow(x); r.querySelector(".h").textContent = DOW_FR[dowOf(x.at.slice(0, 10))].replace(".", "") + " " + x.at.slice(11); l.append(r); } w.append(l); box.append(w); } }
+  /* v127 : les sorties longues sont des jetons dans la grille de leur chaîne (plus de bandeau) */
   for (const c of plChans()){
     const cad = cadOf(c); const m = slotMap(c, days.concat([addDays(days[0], -1)]));
     const in48 = slotsOf(c, n.date, 3).filter(k => !isPast(k) && k <= addDays(n.date, 2) + " " + n.hm);
@@ -4253,8 +4262,14 @@ function renderPlanning(){
     const grid = el("div", { class: "pl-grid" });
     for (const d of days){ const cell = el("div", { class: "pl-day" + (d === n.date ? " today" : "") }, el("div", { class: "pl-dl", text: dayLabel(d) }));
       const keys = dayKeys(c, d, m);
-      if (!keys.length) cell.append(el("span", { class: "note", text: "—" }));
-      for (const k of keys){ const it = m[k]; const past = isPast(k);
+      const lfd = lfReleases([c._id], [d]);
+      if (!keys.length && !lfd.length) cell.append(el("span", { class: "note", text: "—" }));
+      const lfTok = x => { const t = el("button", { type: "button", class: "tok " + (x.live ? "pub" : "placed") + " lf", title: "Format long · " + slotLabel(x.at) },
+          el("span", { class: "h", text: x.at.slice(11) }), el("span", { class: "nm", text: "Format long · " + (x.e.titre || x.e._id) }), el("span", { class: "auto", text: x.live ? "en ligne" : x.sched ? "programmé" : "en cours" }));
+        t.addEventListener("click", () => { if (x.ch !== CUR) setChannel(x.ch); location.hash = "#serie"; }); return t; };
+      const lfq = lfd.slice();
+      for (const k of keys){ while (lfq.length && lfq[0].at < k) cell.append(lfTok(lfq.shift()));
+        const it = m[k]; const past = isPast(k);
         const cls = it ? (it.t === "pub" ? "pub" : "placed") : past ? "miss" : "free";
         const name = it ? (it.t === "pub" ? (it.e.court || it.e.titre || it.e._id) : [it.d, ...(it.also || [])].map(x => x.court || x.titre || x._id).join(" + ")) : past ? "manqué" : "libre";
         const auto = it && it.t === "placed" && (cad.auto === "always" || it.d.slot_ok);
@@ -4262,6 +4277,7 @@ function renderPlanning(){
           el("span", { class: "h", text: k.slice(11) }), el("span", { class: "nm", text: name }), auto ? el("span", { class: "auto", text: "auto" }) : null, it ? platStrip(itPlats(it)) : null);
         tk.addEventListener("click", () => { PL.open = (PL.open && PL.open.k === k && PL.open.ch === c._id) ? null : { ch: c._id, k }; renderPlanning(); });
         cell.append(tk); }
+      while (lfq.length) cell.append(lfTok(lfq.shift()));
       grid.append(cell); }
     row.append(grid);
     if (PL.open && PL.open.ch === c._id) row.append(slotEditor(c, cad, PL.open.k, m[PL.open.k]));
@@ -4780,6 +4796,15 @@ async function rdUndo(p){
    Seules actions possibles d'un point : produce (lance la production, s'arrête à la carte de validation, jamais de publication), idea, note. */
 const REU_TASK = "trig_01KgnWGEEP6TyySH91xa9KEh";
 const REU_ANS = { oui: "Oui", non: "Non", plutot: "Plutôt ça", equipe: "L'équipe a tranché" };
+/* v127 · étape 3 : ce que chaque membre a apporté aux réus des 14 derniers jours (présent, points portés, retenus, refusés) */
+function reuStats(id){ const since = Date.now() - 14 * 864e5; const o = { reus: 0, points: 0, kept: 0, refused: 0 };
+  for (const m of (S.meetings || [])){ if (Date.parse(m.created_at || m.date || 0) < since) continue; if (!(m.team_report || {})[id] && !(m.points || []).some(p => p.by === id)) continue; o.reus++;
+    for (const p of (m.points || []).filter(p => p.by === id)){ o.points++; const a = p.decision && p.decision.answer; if (a === "oui" || a === "equipe") o.kept++; else if (a === "non") o.refused++; } }
+  o.useless = o.reus >= 3 && o.kept === 0; return o; }
+function reuStatTxt(st){ return st.reus ? "14 j : " + st.points + " point" + (st.points > 1 ? "s" : "") + " porté" + (st.points > 1 ? "s" : "") + ", " + st.kept + " retenu" + (st.kept > 1 ? "s" : "") + (st.refused ? ", " + st.refused + " refusé" + (st.refused > 1 ? "s" : "") : "") + " (" + st.reus + " réu" + (st.reus > 1 ? "s" : "") + ")" : "pas encore de réu"; }
+async function reuBench(id){ const team = rdTeam(); const a = team.find(x => x.id === id); if (!a) return;
+  if (!await askC("Retirer " + a.name + " des réunions ? Il ne participe plus (tu peux le remettre dans Salle de travail › Équipe).", "Retirer")) return;
+  a.on = false; if (await rdSaveTeam(team)) toast(a.name + " ne participe plus aux réunions."); }
 function reuList(){ return (S.meetings || []).slice().sort((a, b) => String(b._id).localeCompare(String(a._id))); }
 function reuCur(){ const L = reuList(); return (RD.reu && L.find(m => m._id === RD.reu)) || L[0] || null; }
 function reuActLabel(a){ if (!a) return ""; if (a.type === "produce") return "Produire · " + rdChanName(a.channel) + (a.mode === "copilote" ? " (co-pilote)" : "");
@@ -4849,7 +4874,8 @@ function rdPaintReu(){
   const TR = m.team_report || {}; const ids = Object.keys(TR);
   if (ids.length){ const d = el("details", { class: "reu-more" }); d.append(el("summary", { text: "L'équipe cette nuit (" + ids.length + ")" }));
     for (const id of ids){ const a = rdAgent(id) || { name: id }; const r = TR[id] || {}; const idle = !r.points || !r.points.length;
-      d.append(el("div", { class: "reu-mem" + (idle ? " idle" : "") }, rdAv(a), el("span", {}, el("b", { text: a.name + (idle ? " · aucun point" : " · " + r.points.length + " point" + (r.points.length > 1 ? "s" : "")) }), el("small", { text: r.apport || "" })))); }
+      const st = reuStats(id); const out = el("button", { class: "btn ghost", type: "button", text: "Retirer" }); out.addEventListener("click", () => reuBench(id));
+      d.append(el("div", { class: "reu-mem" + (idle ? " idle" : "") }, rdAv(a), el("span", { class: "grow" }, el("b", { text: a.name + (idle ? " · aucun point" : " · " + r.points.length + " point" + (r.points.length > 1 ? "s" : "")) + (st.useless ? " · utile ?" : "") }), el("small", { text: r.apport || "" }), el("small", { text: reuStatTxt(st) })), a.on === false ? el("span", { class: "note", text: "retiré" }) : out)); }
     const reg = el("button", { class: "btn ghost", type: "button", text: "Régler l'équipe (retirer, consigne…)" }); reg.addEventListener("click", () => { RD.view = "travail"; RD.tab = "equipe"; rdPaint(); });
     d.append(el("div", { class: "actions" }, reg)); box.append(d); }
   if ((m.discussion || []).length){ const d = el("details", { class: "reu-more" }); d.append(el("summary", { text: "Voir la discussion (" + m.discussion.length + " messages)" }));
@@ -5003,7 +5029,7 @@ function rdPaintTeam(){
   box.append(el("h3", { class: "rd-side-h", text: "L'ÉQUIPE" }));
   for (const a of team){
     const open = RD.agent === a.id;
-    const b = el("button", { type: "button", class: "rd-agent" + (a.on === false ? " off" : ""), "aria-expanded": open ? "true" : "false" }, rdAv(a), el("span", {}, el("b", { text: a.name }), el("small", { text: a.on === false ? "absent des séances" : a.role + " · " + RD_AUD[a.audace || 3] })));
+    const b = el("button", { type: "button", class: "rd-agent" + (a.on === false ? " off" : ""), "aria-expanded": open ? "true" : "false" }, rdAv(a), el("span", {}, el("b", { text: a.name }), el("small", { text: a.on === false ? "absent des séances et des réus" : (reuStats(a.id).useless ? "utile ? · " : "") + a.role + " · " + RD_AUD[a.audace || 3] })));
     b.addEventListener("click", () => { RD.agent = open ? null : a.id; rdPaint(); }); box.append(b);
     if (!open) continue;
     const on = el("input", { type: "checkbox" }); on.checked = a.on !== false;
@@ -5016,7 +5042,7 @@ function rdPaintTeam(){
     const acts = el("div", { class: "actions" }, sv);
     if (!RD_DEFAULT.some(d => d.id === a.id)){ const rm = el("button", { class: "btn ghost", type: "button", text: "Retirer de l'équipe" });
       rm.addEventListener("click", async () => { if (await rdSaveTeam(team.filter(x => x.id !== a.id))){ RD.agent = null; toast(a.name + " a quitté l'équipe."); } }); acts.append(rm); }
-    box.append(el("div", { class: "rd-edit" }, el("label", { class: "rd-chk" }, on, " Participe aux séances"), el("label", { class: "fld" }, el("span", { text: "Rôle" }), role), el("div", { class: "fld" }, el("span", {}, "Audace · ", auL), au), el("label", { class: "fld" }, el("span", { text: "Consignes" }), br), acts));
+    box.append(el("div", { class: "rd-edit" }, el("p", { class: "note", text: "Réunions · " + reuStatTxt(reuStats(a.id)) }), el("label", { class: "rd-chk" }, on, " Participe aux séances et aux réunions"), el("label", { class: "fld" }, el("span", { text: "Rôle" }), role), el("div", { class: "fld" }, el("span", {}, "Audace · ", auL), au), el("label", { class: "fld" }, el("span", { text: "Consignes" }), br), acts));
   }
   const rc = el("button", { type: "button", class: "rd-agent rd-add", "aria-expanded": RD.recruit ? "true" : "false" }, el("span", { class: "rd-av", text: "+" }), el("span", {}, el("b", { text: "Recruter un agent" }), el("small", { text: "un regard qui manque à l'équipe" })));
   rc.addEventListener("click", () => { RD.recruit = !RD.recruit; rdPaint(); }); box.append(rc);
