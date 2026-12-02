@@ -182,6 +182,8 @@ def draw_scene(img, T):
         d.line([0, y, AW, y], fill=TILE2)
         for x in range(off, AW, 6): d.point([x, y + 1], fill=TILE2); d.point([x, y + 2], fill=TILE2)
     d.rectangle([0, HALL_Y0, AW, HALL_Y0 + 2], fill=(180, 170, 150))
+    for lx in LAMPS_X: d.rectangle([lx - 5, HALL_Y0 + 3, lx + 5, HALL_Y0 + 4], fill=(200, 196, 186))
+    d.rectangle([73, STREET_Y - 18, 74, STREET_Y], fill=(60, 62, 70)); d.rectangle([71, STREET_Y - 20, 76, STREET_Y - 18], fill=(200, 196, 186))
     # nameplate (enamel blue, white border)
     d.rectangle([14, 136, 166, 166], fill=WHITE); d.rectangle([16, 138, 164, 164], fill=ENAMEL)
     # platform + rails
@@ -206,7 +208,40 @@ def draw_scene(img, T):
             d.rectangle([x + 1, y - 2, x + 1, y], fill=(50, 50, 60)); d.rectangle([x + 3, y - 2, x + 3, y], fill=(50, 50, 60))
     # bottom panel
     d.rectangle([0, GRAPH_Y0, AW, AH], fill=TILE)
-    return img
+    return night_grade(img, hf)
+
+# ---- day / night follows the hour of the data (decision 3, Guillaume: « faire varier jour nuit pour matcher la data ») ----
+def nightness(hf):
+    """0 = full day, 1 = full night, from the clock of the note being played"""
+    h = hf % 24
+    if h < 5.5 or h >= 22: return 1.0
+    if h < 7.5: return 1 - (h - 5.5) / 2
+    if h < 19: return 0.0
+    return (h - 19) / 3
+NIGHT_TINT = np.array([26, 30, 66], np.float32)
+LAMPS_X = [22, 62, 102, 142]
+def night_grade(img, hf):
+    n = nightness(hf)
+    if n <= 0: return img
+    a = np.asarray(img).astype(np.float32)
+    # street + hall + platform + bottom panel: dim toward a night blue (the nameplate stays enamel)
+    for (y0, y1, k) in [(STREET_Y, HALL_Y1, .62), (GRAPH_Y0, AH, .5)]:
+        a[y0:y1] = a[y0:y1] * (1 - k * n) + NIGHT_TINT * (k * n)
+    # warm pools of light under the hall lamps
+    yy, xx = np.mgrid[0:AH, 0:AW].astype(np.float32)
+    glow = np.zeros((AH, AW), np.float32)
+    for lx in LAMPS_X:
+        glow += np.exp(-(((xx - lx) / 16) ** 2 + ((yy - (HALL_Y0 + 8)) / 30) ** 2))
+    glow[:HALL_Y0] = 0; glow[HALL_Y1:] = 0
+    a += (glow * .55 * n)[..., None] * np.array([255, 196, 110], np.float32)[None, None] * .5
+    # street lamp next to the metro entrance
+    sg = np.exp(-(((xx - 74) / 10) ** 2 + ((yy - (STREET_Y - 18)) / 10) ** 2)); sg[SKY_Y0:SKY_Y0 + 2] = 0
+    a += (sg * .7 * n)[..., None] * np.array([255, 210, 120], np.float32)[None, None] * .6
+    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(out)
+    lamp = mixc((200, 196, 186), (255, 232, 160), n)
+    for lx in LAMPS_X: d.rectangle([lx - 5, HALL_Y0 + 3, lx + 5, HALL_Y0 + 4], fill=lamp)
+    d.rectangle([73, STREET_Y - 18, 74, STREET_Y], fill=(60, 62, 70)); d.rectangle([71, STREET_Y - 20, 76, STREET_Y - 18], fill=lamp)
+    return out
 
 def plate_text(c, T):
     W = c.t; k = note_at(T)
@@ -215,10 +250,13 @@ def plate_text(c, T):
     size = 40 if len(st) <= 17 else 20
     yy = 2 * 138 + (6 if size == 40 else 16)
     text(W, 180, yy, st, size=size, fill=WHITE, align="c")
-    pop = 1 + .0 * age
-    text(W, 180, 2 * 168 + 2, f"{num(RAW[i])} ENTRIES", size=40, fill=INK, align="c")
+    night = nightness(h + .5) >= .5                   # the label card flips to night colours on the note of a night hour
+    ink, ink2 = (CREAM, (196, 202, 230)) if night else (INK, INK2)
+    W.rectangle([12, 2 * 168 - 2, 348, 2 * 168 + 56], fill=(30, 36, 78) if night else CREAM)
+    W.rectangle([12, 2 * 168 + 56, 348, 2 * 168 + 57], fill=AMBER if night else TILE2)
+    text(W, 180, 2 * 168 + 2, f"{num(RAW[i])} ENTRIES", size=40, fill=ink, align="c")
     sub = f"{hfmt(h)} · #{RANK[i]} OF THIS HOUR'S TOP {NH[h]}" if NH[h] > 1 else f"{hfmt(h)} · BUSIEST STATION"
-    text(W, 180, 2 * 168 + 36, sub, fill=INK2, align="c")
+    text(W, 180, 2 * 168 + 36, sub, fill=ink2, align="c")
     if RANK[i] == 1 and age < 1.2:
         W.rectangle([180 - 80, 2 * 131, 180 + 80, 2 * 131 + 18], fill=AMBER); text(W, 180, 2 * 131, "BUSIEST THIS HOUR", fill=INK, align="c")
     text(W, 352, 2 * PLAT_Y + 9, "1 COMMUTER = 250 ENTRIES", fill=(236, 226, 200), align="r")
@@ -286,8 +324,9 @@ BANNERS = [   # t0, t1, title, sub, big, colour
     (SECS[6]["t0"] + .2, SECS[6]["t0"] + 2.2, "NIGHT FALLS", "", False, INK2),
 ]
 def banner(c, T):
-    for t0, t1, tt, sub, big, col in BANNERS:
-        if t0 <= T < t1: banner_box(c.t, BY, tt, sub, big, T - t0, col)
+    live = [b for b in BANNERS if b[0] <= T < b[1]]
+    if live:                                          # one banner at a time: the latest one wins
+        t0, t1, tt, sub, big, col = max(live, key=lambda b: b[0]); banner_box(c.t, BY, tt, sub, big, T - t0, col)
 
 def frame(T):
     a = np.zeros((AH, AW, 3), np.uint8); a[:] = FRAME
