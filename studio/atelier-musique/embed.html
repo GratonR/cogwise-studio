@@ -305,7 +305,7 @@ function audio(){
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
   const master = AC.createGain(); master.gain.value = .75;
   DUCK = AC.createGain(); OUT = AC.createGain(); OUT.connect(DUCK); DUCK.connect(comp); comp.connect(master); master.connect(AC.destination);
-  REC = AC.createMediaStreamDestination(); master.connect(REC);
+  if (AC.createMediaStreamDestination){ REC = AC.createMediaStreamDestination(); master.connect(REC); }
   const len = AC.sampleRate * 2.4, ir = AC.createBuffer(2, len, AC.sampleRate);
   for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (AC.sampleRate * .45)); }
   REV = AC.createConvolver(); REV.buffer = ir; const rg = AC.createGain(); rg.gain.value = .35; REV.connect(rg); rg.connect(DUCK);
@@ -314,7 +314,7 @@ function audio(){
 }
 const f = m => 440 * 2 ** ((m - 69) / 12);
 function amp(t, a, peak, dec, end, send){
-  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setTargetAtTime(0, t + a, dec);
+  const g = AC.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setTargetAtTime(0, t + a, dec);
   if (end) { g.gain.setTargetAtTime(0, end, .04); }
   g.connect(OUT); if (send){ const s = AC.createGain(); s.gain.value = send; g.connect(s); s.connect(REV); } return g;
 }
@@ -326,14 +326,14 @@ function play(e, t){
   const bus = AC.createGain(), sb = AC.createGain(), o = OUT, r = REV; bus.connect(o); sb.connect(r); OUT = bus; REV = sb;
   try { playRaw(e, t); } catch (_) {} finally { OUT = o; REV = r; }
   const end = t + (e.d || 0) + (e.k === "bell" || e.k === "crash" ? 3.4 : 1.8);
-  setTimeout(() => { try { bus.disconnect(); sb.disconnect(); } catch (_) {} }, Math.max(0, (end - AC.currentTime) * 1000));
+  if (!window.__AM_OFFLINE) setTimeout(() => { try { bus.disconnect(); sb.disconnect(); } catch (_) {} }, Math.max(0, (end - AC.currentTime) * 1000));
 }
 function playRaw(e, t){
   const v = e.v;
   switch (e.k){
     case "keys": e.ch.forEach((m, j) => { const tt = t + j * .006, fr = f(m), g = amp(tt, .004, v * .5, .9, tt + e.d + .1, .1), stop = tt + e.d + .5;
       const c = osc("sine", fr, tt, stop, g), mg = AC.createGain(); mg.gain.setValueAtTime(fr * 1.2, tt); mg.gain.setTargetAtTime(0, tt, .15); osc("sine", fr, tt, stop, mg); mg.connect(c.frequency); }); break;
-    case "pad": e.ch.forEach(m => { const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .6); g.gain.setValueAtTime(v * .3, t + e.d); g.gain.linearRampToValueAtTime(0, t + e.d + .5);
+    case "pad": e.ch.forEach(m => { const g = AC.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .6); g.gain.setValueAtTime(v * .3, t + e.d); g.gain.linearRampToValueAtTime(0, t + e.d + .5);
       g.connect(OUT); const s = AC.createGain(); s.gain.value = .2; g.connect(s); s.connect(REV); osc("sine", f(m), t, t + e.d + .6, g); osc("sine", f(m) * 1.003, t, t + e.d + .6, g); }); break;
     case "bass": { const g = amp(t, .004, v * .8, .5, t + e.d), ws = AC.createWaveShaper(), cv = new Float32Array(256); for (let i = 0; i < 256; i++) cv[i] = Math.tanh((i / 128 - 1) * 2); ws.curve = cv; ws.connect(g); osc("sine", f(e.m), t, t + e.d + .2, ws); break; }
     case "kick": case "boom": { const [b0, sw, dec] = e.k === "kick" ? [48, 110, .14] : [36, 90, .7]; const g = amp(t, .001, v, dec);
@@ -343,7 +343,7 @@ function playRaw(e, t){
       osc("sine", 200, t, t + .2, amp(t, .001, v * .35, .04)); break; }
     case "hat": case "ohat": { const g = amp(t, .001, v, e.k === "hat" ? .016 : .12), hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 8000; hp.connect(g); noise(t, t + (e.k === "hat" ? .08 : .4), hp); break; }
     case "crash": { const g = amp(t, .002, v * .5, .6, 0, .2), hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5000; hp.connect(g); noise(t, t + 2.5, hp); break; }
-    case "riser": { const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + e.d); g.gain.linearRampToValueAtTime(0, t + e.d + .05); g.connect(OUT);
+    case "riser": { const g = AC.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + e.d); g.gain.linearRampToValueAtTime(0, t + e.d + .05); g.connect(OUT);
       const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(800, t); hp.frequency.exponentialRampToValueAtTime(6000, t + e.d); hp.connect(g); noise(t, t + e.d + .1, hp); break; }
     case "arp": { const g = amp(t, .002, v, .06, 0, .15); osc("sine", f(e.m), t, t + .25, g); const h = AC.createGain(); h.gain.value = .3; h.connect(g); osc("sine", f(e.m) * 3, t, t + .25, h); break; }
     case "bell": { const g = amp(t, .002, v * .55, .9, 0, .3), fr = f(e.m); osc("sine", fr, t, t + 3, g);
@@ -359,7 +359,7 @@ function playRaw(e, t){
       const a = AC.createGain(); a.gain.setValueAtTime(.25, t); a.gain.setTargetAtTime(0, t, .12); a.connect(g); osc("sine", f(e.m) * 2, t, t + .6, a); break; }
     case "epiano": { const fr = f(e.m), g = amp(t, .006, v * .55, .45, 0, .12), stop = t + Math.max(.5, e.d) + .8; const c = osc("sine", fr, t, stop, g), mg = AC.createGain(); mg.gain.setValueAtTime(fr * .8, t); mg.gain.setTargetAtTime(0, t, .15); osc("sine", fr, t, stop, mg); mg.connect(c.frequency);
       const h = AC.createGain(); h.gain.value = .2; h.connect(g); osc("sine", fr * 2, t, stop, h); break; }
-    case "accordion": { const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .22, t + .03); g.gain.setValueAtTime(v * .22, t + Math.max(.05, e.d - .05)); g.gain.linearRampToValueAtTime(0, t + e.d + .02); g.connect(OUT);
+    case "accordion": { const g = AC.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .22, t + .03); g.gain.setValueAtTime(v * .22, t + Math.max(.05, e.d - .05)); g.gain.linearRampToValueAtTime(0, t + e.d + .02); g.connect(OUT);
       const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(g); for (const [dt, gg] of [[.996, 1], [1.004, .8]]){ const s = AC.createGain(); s.gain.value = gg; s.connect(lp); const o = osc("square", f(e.m) * dt, t, t + e.d + .1, s); const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.5; lg.gain.value = f(e.m) * .003; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + e.d + .1); } break; }
     case "lead": { const g = amp(t, .01, v * .4, .5, t + Math.max(.15, e.d), .35), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(g);
       const o = osc("square", f(e.m), t, t + e.d + .6, lp), lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5.5; lg.gain.value = f(e.m) * .005; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + e.d + .6); break; }
@@ -643,6 +643,8 @@ function closeTour(){ pvStop(); $("tour").hidden = true; try { localStorage.setI
 $("tourbtn").onclick = () => tour(0);
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) closeTour(); if (e.key === " " && e.target === document.body){ e.preventDefault(); timer ? stop() : start(0); } });
 
+/* hooks for tools/render_score.js (offline render of a score with the exact Atelier synth) */
+window.__AM = { clean, build, fromScore, fromEvents, play: (e, t) => play(e, t), audio, ctx: () => AC, deg, SCALES, NOTE, LEADK };
 /* ---------- boot ---------- */
 let LAST = null; try { LAST = JSON.parse(localStorage.getItem("am-cur") || "null"); } catch (_) {}
 openMorceau(DEMO_ITEM); renderLib();

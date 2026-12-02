@@ -115,3 +115,25 @@ Chaque nouvel épisode publie sa partition exacte dans l'Atelier musique (Contro
    La vidéo d'aperçu est le `stems/preview/proxy.mp4` déjà envoyé pour la Banque (réutilise son url).
 3. Écris `atelier_videos/<slug>` = {title, channel:"BeepMelody", kind:"short"|"format long", json:"/_blob/…", video:"/_blob/…", duration, at:<UTC ISO>}.
 Si une étape échoue, continue la production et signale-le dans le body de la carte de validation.
+
+## Partir de la musique (Guillaume, 2 déc. 2026) — message avec « PARTIR DE LA MUSIQUE »
+D'habitude la donnée fait la musique. Ici c'est l'inverse : un morceau de Guillaume (Atelier musique) sert de **squelette**,
+et on cherche une vraie donnée dont la courbe épouse l'arc du morceau. La musique n'est pas verrouillée : c'est une inspiration.
+- **Squelette gardé** : tempo, tonalité, grille d'accords, sections (intro / montée / drop / fin), instruments et batterie du morceau,
+  rendus avec le synthé exact de l'Atelier. **La mélodie est rejouée par la donnée** : 1 note = 1 événement, valeur haute = note haute,
+  le rythme du motif reste. Les drops du morceau = les moments forts de la donnée.
+- **Outil** : `node tools/render_score.js --score <score.json> --data <data.json> --wav music.wav --events events.json`
+  (lis son en-tête). Sans `--data`, il donne le nombre de notes de mélodie par section : c'est le gabarit à remplir.
+  data.json = {values:[…], sections:[[i0,i1],…]} ; `sections` aligne chaque tranche de donnée sur une section du morceau
+  (ex. la pointe du matin sur le drop). Vise 1 note = 1 événement : choisis la résolution de la donnée (heure, quart d'heure,
+  mois…) ou raccourcis / allonge une section de 4 mesures dans une copie du score ; un léger rééchantillonnage reste acceptable
+  si la carte le dit. Le rendu prend environ 1 min 30 ; music.wav sert de piste musicale (loudnorm -14 LUFS comme d'habitude).
+- **Vidéo** : events.json donne l'heure de chaque note et l'indice `i` de la donnée qu'elle joue : le visuel se cale dessus
+  (chaque note = un point qui s'allume, comme d'habitude). Sections du morceau = scènes. Durée 62–75 s.
+- **Partition Atelier** : events.json est déjà au format de la section précédente (atelier_videos/<slug>).
+- **Mode co-pilote par défaut** pour ces épisodes : étape 1 = la donnée et le découpage (quelle tranche sur quel drop, gabarit vs
+  nombre d'événements, 2 sources) ; étape 2 = « comment ta musique joue la donnée » : 2 extraits de 8 s rendus avec render_score
+  (ex. mélodie sur toute la tessiture vs resserrée, ou deux alignements différents des drops) ; étape 3 = visuels ; puis validation.
+- Morceaux de départ rangés dans `studio/beepmelody/music_first/` (midi.json = 75 s, 4 sections ; midi-suite-courte.json = 73 s,
+  2 drops). Un morceau absent de ce dossier : relis la bibliothèque data/users/… n'est PAS lisible par les tâches ; demande à
+  Guillaume d'exporter la partition (.json) ou utilise ceux du dossier.
