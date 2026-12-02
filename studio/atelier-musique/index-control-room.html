@@ -50,6 +50,7 @@ button.soft{border-color:var(--line);font-weight:500}
 .play{width:64px;height:64px;border-radius:50%;padding:0;font-size:22px}
 .time{font:30px VT323,monospace;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:stretch}
+.stage:has(>video[hidden]){grid-template-columns:minmax(0,1fr)}.stage>.fig{min-width:0}
 .stage video{width:200px;aspect-ratio:9/16;background:#000;border-radius:12px;display:block}
 .stage video[hidden]{display:none}
 .fig{position:relative;height:340px;cursor:pointer}
@@ -340,7 +341,7 @@ function osc(type, fr, t, stop, dest){ const o = AC.createOscillator(); o.type =
 function noise(t, stop, dest){ const n = AC.createBufferSource(); n.buffer = NOISE; n.loop = true; n.connect(dest); n.start(t, Math.random() * .5); n.stop(stop); return n; }
 /* each note gets its own little bus, unplugged once it has rung out: the audio graph stays small even after minutes of music */
 function play(e, t){
-  if (t < AC.currentTime - .05) return;
+  if (t < AC.currentTime - .2) return;
   const bus = AC.createGain(), sb = AC.createGain(), o = OUT, r = REV; bus.connect(o); sb.connect(r); OUT = bus; REV = sb;
   try { playRaw(e, t); } catch (_) {} finally { OUT = o; REV = r; }
   const end = t + (e.d || 0) + (e.k === "bell" || e.k === "crash" ? 3.4 : 1.8);
@@ -423,7 +424,7 @@ function start(from){
   idx = SONG.E.findIndex(e => e.t >= from - .01); if (idx < 0) idx = SONG.E.length;
   $("play").textContent = "■"; $("play").setAttribute("aria-label", "Arrêter");
   if (!VID.hidden){ try { VID.currentTime = from; VID.play().catch(() => {}); } catch (_) {} }
-  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .25){ if (SONG.E[idx].t > now - .05) play(SONG.E[idx], t0 + SONG.E[idx].t); idx++; } if (now > SONG.total) stop(); }, 30);
+  timer = setInterval(() => { const now = AC.currentTime - t0; while (idx < SONG.E.length && SONG.E[idx].t < now + .7){ if (SONG.E[idx].t > now - .2) play(SONG.E[idx], Math.max(t0 + SONG.E[idx].t, AC.currentTime + .005)); idx++; } if (now > SONG.total) stop(); }, 30);
   const tick = () => { const now = Math.max(0, AC.currentTime - t0); playhead(now); $("time").textContent = fmtT(Math.min(now, dur())) + " / " + fmtT(dur());
     if (!VID.hidden && !VID.paused && !VID.seeking && now - (tick.last || -9) > 2 && Math.abs(VID.currentTime - now) > .6) { tick.last = now; try { VID.currentTime = now; } catch (_) {} }
     if (timer) raf = requestAnimationFrame(tick); };
