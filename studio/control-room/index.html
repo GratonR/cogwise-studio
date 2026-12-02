@@ -1340,7 +1340,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v128 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v129 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1362,7 +1362,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v128 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v129 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -4832,6 +4832,9 @@ function reuPrep(){ if (!REU_TASK) return; fire(REU_TASK, "Préparer la réu mai
 function rdPaintReu(){
   const box = $("rd-reu"); if (!box) return; clear(box); const m = reuCur();
   const prep = el("button", { class: "btn ghost", type: "button", text: "Préparer la réu maintenant", title: "L'équipe relit tout et prépare une nouvelle réunion (quelques minutes)" }); prep.addEventListener("click", reuPrep);
+  const lastS = (S.rdSessions || []).slice().sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
+  if (lastS){ const go = el("button", { class: "btn ghost", type: "button", text: "Reprendre ta dernière conversation : « " + String(lastS.title || "Séance").slice(0, 50) + " » · " + when(lastS.updated_at || lastS.created_at) });
+    go.addEventListener("click", () => { RD.view = "travail"; RD.tab = "salle"; RD.sess = lastS._id; rdPaint(); }); box.append(go); }
   if (!m){ box.append(el("div", { class: "reu-head" }, el("h3", { class: "rd-title", text: "Réunion" }), prep), el("p", { class: "note", text: "Pas encore de réunion. L'équipe la prépare chaque nuit vers 5 h 40 : topo de la veille et 3 à 5 décisions à prendre." })); return; }
   const L = reuList(); const pick = el("select", { "aria-label": "Réunions passées" });
   for (const x of L.slice(0, 20)) pick.append(el("option", { value: x._id, text: "Réu du " + String(x.date || x._id).split("-").reverse().join("/") + ((x.points || []).some(p => !p.decision) ? " · à trancher" : "") }));
@@ -4944,7 +4947,10 @@ function rdPaint(){
   for (const [k, l] of [["salle", "Salle"], ["pitchs", "Pitchs" + (nOpen ? " (" + nOpen + ")" : "")], ["equipe", "Équipe"]]){
     const b = el("button", { type: "button", role: "tab", "aria-pressed": RD.tab === k ? "true" : "false", text: l }); b.addEventListener("click", () => { RD.tab = k; rdPaint(); }); tabs.append(b); }
   $("rd-grid").dataset.tab = RD.tab;
-  if (!RD.view) RD.view = "reu";
+  /* v129 : la Rédac rouvre là où tu l'as laissée (Réunion ou ta dernière conversation), au lieu de toujours revenir sur la Réunion */
+  if (!RD.view){ let v = null, ss = null; try { v = localStorage.getItem("rd-view"); ss = localStorage.getItem("rd-sess"); } catch(_){}
+    RD.view = v === "travail" ? "travail" : "reu"; if (RD.view === "travail" && ss && !RD.sess && (S.rdSessions || []).some(x => x._id === ss)){ RD.sess = ss; RD.tab = "salle"; } }
+  try { localStorage.setItem("rd-view", RD.view); if (RD.sess) localStorage.setItem("rd-sess", RD.sess); } catch(_){}
   const vw = $("rd-view"); if (vw){ clear(vw); for (const [k, l] of [["reu", "Réunion"], ["travail", "Salle de travail"]]){ const nb = k === "reu" ? (reuCur() && (reuCur().points || []).filter(p => !p.decision).length) : 0;
     const b = el("button", { type: "button", "aria-pressed": RD.view === k ? "true" : "false", text: l + (nb ? " (" + nb + ")" : "") }); b.addEventListener("click", () => { RD.view = k; rdPaint(); }); vw.append(b); } }
   const inReu = RD.view === "reu"; $("rd-reu").hidden = !inReu; $("rd-grid").hidden = inReu; $("rd-tabs").hidden = inReu; const ft = document.querySelector(".rd-foot"); if (ft) ft.hidden = inReu; for (const x of document.querySelectorAll(".rd-top select, .rd-top > .btn")) x.hidden = inReu;
