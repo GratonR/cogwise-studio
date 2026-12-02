@@ -1036,6 +1036,8 @@ body.two-col .bk-act{grid-column:2;flex-wrap:wrap}
 body.two-col .bk-tx .meta{flex-wrap:wrap;row-gap:4px}
 body.two-col .pl-head{flex-wrap:wrap}
 
+.rd-ts{border:0;background:none;padding:4px 0;margin-top:4px;font:600 .78rem var(--body);color:var(--muted);cursor:pointer;text-decoration:underline}
+.rd-tsf{display:grid;gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.rd-tsr{display:flex;gap:8px;flex-wrap:wrap}.rd-tsr select{flex:1 1 160px;min-height:40px}
 /* ===== Rédac v126 · réunion ===== */
 .rd-view{display:inline-grid;grid-auto-flow:column;margin-bottom:12px}
 .rd-reu{border:1px solid var(--ink);background:var(--card);padding:18px;display:grid;gap:14px;max-width:900px}
@@ -1340,7 +1342,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v129 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v130 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1362,7 +1364,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v129 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v130 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -4885,7 +4887,7 @@ function rdPaintReu(){
     const reg = el("button", { class: "btn ghost", type: "button", text: "Régler l'équipe (retirer, consigne…)" }); reg.addEventListener("click", () => { RD.view = "travail"; RD.tab = "equipe"; rdPaint(); });
     d.append(el("div", { class: "actions" }, reg)); box.append(d); }
   if ((m.discussion || []).length){ const d = el("details", { class: "reu-more" }); d.append(el("summary", { text: "Voir la discussion (" + m.discussion.length + " messages)" }));
-    for (const x of m.discussion) d.append(rdMsg({ who: x.by, text: x.text })); box.append(d); }
+    for (const x of m.discussion) d.append(rdMsg({ who: x.by, text: x.text, at: m._id }, false, "redac_meetings/" + m._id)); box.append(d); }
 }
 
 /* ---------- rendu ---------- */
@@ -4949,7 +4951,8 @@ function rdPaint(){
   $("rd-grid").dataset.tab = RD.tab;
   /* v129 : la Rédac rouvre là où tu l'as laissée (Réunion ou ta dernière conversation), au lieu de toujours revenir sur la Réunion */
   if (!RD.view){ let v = null, ss = null; try { v = localStorage.getItem("rd-view"); ss = localStorage.getItem("rd-sess"); } catch(_){}
-    RD.view = v === "travail" ? "travail" : "reu"; if (RD.view === "travail" && ss && !RD.sess && (S.rdSessions || []).some(x => x._id === ss)){ RD.sess = ss; RD.tab = "salle"; } }
+    RD.view = v === "travail" ? "travail" : "reu"; RD.restore = ss; }
+  if (RD.restore && !RD.sess && (S.rdSessions || []).some(x => x._id === RD.restore)){ if (RD.view === "travail"){ RD.sess = RD.restore; RD.tab = "salle"; } RD.restore = null; }
   try { localStorage.setItem("rd-view", RD.view); if (RD.sess) localStorage.setItem("rd-sess", RD.sess); } catch(_){}
   const vw = $("rd-view"); if (vw){ clear(vw); for (const [k, l] of [["reu", "Réunion"], ["travail", "Salle de travail"]]){ const nb = k === "reu" ? (reuCur() && (reuCur().points || []).filter(p => !p.decision).length) : 0;
     const b = el("button", { type: "button", "aria-pressed": RD.view === k ? "true" : "false", text: l + (nb ? " (" + nb + ")" : "") }); b.addEventListener("click", () => { RD.view = k; rdPaint(); }); vw.append(b); } }
@@ -4973,11 +4976,35 @@ function rdPaintHead(){
   const ch = el("div", { class: "seg" }); for (const [k, l] of [["global", "Tout le studio"], ...plChans().map(c => [c._id, c.name || c._id])]){ const b = el("button", { type: "button", "aria-pressed": RD.chan === k ? "true" : "false" }, k !== "global" ? chanMark(k) : null, l); b.addEventListener("click", () => { RD.chan = k; rdPaint(); }); ch.append(b); }
   h.append(el("h3", { class: "rd-title", text: "Nouvelle séance" }), el("div", { class: "rd-opts" }, el("span", { class: "rd-meta", text: "ÉCHELLE" }), sc), el("div", { class: "rd-opts" }, el("span", { class: "rd-meta", text: "POUR" }), ch), rdModeSeg());
 }
-function rdMsg(m, live){
+function rdMsg(m, live, src){
   if (m.who === "pass") return el("div", { class: "rd-pass", text: m.text });
   const a = m.who === "me" ? null : rdAgent(m.who);
   const av = m.who === "me" ? el("span", { class: "rd-av me", text: "GU" }) : rdAv(a || { name: m.who });
-  return el("div", { class: "rd-msg" + (m.who === "me" ? " me" : "") + (live ? " live" : "") }, av, el("div", {}, el("div", { class: "rd-who", text: m.who === "me" ? "Toi" : (a ? a.name : m.who) }), el("div", { class: "rd-txt", text: m.text })));
+  const body = el("div", {}, el("div", { class: "rd-who", text: m.who === "me" ? "Toi" : (a ? a.name : m.who) }), el("div", { class: "rd-txt", text: m.text }));
+  if (!live && m.who !== "me" && m.text) body.append(rdToSujet(m, src));
+  return el("div", { class: "rd-msg" + (m.who === "me" ? " me" : "") + (live ? " live" : "") }, av, body);
+}
+/* v130 · brique 1 : d'une idée dite par l'équipe à la production, sans réunion. Sous chaque message : « En faire un sujet »
+   → sujet (modifiable) + chaîne + mode → Produire (lance la production, s'arrête à la carte de validation) ou Garder (boîte à idées). */
+function rdToSujet(m, src){
+  const key = (src || "") + "|" + (m.at || "") + "|" + m.who + "|" + String(m.text).length;
+  if (RD.ts !== key){ const b = el("button", { type: "button", class: "rd-ts", text: "En faire un sujet →" }); b.addEventListener("click", () => { RD.ts = key; rdPaint(); }); return b; }
+  const chans = plChans(); const first = String(m.text).split(/(?<=[.!?])\s/)[0].slice(0, 120);
+  const su = el("input", { type: "text", value: first, "aria-label": "Sujet" });
+  const ch = el("select", { "aria-label": "Chaîne" }); for (const c of chans) ch.append(el("option", { value: c._id, text: c.name || c._id }));
+  if (RD.chan && chans.some(c => c._id === RD.chan)) ch.value = RD.chan;
+  const md = el("select", { "aria-label": "Mode" }); for (const [k, l] of [["copilote", "Co-pilote (tu tranches les étapes)"], ["autonome", "Autonome (tu valides à la fin)"]]) md.append(el("option", { value: k, text: l }));
+  const go = el("button", { class: "btn", type: "button", text: "Produire" }), keep = el("button", { class: "btn ghost", type: "button", text: "Garder en idée" }), no = el("button", { class: "btn ghost", type: "button", text: "Annuler" });
+  const ctx = String(m.text).slice(0, 700), from = src ? " (" + src + ")" : "";
+  go.addEventListener("click", async () => { const t = chanTask("daily", ch.value); const v = su.value.trim(); if (!v){ su.focus(); return; } if (!t){ toast("Cette chaîne n'a pas de tâche de production."); return; }
+    go.disabled = true; const ok = await fire(t, "Guillaume a choisi un sujet depuis une conversation de la Rédac" + from + " : « " + v + " ». Contexte (ce que l'équipe a dit) : " + ctx + " Mode : " + modeMsg(md.value) + ". Ne repose pas la question, produis cet épisode.", "Production lancée : elle arrivera dans Maintenant.");
+    if (ok){ RD.ts = null; rdPaint(); } else go.disabled = false; });
+  keep.addEventListener("click", async () => { const v = su.value.trim(); if (!v){ su.focus(); return; } keep.disabled = true;
+    try { await db.doc("ideas/rd-msg-" + Date.now().toString(36)).set({ channel: ch.value, kind: "sujet", sujet: v, detail: ctx, statut: "à faire", propose_par: "Rédac", source: src || "rédac", date_ajout: today() }); toast("Rangé dans la boîte à idées de " + (ch.selectedOptions[0] || {}).textContent + "."); RD.ts = null; rdPaint(); }
+    catch (_){ toast("Non enregistré."); keep.disabled = false; } });
+  no.addEventListener("click", () => { RD.ts = null; rdPaint(); });
+  return el("div", { class: "rd-tsf" }, el("label", { class: "fld" }, el("span", { text: "Sujet" }), su), el("div", { class: "rd-tsr" }, ch, md), el("div", { class: "actions" }, go, keep, no),
+    el("p", { class: "note", text: "Produire lance la production : elle s'arrête à la carte de validation, rien n'est publié sans ton go." }));
 }
 function rdPaintThread(){
   const t = clear($("rd-thread")); const s = rdCur(); const msgs = (s && s.messages) || [];
@@ -4994,7 +5021,7 @@ function rdPaintThread(){
     if (m.who === "pass" && /^PASSE 1\/4/.test(m.text) && !(RD.busy && i > last4)){ cnt = 0; const sm = el("summary", { text: "Le débat (idées, critique, contradicteur)" }); fold = el("details", { class: "rd-fold" }, sm); t.append(fold); fold._sum = sm;
       if (RD_TTS && !RD.busy){ const j = msgs.findIndex((x, k) => k > i && x.who === "pass" && /^PASSE 4\/4/.test(x.text)); const rb = el("button", { type: "button", class: "btn ghost rd-readall", text: "🔊 Lire tout le débat" }); rb.addEventListener("click", () => rdReadFrom(s, i + 1, j > 0 ? msgs.length - 1 : msgs.length - 1)); fold.append(rb); }
       return; }
-    const node = rdMsg(m); node.dataset.mi = i; if (RD.read && RD.read.sid === (s && s._id) && RD.read.i === i) node.classList.add("rd-reading");
+    const node = rdMsg(m, false, s ? "redac_sessions/" + s._id : ""); node.dataset.mi = i; if (RD.read && RD.read.sid === (s && s._id) && RD.read.i === i) node.classList.add("rd-reading");
     if (fold && m.who === "pass" && /^PASSE 4\/4/.test(m.text)){ fold._sum.textContent = "Le débat · " + cnt + " interventions (idées, critique, contradicteur) ▸ ouvrir"; fold = null; t.append(node); return; }
     if (fold){ if (m.who !== "pass") cnt++; fold.append(node); if (node.classList.contains("rd-reading")) fold.open = true; return; }
     t.append(node); });
