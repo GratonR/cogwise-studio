@@ -27,3 +27,11 @@ Images lues : 1,5 s · 11,0 s · 31,5 s · 54,4 s · 73,0 s (540×960). Chiffres
 Lisibilité : bannières du haut couvrent le Nord (Lille) pendant ~2,5 s chacune, accepté ; soleil/lune en bas à gauche (mer), ne masque rien.
 Stylisation assumée : de jour, les lumières restent dessinées (elles représentent la conso, pas une photo satellite).
 BLOQUANT toujours : 2e source du pic (RTE éCO2mix).
+
+## Rendu final version carte (étape 3 bis tranchée : « la carte », 2 déc. 16:42 UTC)
+Remarque de Guillaume : « fais gaffe au placement du bandeau qu'il ne cache pas cette douce France ».
+Bannières déplacées SOUS la carte (texte y 436, bande libre entre la côte sud y 424 et la courbe y 514, x < 326 pour laisser la Corse) ;
+titre d'ouverture réduit (s'arrête à y 122 < haut de la France y 130), sous-titre d'ouverture et récap de fin répartis au-dessus / en dessous de la carte.
+Planche contact relue (1 · 6 · 9,5 · 20 · 31 · 42 · 54,1 · 60 · 66 · 71 · 74,5 s) : la France n'est plus jamais masquée, Corse comprise ; chiffres inchangés ✔.
+Durée ffprobe : 75,000 s ; musique coupée à 75,0 s avec fondu 1,2 s.
+2e source du pic : recherche du 2/12 ~16:50 UTC ; seule trouvée = prévision RTE de la veille (« pointe à 71,5 GW », Bourse Inside 26/11 08:48), cohérente mais pas une valeur réalisée. BLOQUANT maintenu.

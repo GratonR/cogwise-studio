@@ -83,6 +83,41 @@ def draw_scene(img, T):
     return Image.fromarray(a)
 
 B.draw_scene = draw_scene                      # same timing, HUD, curve, banners and render pipeline as the city version
+
+# Banners moved below the map (Guillaume, 2 Dec: they must not hide France). Mainland France ends at art y 212 (text y 424);
+# below that only Corsica (text x >= 332). Free band: text y 430-512, x < 320, above the day curve (y 514).
+B.BY = 436
+def sc_intro(t):                               # title kept above the map (ends at text y 122 < France top 130), tagline in the free band
+    T = t; c = B.frame(T); W = c.t; B.hud(c, T)
+    if T < 4.0:
+        W.rectangle([16, 46, 344, 122], fill=B.HUDBG); W.rectangle([16, 46, 344, 48], fill=B.PEAKC)
+        B.text(W, 180, 52, "FRANCE HITS 72 GW", size=40, fill=B.HUDINK, align="c")
+        B.text(W, 180, 84, "AT 6:45 PM", size=40, fill=B.PEAKC, align="c")
+        if T > 1.0:
+            W.rectangle([16, B.BY, 326, B.BY + 24], fill=B.HUDBG); W.rectangle([16, B.BY, 326, B.BY + 2], fill=B.VOLT2)
+            B.text(W, 171, B.BY + 5, "ONE DAY OF POWER, 15 MIN BY 15 MIN", fill=B.HUDINK2, align="c")
+    else:
+        B.meter(c, T); B.banner(c, T)
+    return c
+B.SCENEFN["intro"] = sc_intro
+
+def sc_outro(t):                               # recap split above / below the map so France stays visible while it fades
+    T = B.START["outro"] + t; c = B.frame(T); W = c.t; B.hud(c, T)
+    W.rectangle([16, 46, 344, 122], fill=B.HUDBG); W.rectangle([16, 46, 344, 48], fill=B.VOLT2)
+    if t > .2:
+        B.text(W, 28, 52, f"LOW  {B.gw(VMIN)}", size=40, fill=B.LOWC)
+        B.text(W, 334, 62, f"AT {B.ampm(B.I_MIN)}", fill=B.LOWC, align="r")
+    if t > .8:
+        B.text(W, 28, 84, f"PEAK {B.gw(VMAX)}", size=40, fill=B.PEAKC)
+        B.text(W, 334, 94, f"AT {B.ampm(B.I_MAX)}", fill=B.PEAKC, align="r")
+    if t > 1.4:
+        W.rectangle([16, B.BY - 6, 326, 510], fill=B.HUDBG); W.rectangle([16, B.BY - 6, 326, B.BY - 4], fill=B.VOLT2)
+        B.text(W, 171, B.BY - 2, f"+{(VMAX / VMIN - 1) * 100:.0f}% IN 15 HOURS", size=40, fill=B.HUDINK, align="c")
+    if t > 2.0:
+        B.text(W, 171, 474, "DATA: ENERGY-CHARTS · ENTSO-E / RTE", fill=B.HUDINK2, align="c")
+        B.text(W, 171, 490, "15-MIN LOAD · LOCAL TIME (CET)", fill=B.HUDINK2, align="c")
+    return c
+B.SCENEFN["outro"] = sc_outro
 render_frame, render_scene, NAMES, START = B.render_frame, B.render_scene, B.NAMES, B.START
 
 if __name__ == "__main__":
