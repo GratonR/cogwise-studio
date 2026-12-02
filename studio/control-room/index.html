@@ -1038,6 +1038,14 @@ body.two-col .pl-head{flex-wrap:wrap}
 
 .rd-ts{border:0;background:none;padding:4px 0;margin-top:4px;font:600 .78rem var(--body);color:var(--muted);cursor:pointer;text-decoration:underline}
 .rd-tsf{display:grid;gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.rd-tsr{display:flex;gap:8px;flex-wrap:wrap}.rd-tsr select{flex:1 1 160px;min-height:40px}
+.mis-list{display:grid;gap:6px}
+.mis-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;border:1px solid var(--line);background:transparent;padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.mis-row b{grid-column:2}.mis-row small{grid-column:2;color:var(--muted)}.mis-row .mis-st{grid-row:span 2}
+.mis-st{font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);padding:3px 6px;align-self:start;white-space:nowrap}
+.mis-st.running,.mis-st.queued{border-color:var(--ink)}
+.mis-topo{display:grid;gap:8px;border-left:3px solid var(--acc);padding-left:12px}.mis-t p{margin:2px 0 0}.mis-t small{color:var(--muted)}.mis-t.old{opacity:.75}
+.mis-src{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;margin:4px 0 0 46px}
+.rd-reu textarea{width:100%}
 /* ===== Rédac v126 · réunion ===== */
 .rd-view{display:inline-grid;grid-auto-flow:column;margin-bottom:12px}
 .rd-reu{border:1px solid var(--ink);background:var(--card);padding:18px;display:grid;gap:14px;max-width:900px}
@@ -1342,7 +1350,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v130 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v131 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1364,7 +1372,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v130 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v131 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -4890,6 +4898,84 @@ function rdPaintReu(){
     for (const x of m.discussion) d.append(rdMsg({ who: x.by, text: x.text, at: m._id }, false, "redac_meetings/" + m._id)); box.append(d); }
 }
 
+/* ===================== Rédac v131 · brique 2 : les MISSIONS =====================
+   Une question qui demande du vrai travail (recherches web dans toutes les langues, données, vérifications) part en mission :
+   la tâche « Rédac — missions » travaille en autant de passes qu'il faut (jusqu'à ~45 min), le Rédac chef écrit un topo toutes les
+   3 passes (visible en direct ici), puis rend 3 à 5 pistes sourcées, chacune avec Produire / Garder. Arrêter / Reprendre à tout moment. */
+const MIS_TASK = "trig_018fFcXrz2UUjdaY6L3EZkAq";
+const MIS_ST = { queued: "en file", running: "en cours", done: "terminée", stopped: "arrêtée", failed: "échec" };
+function misList(){ return (S.missions || []).slice().sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))); }
+function misRunning(){ return (S.missions || []).filter(m => m.status === "queued" || m.status === "running").length; }
+function misLink(src){ const u = String(src.url || ""); if (!/^https:\/\//.test(u)) return el("span", { text: src.title || u });
+  return el("a", { href: u, target: "_blank", rel: "noopener", text: (src.title || u).slice(0, 90) + (src.lang && src.lang !== "fr" ? " (" + src.lang + ")" : "") }); }
+async function misLaunch(question, channel, source){
+  question = (question || "").trim(); if (!question || !db) return;
+  const id = "m-" + Date.now().toString(36);
+  const doc = { title: question.replace(/\s+/g, " ").slice(0, 80), question, channel: channel || "global", source: source || "Rédac · Missions", status: "queued", created_at: new Date().toISOString(), passes: [], topo: [] };
+  try { await db.doc("missions/" + id).set(doc); } catch (_){ toast("Mission non créée, réessaie."); return; }
+  RD.mis = id; RD.misNew = null; RD.view = "missions"; rdPaint();
+  await fire(MIS_TASK, "MISSION missions/" + id, "Mission lancée : l'équipe travaille, tu suis ici en direct.");
+}
+async function misStop(m){ if (!await askC("Arrêter la mission ? L'équipe s'arrête après sa passe en cours et te laisse un topo de là où elle en est.", "Arrêter")) return;
+  try { await db.doc("missions/" + m._id).update({ stop_requested: true }); toast("Demande d'arrêt envoyée."); } catch (_){ toast("Non enregistré."); } }
+async function misResume(m){ try { await db.doc("missions/" + m._id).update({ stop_requested: false, status: "queued" }); } catch (_){}
+  fire(MIS_TASK, "REPRENDRE missions/" + m._id, "L'équipe reprend la mission."); }
+function rdPaintMis(){
+  const box = $("rd-mis"); if (!box) return; clear(box);
+  /* nouvelle mission */
+  if (RD.misNew != null){
+    const ta = el("textarea", { rows: "3", placeholder: "Ta question. Ex. : trouve des sujets japonais pour BeepMelody avec de vraies séries de données (sources japonaises comprises)." }); ta.value = RD.misNew || "";
+    ta.addEventListener("input", () => { RD.misNew = ta.value; });
+    const ch = el("select", { "aria-label": "Chaîne" }); ch.append(el("option", { value: "global", text: "Tout le studio" })); for (const c of plChans()) ch.append(el("option", { value: c._id, text: c.name || c._id })); if (RD.misChan) ch.value = RD.misChan;
+    ch.addEventListener("change", () => { RD.misChan = ch.value; });
+    const go = el("button", { class: "btn", type: "button", text: "Lancer la mission" }); go.addEventListener("click", () => { const v = ta.value.trim(); if (!v){ ta.focus(); return; } go.disabled = true; misLaunch(v, ch.value, RD.misSrc); });
+    const no = el("button", { class: "btn ghost", type: "button", text: "Annuler" }); no.addEventListener("click", () => { RD.misNew = null; rdPaint(); });
+    box.append(el("div", { class: "reu-point" }, el("p", { class: "kick", text: "NOUVELLE MISSION" }), ta, ch, el("div", { class: "actions" }, go, no),
+      el("p", { class: "note", text: "L'équipe cherche vraiment (web, toutes langues, données), en autant de passes qu'il faut. Le Rédac chef te fait un topo toutes les 3 passes ; à la fin, 3 à 5 pistes sourcées avec Produire / Garder. Rien n'est produit ni publié sans toi." })));
+  } else { const nb = el("button", { class: "btn", type: "button", text: "+ Nouvelle mission" }); nb.addEventListener("click", () => { RD.misNew = ""; RD.misSrc = null; rdPaint(); }); box.append(el("div", { class: "reu-head" }, el("h3", { class: "rd-title", text: "Missions" }), el("div", { class: "sp" }), nb)); }
+  const L = misList();
+  if (!L.length){ box.append(el("p", { class: "note", text: "Pas encore de mission. Une question qui demande du vrai travail (recherches, sources étrangères, données) : lance une mission plutôt qu'une réponse rapide." })); return; }
+  const m = (RD.mis && L.find(x => x._id === RD.mis)) || null;
+  if (!m){
+    const list = el("div", { class: "mis-list" });
+    for (const x of L.slice(0, 30)){ const n = (x.passes || []).length, np = ((x.deliverable || {}).pitches || []).length;
+      const st = x.status === "running" ? "en cours · passe " + n : x.status === "done" ? "terminée · " + np + " piste" + (np > 1 ? "s" : "") : MIS_ST[x.status] || x.status;
+      const b = el("button", { type: "button", class: "mis-row" }, el("span", { class: "mis-st " + (x.status || "") , text: st }), el("b", { text: x.title || x.question || x._id }), el("small", { text: rdChanName(x.channel) + " · " + when(x.created_at) }));
+      b.addEventListener("click", () => { RD.mis = x._id; rdPaint(); }); list.append(b); }
+    box.append(list); return; }
+  /* une mission ouverte */
+  const back = el("button", { class: "btn ghost", type: "button", text: "‹ Toutes les missions" }); back.addEventListener("click", () => { RD.mis = null; rdPaint(); });
+  const n = (m.passes || []).length, live = m.status === "running" || m.status === "queued";
+  const ctl = el("div", { class: "actions" }, back);
+  if (live){ const st = el("button", { class: "btn ghost", type: "button", text: m.stop_requested ? "Arrêt demandé…" : "Arrêter", disabled: !!m.stop_requested }); st.addEventListener("click", () => misStop(m)); ctl.append(st); }
+  if (m.status === "stopped" || m.status === "failed"){ const rs = el("button", { class: "btn", type: "button", text: "Reprendre la mission" }); rs.addEventListener("click", () => misResume(m)); ctl.append(rs); }
+  box.append(ctl, el("div", {}, el("p", { class: "kick", text: "MISSION · " + rdChanName(m.channel).toUpperCase() + " · " + (MIS_ST[m.status] || m.status).toUpperCase() + (n ? " · " + n + " PASSE" + (n > 1 ? "S" : "") : "") }), el("h3", { class: "rd-title", text: m.title || "" })));
+  if (m.question && m.question !== m.title) box.append(el("p", { class: "note", text: "Ta question : " + m.question }));
+  if (m.status === "queued") box.append(el("p", { class: "note", text: "En file : l'équipe démarre dans un instant." }));
+  if (m.error) box.append(el("p", { class: "reu-dec", text: "Problème : " + m.error }));
+  const topo = (m.topo || []).slice().reverse();
+  if (topo.length){ const tb = el("div", { class: "mis-topo" }, el("p", { class: "kick", text: "TOPO DU RÉDAC CHEF" }));
+    topo.forEach((t, i) => tb.append(el("div", { class: "mis-t" + (i ? " old" : "") }, el("small", { text: when(t.at) }), el("p", { text: t.text }))));
+    box.append(tb); }
+  const D = m.deliverable;
+  if (D){ if (D.summary) box.append(el("div", { class: "reu-point" }, el("p", { class: "kick", text: "LA RÉPONSE" }), el("p", { text: D.summary }), D.next ? el("p", { class: "reu-prop", text: "Suite conseillée : " + D.next }) : ""));
+    for (const p of (D.pitches || [])){
+      const c = el("div", { class: "reu-point mis-pitch" }, el("p", { class: "kick", text: "PISTE · " + rdChanName(p.channel || m.channel).toUpperCase() }), el("h3", { class: "rd-title", text: p.sujet || "" }));
+      if (p.angle) c.append(el("p", { class: "reu-prop", text: p.angle }));
+      const d = p.data || {}; const dl = [d.serie, d.n_events ? d.n_events + " événements" : "", d.period, d.unit].filter(Boolean).join(" · ") || [d.mecanisme, d.schema].filter(Boolean).join(" · ");
+      if (dl) c.append(el("p", {}, el("b", { text: "Données : " }), dl, " ", d.url ? misLink({ url: d.url, title: "(la donnée)" }) : ""));
+      const more = el("details", { class: "reu-more" }, el("summary", { text: "Sources, vérif, risques" }));
+      if ((p.sources || []).length) more.append(el("ul", { class: "reu-topo" }, ...p.sources.map(s => el("li", {}, misLink(s), s.note ? " — " + s.note : ""))));
+      if (p.verif) more.append(el("p", { text: "Vérifié : " + p.verif })); if (p.risk) more.append(el("p", { text: "Risque : " + p.risk })); if (p.why) more.append(el("p", { text: "Pourquoi : " + p.why }));
+      c.append(more, rdToSujet({ who: "chef", text: (p.sujet || "") + ". " + (p.angle || "") + (dl ? " Données : " + dl + (d.url ? " (" + d.url + ")" : "") + "." : "") + ((p.sources || []).length ? " Sources : " + p.sources.map(s => s.url).filter(Boolean).slice(0, 4).join(" ; ") : ""), at: m._id + "-" + (p.id || "") }, "missions/" + m._id, p.channel || m.channel));
+      box.append(c); } }
+  if (n){ const d = el("details", { class: "reu-more" }, el("summary", { text: "Le travail de l'équipe (" + n + " passe" + (n > 1 ? "s" : "") + ")" }));
+    for (const ps of m.passes){ const node = rdMsg({ who: ps.by, text: (ps.kind ? "[" + ps.kind + "] " : "") + ps.text, at: m._id + "-p" + ps.n }, true);
+      if ((ps.sources || []).length) node.append(el("div", { class: "mis-src" }, ...ps.sources.slice(0, 6).map(s => misLink(s))));
+      d.append(node); }
+    box.append(d); }
+}
+
 /* ---------- rendu ---------- */
 function rdBuild(){
   const box = $("redac"); if (!box) return false;
@@ -4901,6 +4987,7 @@ function rdBuild(){
   box.append(el("div", { class: "rd-top" }, el("div", {}, el("p", { class: "kick", text: "Studio · salle de rédaction" }), el("h2", { text: "Rédac" })), el("div", { class: "sp" }), pick, nw));
   const vw = el("div", { class: "seg rd-view", id: "rd-view" }); box.append(vw);
   box.append(el("div", { class: "rd-reu", id: "rd-reu" }));
+  box.append(el("div", { class: "rd-reu", id: "rd-mis" }));
   const tabs = el("div", { class: "seg rd-tabs", id: "rd-tabs", role: "tablist" }); box.append(tabs);
   const grid = el("div", { class: "rd-grid", id: "rd-grid" });
   const team = el("aside", { class: "rd-team", id: "rd-team", "aria-label": "L'équipe" });
@@ -4951,13 +5038,14 @@ function rdPaint(){
   $("rd-grid").dataset.tab = RD.tab;
   /* v129 : la Rédac rouvre là où tu l'as laissée (Réunion ou ta dernière conversation), au lieu de toujours revenir sur la Réunion */
   if (!RD.view){ let v = null, ss = null; try { v = localStorage.getItem("rd-view"); ss = localStorage.getItem("rd-sess"); } catch(_){}
-    RD.view = v === "travail" ? "travail" : "reu"; RD.restore = ss; }
+    RD.view = v === "travail" || v === "missions" ? v : "reu"; RD.restore = ss; }
   if (RD.restore && !RD.sess && (S.rdSessions || []).some(x => x._id === RD.restore)){ if (RD.view === "travail"){ RD.sess = RD.restore; RD.tab = "salle"; } RD.restore = null; }
   try { localStorage.setItem("rd-view", RD.view); if (RD.sess) localStorage.setItem("rd-sess", RD.sess); } catch(_){}
-  const vw = $("rd-view"); if (vw){ clear(vw); for (const [k, l] of [["reu", "Réunion"], ["travail", "Salle de travail"]]){ const nb = k === "reu" ? (reuCur() && (reuCur().points || []).filter(p => !p.decision).length) : 0;
+  const vw = $("rd-view"); if (vw){ clear(vw); for (const [k, l] of [["reu", "Réunion"], ["missions", "Missions"], ["travail", "Salle de travail"]]){ const nb = k === "reu" ? (reuCur() && (reuCur().points || []).filter(p => !p.decision).length) : k === "missions" ? misRunning() : 0;
     const b = el("button", { type: "button", "aria-pressed": RD.view === k ? "true" : "false", text: l + (nb ? " (" + nb + ")" : "") }); b.addEventListener("click", () => { RD.view = k; rdPaint(); }); vw.append(b); } }
-  const inReu = RD.view === "reu"; $("rd-reu").hidden = !inReu; $("rd-grid").hidden = inReu; $("rd-tabs").hidden = inReu; const ft = document.querySelector(".rd-foot"); if (ft) ft.hidden = inReu; for (const x of document.querySelectorAll(".rd-top select, .rd-top > .btn")) x.hidden = inReu;
+  const inReu = RD.view === "reu" || RD.view === "missions"; $("rd-reu").hidden = RD.view !== "reu"; $("rd-mis").hidden = RD.view !== "missions"; $("rd-grid").hidden = inReu; $("rd-tabs").hidden = inReu; const ft = document.querySelector(".rd-foot"); if (ft) ft.hidden = inReu; for (const x of document.querySelectorAll(".rd-top select, .rd-top > .btn")) x.hidden = inReu;
   safe("rédac réunion", rdPaintReu);
+  safe("rédac missions", rdPaintMis);
   safe("rédac équipe", rdPaintTeam); safe("rédac salle", rdPaintHead); safe("rédac fil", rdPaintThread); safe("rédac pitchs", rdPaintPitches);
   const go = $("rd-send"); if (go){ go.textContent = RD.busy ? "Glisser" : "Envoyer"; go.title = RD.busy ? "Ton message entre dans la réunion avant la passe suivante" : ""; }
   const sp = $("rd-voice"); if (sp){ sp.hidden = !RD_TTS; sp.setAttribute("aria-pressed", RD.voice ? "true" : "false"); }
@@ -4982,17 +5070,18 @@ function rdMsg(m, live, src){
   const av = m.who === "me" ? el("span", { class: "rd-av me", text: "GU" }) : rdAv(a || { name: m.who });
   const body = el("div", {}, el("div", { class: "rd-who", text: m.who === "me" ? "Toi" : (a ? a.name : m.who) }), el("div", { class: "rd-txt", text: m.text }));
   if (!live && m.who !== "me" && m.text) body.append(rdToSujet(m, src));
+  if (!live && m.who === "me" && m.text){ const mb = el("button", { type: "button", class: "rd-ts", text: "Creuser en mission →" }); mb.addEventListener("click", () => { RD.misNew = m.text; RD.misSrc = src || null; RD.misChan = RD.chan || "global"; RD.view = "missions"; RD.mis = null; rdPaint(); }); body.append(mb); }
   return el("div", { class: "rd-msg" + (m.who === "me" ? " me" : "") + (live ? " live" : "") }, av, body);
 }
 /* v130 · brique 1 : d'une idée dite par l'équipe à la production, sans réunion. Sous chaque message : « En faire un sujet »
    → sujet (modifiable) + chaîne + mode → Produire (lance la production, s'arrête à la carte de validation) ou Garder (boîte à idées). */
-function rdToSujet(m, src){
+function rdToSujet(m, src, chDef){
   const key = (src || "") + "|" + (m.at || "") + "|" + m.who + "|" + String(m.text).length;
   if (RD.ts !== key){ const b = el("button", { type: "button", class: "rd-ts", text: "En faire un sujet →" }); b.addEventListener("click", () => { RD.ts = key; rdPaint(); }); return b; }
   const chans = plChans(); const first = String(m.text).split(/(?<=[.!?])\s/)[0].slice(0, 120);
   const su = el("input", { type: "text", value: first, "aria-label": "Sujet" });
   const ch = el("select", { "aria-label": "Chaîne" }); for (const c of chans) ch.append(el("option", { value: c._id, text: c.name || c._id }));
-  if (RD.chan && chans.some(c => c._id === RD.chan)) ch.value = RD.chan;
+  if (chDef && chans.some(c => c._id === chDef)) ch.value = chDef; else if (RD.chan && chans.some(c => c._id === RD.chan)) ch.value = RD.chan;
   const md = el("select", { "aria-label": "Mode" }); for (const [k, l] of [["copilote", "Co-pilote (tu tranches les étapes)"], ["autonome", "Autonome (tu valides à la fin)"]]) md.append(el("option", { value: k, text: l }));
   const go = el("button", { class: "btn", type: "button", text: "Produire" }), keep = el("button", { class: "btn ghost", type: "button", text: "Garder en idée" }), no = el("button", { class: "btn ghost", type: "button", text: "Annuler" });
   const ctx = String(m.text).slice(0, 700), from = src ? " (" + src + ")" : "";
@@ -5483,6 +5572,7 @@ function renderSerie(){
   db.collection("series").onSnapshot(s => { S.series = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("format long", renderSerie); safe("lecture", renderLecture); }, () => {});
   db.collection("longform").onSnapshot(s => { S.longform = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("format long", renderSerie); safe("lecture", renderLecture); safe("agenda", renderPlanning); }, () => {});
   db.collection("pitches").onSnapshot(s => { S.pitches = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("rédac", rdPaint); }, () => {});
+  db.collection("missions").onSnapshot(s => { S.missions = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("rédac", rdPaint); }, () => {});
   db.collection("redac_meetings").onSnapshot(s => { S.meetings = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("rédac", rdPaint); }, () => {});
   db.collection("channels").onSnapshot(s => { S.channels = s.docs.map(d => Object.assign({_id:d.id}, normChan(d.data()))); if (!curChan()) { CUR = "cogwise"; } renderSoon(); route(); }, () => {});
   /* Only the last few full snapshots (they hold every post); the day-by-day history comes from the small "daily" docs. */
