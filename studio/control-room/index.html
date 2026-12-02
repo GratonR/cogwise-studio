@@ -1026,6 +1026,24 @@ details.rd-old > summary{cursor:pointer;padding:14px 0;font:700 .76rem var(--mon
   .rd-top select{flex:1 1 100%;max-width:none;order:5}
 }
 
+
+/* ===== Rédac v126 · réunion ===== */
+.rd-view{display:inline-grid;grid-auto-flow:column;margin-bottom:12px}
+.rd-reu{border:1px solid var(--ink);background:var(--card);padding:18px;display:grid;gap:14px;max-width:900px}
+.rd-reu h3{margin:0;font-family:inherit;font-size:1.3rem;font-weight:700;line-height:1.25;text-transform:none;letter-spacing:0}
+.reu-head{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.reu-head .sp{flex:1}.reu-head select{width:auto;max-width:100%;min-height:40px}
+.reu-topo{margin:0;padding-left:18px;display:grid;gap:4px}
+.reu-dots{display:flex;gap:6px;flex-wrap:wrap}
+.reu-dot{min-width:40px;min-height:36px;border:1px solid var(--line);background:transparent;font:700 .8rem var(--mono);cursor:pointer;padding:0 10px}
+.reu-dot.done{color:var(--muted)}.reu-dot.done::after{content:" ✓"}.reu-dot.on{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.reu-point{border-top:1px solid var(--ink);padding-top:14px;display:grid;gap:10px}
+.reu-point p{margin:0}.reu-by{display:flex;gap:10px;align-items:center}.reu-by small,.reu-mem small{display:block;color:var(--muted)}
+.reu-prop{border-left:3px solid var(--acc);padding-left:10px}
+.reu-dec{font-weight:700}
+.reu-rather{display:grid;gap:8px}
+.reu-more > summary{cursor:pointer;padding:10px 0;font:700 .76rem var(--mono);letter-spacing:.06em}
+.reu-mem{display:flex;gap:10px;align-items:center;padding:6px 0}.reu-mem.idle b{color:var(--muted)}
+
 /* ===== Veille v78 ===== */
 .ve-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .ve-head h2{margin:0}
@@ -1312,7 +1330,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v125 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v126 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1334,7 +1352,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v125 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v126 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -4755,6 +4773,89 @@ async function rdUndo(p){
   if (p.status === "keep"){ try { await db.doc("ideas/rd-" + p._id).delete(); } catch (_){} }
 }
 
+/* ===================== Rédac v126 · la RÉUNION =====================
+   Chaque nuit (5h41) la tâche « Rédac — réunion de nuit » prépare redac_meetings/<date> : un topo de 3 lignes et 3 à 5 points.
+   Guillaume tranche point par point : Oui · Non · Plutôt… (son texte) · L'équipe tranche (= la proposition de l'équipe est appliquée).
+   Un point sans réponse reste ouvert : la réu suivante le reprend s'il est encore utile. Ses réponses sont des consignes pour la nuit suivante.
+   Seules actions possibles d'un point : produce (lance la production, s'arrête à la carte de validation, jamais de publication), idea, note. */
+const REU_TASK = "trig_01KgnWGEEP6TyySH91xa9KEh";
+const REU_ANS = { oui: "Oui", non: "Non", plutot: "Plutôt ça", equipe: "L'équipe a tranché" };
+function reuList(){ return (S.meetings || []).slice().sort((a, b) => String(b._id).localeCompare(String(a._id))); }
+function reuCur(){ const L = reuList(); return (RD.reu && L.find(m => m._id === RD.reu)) || L[0] || null; }
+function reuActLabel(a){ if (!a) return ""; if (a.type === "produce") return "Produire · " + rdChanName(a.channel) + (a.mode === "copilote" ? " (co-pilote)" : "");
+  if (a.type === "idea") return "Boîte à idées · " + rdChanName(a.channel); return "Cap / réglage"; }
+async function reuApply(m, p, how){
+  const a = p.action || {};
+  if (a.type === "produce"){ const t = chanTask("daily", a.channel); if (!t){ toast(rdChanName(a.channel) + " n'a pas de tâche de production."); return false; }
+    return await fire(t, "Guillaume a choisi un sujet en réunion de Rédac (redac_meetings/" + m._id + ", point " + p.id + (how === "equipe" ? ", il a laissé l'équipe trancher" : "") + ") : « " + (a.sujet || p.title) + " »" + (a.detail ? " — " + a.detail : "") + ". Mode : " + modeMsg(a.mode === "copilote" ? "copilote" : "autonome") + ". Ne repose pas la question, produis cet épisode.", "Production lancée : elle arrivera dans Maintenant."); }
+  if (a.type === "idea"){ try { await db.doc("ideas/reu-" + m._id + "-" + p.id).set({ channel: a.channel, kind: "sujet", sujet: a.sujet || p.title, detail: a.detail || p.context || "", statut: "à faire", propose_par: "Rédac", source: "redac_meetings/" + m._id, date_ajout: today() }); toast("Rangé dans la boîte à idées."); return true; } catch (_){ toast("Non enregistré."); return false; } }
+  /* note : un cap retenu, gardé dans la mémoire de l'équipe (meta/redac.caps), relu chaque nuit */
+  try { const caps = ((S.redac || {}).caps || []).concat([{ texte: a.texte || p.proposal || p.title, at: new Date().toISOString(), from: "redac_meetings/" + m._id }]).slice(-30);
+    await db.doc("meta/redac").set(Object.assign({}, S.redac || {}, { caps })); toast("Cap retenu par l'équipe."); return true; } catch (_){ toast("Non enregistré."); return false; }
+}
+async function reuDecide(m, p, answer, text){
+  if (!db || RD.reuBusy) return; RD.reuBusy = true; rdPaint();
+  let applied = false; if (answer === "oui" || answer === "equipe") applied = await reuApply(m, p, answer);
+  const points = (m.points || []).map(x => x.id === p.id ? Object.assign({}, x, { decision: { answer, text: text || "", at: new Date().toISOString(), applied } }) : x);
+  try { await db.doc("redac_meetings/" + m._id).update({ points }); m.points = points; } catch (_){ toast("Décision non enregistrée, réessaie."); }
+  RD.reuBusy = false; RD.reuOpen = null; const nx = points.findIndex(x => !x.decision); RD.reuIdx = nx < 0 ? points.length : nx; rdPaint();
+}
+function reuPrep(){ if (!REU_TASK) return; fire(REU_TASK, "Préparer la réu maintenant (clic de Guillaume dans la Rédac, " + new Date().toISOString() + ").", "L'équipe prépare la réunion : quelques minutes."); }
+function rdPaintReu(){
+  const box = $("rd-reu"); if (!box) return; clear(box); const m = reuCur();
+  const prep = el("button", { class: "btn ghost", type: "button", text: "Préparer la réu maintenant", title: "L'équipe relit tout et prépare une nouvelle réunion (quelques minutes)" }); prep.addEventListener("click", reuPrep);
+  if (!m){ box.append(el("div", { class: "reu-head" }, el("h3", { class: "rd-title", text: "Réunion" }), prep), el("p", { class: "note", text: "Pas encore de réunion. L'équipe la prépare chaque nuit vers 5 h 40 : topo de la veille et 3 à 5 décisions à prendre." })); return; }
+  const L = reuList(); const pick = el("select", { "aria-label": "Réunions passées" });
+  for (const x of L.slice(0, 20)) pick.append(el("option", { value: x._id, text: "Réu du " + String(x.date || x._id).split("-").reverse().join("/") + ((x.points || []).some(p => !p.decision) ? " · à trancher" : "") }));
+  pick.value = m._id; pick.addEventListener("change", () => { RD.reu = pick.value; RD.reuIdx = null; rdPaint(); });
+  box.append(el("div", { class: "reu-head" }, el("div", {}, el("p", { class: "kick", text: "RÉUNION · " + (m.by === "à la demande" ? "préparée à la demande" : "préparée cette nuit") + (m.created_at ? " · " + when(m.created_at) : "") }), el("h3", { class: "rd-title", text: "Réu du " + String(m.date || m._id).split("-").reverse().join("/") })), el("div", { class: "sp" }), pick, prep));
+  if ((m.topo || []).length) box.append(el("ul", { class: "reu-topo" }, ...m.topo.map(t => el("li", { text: t }))));
+  const P = m.points || []; if (!P.length){ box.append(el("p", { class: "note", text: "Rien à trancher aujourd'hui." })); }
+  else {
+    if (RD.reuIdx == null || RD.reuM !== m._id){ RD.reuM = m._id; const nx = P.findIndex(x => !x.decision); RD.reuIdx = nx < 0 ? P.length : nx; }
+    const dots = el("div", { class: "reu-dots" });
+    P.forEach((x, i) => { const d = el("button", { type: "button", class: "reu-dot" + (x.decision ? " done" : "") + (i === RD.reuIdx ? " on" : ""), "aria-label": "Point " + (i + 1) + (x.decision ? " (tranché)" : ""), text: String(i + 1) }); d.addEventListener("click", () => { RD.reuIdx = i; RD.reuOpen = null; rdPaint(); }); dots.append(d); });
+    const sum = el("button", { type: "button", class: "reu-dot" + (RD.reuIdx >= P.length ? " on" : ""), text: "Bilan" }); sum.addEventListener("click", () => { RD.reuIdx = P.length; rdPaint(); }); dots.append(sum);
+    box.append(dots);
+    if (RD.reuIdx < P.length){
+      const p = P[RD.reuIdx], a = rdAgent(p.by) || { name: p.by || "L'équipe", role: "" };
+      const card = el("div", { class: "reu-point" });
+      card.append(el("div", { class: "reu-by" }, rdAv(a), el("span", {}, el("b", { text: a.name }), el("small", { text: a.role || "" }))),
+        el("p", { class: "kick", text: "POINT " + (RD.reuIdx + 1) + " / " + P.length + " · " + reuActLabel(p.action) }), el("h3", { class: "rd-title", text: p.title || "" }));
+      if (p.context) card.append(el("p", { text: p.context }));
+      if (p.proposal) card.append(el("p", { class: "reu-prop" }, el("b", { text: "Proposition de l'équipe : " }), p.proposal));
+      if (p.decision){ card.append(el("p", { class: "reu-dec", text: "Ta décision : " + REU_ANS[p.decision.answer] + (p.decision.text ? " — « " + p.decision.text + " »" : "") + (p.decision.applied ? " · appliqué" : "") })); }
+      else {
+        const acts = el("div", { class: "actions" }); const dis = !!RD.reuBusy;
+        const yes = el("button", { class: "btn", type: "button", text: "Oui", disabled: dis }); yes.addEventListener("click", () => reuDecide(m, p, "oui"));
+        const no = el("button", { class: "btn ghost", type: "button", text: "Non", disabled: dis }); no.addEventListener("click", () => reuDecide(m, p, "non"));
+        const rather = el("button", { class: "btn ghost", type: "button", text: "Plutôt…", disabled: dis, "aria-expanded": RD.reuOpen === p.id ? "true" : "false" }); rather.addEventListener("click", () => { RD.reuOpen = RD.reuOpen === p.id ? null : p.id; rdPaint(); const t = $("reu-txt"); if (t) t.focus(); });
+        const team = el("button", { class: "btn ghost", type: "button", text: "L'équipe tranche", disabled: dis, title: "La proposition de l'équipe est appliquée telle quelle" }); team.addEventListener("click", () => reuDecide(m, p, "equipe"));
+        const skip = el("button", { class: "btn ghost", type: "button", text: "Plus tard", disabled: dis, title: "Le point reste ouvert ; la prochaine réu le reprend s'il est encore utile" }); skip.addEventListener("click", () => { RD.reuIdx = Math.min(P.length, RD.reuIdx + 1); RD.reuOpen = null; rdPaint(); });
+        acts.append(yes, no, rather, team, skip); card.append(acts);
+        if (RD.reuOpen === p.id){ const ta = el("textarea", { id: "reu-txt", rows: "2", placeholder: "Ce que tu veux à la place (l'équipe en repart cette nuit)" }); const ok = el("button", { class: "btn", type: "button", text: "Envoyer" });
+          ok.addEventListener("click", () => { const v = ta.value.trim(); if (!v){ ta.focus(); return; } reuDecide(m, p, "plutot", v); });
+          card.append(el("div", { class: "reu-rather" }, ta, ok)); }
+        if ((p.action || {}).type === "produce") card.append(el("p", { class: "note", text: "Oui ou « L'équipe tranche » lance la production : elle s'arrête à la carte de validation, rien n'est publié sans ton go." }));
+      }
+      box.append(card);
+    } else {
+      const done = P.filter(x => x.decision).length;
+      box.append(el("div", { class: "reu-point" }, el("p", { class: "kick", text: "BILAN DE LA RÉU" }), el("h3", { class: "rd-title", text: done === P.length ? "Tout est tranché." : done + " / " + P.length + " points tranchés" }),
+        el("ul", { class: "reu-topo" }, ...P.map(x => el("li", { text: (x.decision ? REU_ANS[x.decision.answer] : "Ouvert") + " · " + (x.title || "") + (x.decision && x.decision.text ? " — « " + x.decision.text + " »" : "") }))),
+        el("p", { class: "note", text: "Cette nuit, l'équipe repart de tes réponses ; les points ouverts seront repris s'ils sont encore utiles." })));
+    }
+  }
+  const TR = m.team_report || {}; const ids = Object.keys(TR);
+  if (ids.length){ const d = el("details", { class: "reu-more" }); d.append(el("summary", { text: "L'équipe cette nuit (" + ids.length + ")" }));
+    for (const id of ids){ const a = rdAgent(id) || { name: id }; const r = TR[id] || {}; const idle = !r.points || !r.points.length;
+      d.append(el("div", { class: "reu-mem" + (idle ? " idle" : "") }, rdAv(a), el("span", {}, el("b", { text: a.name + (idle ? " · aucun point" : " · " + r.points.length + " point" + (r.points.length > 1 ? "s" : "")) }), el("small", { text: r.apport || "" })))); }
+    const reg = el("button", { class: "btn ghost", type: "button", text: "Régler l'équipe (retirer, consigne…)" }); reg.addEventListener("click", () => { RD.view = "travail"; RD.tab = "equipe"; rdPaint(); });
+    d.append(el("div", { class: "actions" }, reg)); box.append(d); }
+  if ((m.discussion || []).length){ const d = el("details", { class: "reu-more" }); d.append(el("summary", { text: "Voir la discussion (" + m.discussion.length + " messages)" }));
+    for (const x of m.discussion) d.append(rdMsg({ who: x.by, text: x.text })); box.append(d); }
+}
+
 /* ---------- rendu ---------- */
 function rdBuild(){
   const box = $("redac"); if (!box) return false;
@@ -4764,6 +4865,8 @@ function rdBuild(){
   const nw = el("button", { class: "btn ghost", type: "button", text: "Nouvelle séance" });
   nw.addEventListener("click", () => { if (RD.busy) return; RD.sess = null; RD.status = null; rdPaint(); const ta = $("rd-input"); if (ta) ta.focus(); });
   box.append(el("div", { class: "rd-top" }, el("div", {}, el("p", { class: "kick", text: "Studio · salle de rédaction" }), el("h2", { text: "Rédac" })), el("div", { class: "sp" }), pick, nw));
+  const vw = el("div", { class: "seg rd-view", id: "rd-view" }); box.append(vw);
+  box.append(el("div", { class: "rd-reu", id: "rd-reu" }));
   const tabs = el("div", { class: "seg rd-tabs", id: "rd-tabs", role: "tablist" }); box.append(tabs);
   const grid = el("div", { class: "rd-grid", id: "rd-grid" });
   const team = el("aside", { class: "rd-team", id: "rd-team", "aria-label": "L'équipe" });
@@ -4812,6 +4915,11 @@ function rdPaint(){
   for (const [k, l] of [["salle", "Salle"], ["pitchs", "Pitchs" + (nOpen ? " (" + nOpen + ")" : "")], ["equipe", "Équipe"]]){
     const b = el("button", { type: "button", role: "tab", "aria-pressed": RD.tab === k ? "true" : "false", text: l }); b.addEventListener("click", () => { RD.tab = k; rdPaint(); }); tabs.append(b); }
   $("rd-grid").dataset.tab = RD.tab;
+  if (!RD.view) RD.view = "reu";
+  const vw = $("rd-view"); if (vw){ clear(vw); for (const [k, l] of [["reu", "Réunion"], ["travail", "Salle de travail"]]){ const nb = k === "reu" ? (reuCur() && (reuCur().points || []).filter(p => !p.decision).length) : 0;
+    const b = el("button", { type: "button", "aria-pressed": RD.view === k ? "true" : "false", text: l + (nb ? " (" + nb + ")" : "") }); b.addEventListener("click", () => { RD.view = k; rdPaint(); }); vw.append(b); } }
+  const inReu = RD.view === "reu"; $("rd-reu").hidden = !inReu; $("rd-grid").hidden = inReu; $("rd-tabs").hidden = inReu; const ft = document.querySelector(".rd-foot"); if (ft) ft.hidden = inReu; for (const x of document.querySelectorAll(".rd-top select, .rd-top > .btn")) x.hidden = inReu;
+  safe("rédac réunion", rdPaintReu);
   safe("rédac équipe", rdPaintTeam); safe("rédac salle", rdPaintHead); safe("rédac fil", rdPaintThread); safe("rédac pitchs", rdPaintPitches);
   const go = $("rd-send"); if (go){ go.textContent = RD.busy ? "Glisser" : "Envoyer"; go.title = RD.busy ? "Ton message entre dans la réunion avant la passe suivante" : ""; }
   const sp = $("rd-voice"); if (sp){ sp.hidden = !RD_TTS; sp.setAttribute("aria-pressed", RD.voice ? "true" : "false"); }
@@ -5313,6 +5421,7 @@ function renderSerie(){
   db.collection("series").onSnapshot(s => { S.series = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("format long", renderSerie); safe("lecture", renderLecture); }, () => {});
   db.collection("longform").onSnapshot(s => { S.longform = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("format long", renderSerie); safe("lecture", renderLecture); safe("agenda", renderPlanning); }, () => {});
   db.collection("pitches").onSnapshot(s => { S.pitches = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("rédac", rdPaint); }, () => {});
+  db.collection("redac_meetings").onSnapshot(s => { S.meetings = s.docs.map(d => Object.assign({_id:d.id}, d.data())); safe("rédac", rdPaint); }, () => {});
   db.collection("channels").onSnapshot(s => { S.channels = s.docs.map(d => Object.assign({_id:d.id}, normChan(d.data()))); if (!curChan()) { CUR = "cogwise"; } renderSoon(); route(); }, () => {});
   /* Only the last few full snapshots (they hold every post); the day-by-day history comes from the small "daily" docs. */
   /* Latest stats = one small document, meta/latest, rewritten at each run (a query on the big "snapshots" collection proved unreliable). */
