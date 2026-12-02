@@ -35,3 +35,20 @@ titre d'ouverture réduit (s'arrête à y 122 < haut de la France y 130), sous-t
 Planche contact relue (1 · 6 · 9,5 · 20 · 31 · 42 · 54,1 · 60 · 66 · 71 · 74,5 s) : la France n'est plus jamais masquée, Corse comprise ; chiffres inchangés ✔.
 Durée ffprobe : 75,000 s ; musique coupée à 75,0 s avec fondu 1,2 s.
 2e source du pic : recherche du 2/12 ~16:50 UTC ; seule trouvée = prévision RTE de la veille (« pointe à 71,5 GW », Bourse Inside 26/11 08:48), cohérente mais pas une valeur réalisée. BLOQUANT maintenu.
+
+## r7 — étape 3/4 visuels « 3 couloirs » (france_power_day_relay.py), 2 déc. ~21:50 UTC
+Décision r6 (decide_toi) : A « Midi » 128 BPM (france_power_day_r6_music.py, humeur A, inchangé), coupé à 74,2 s (morceau 75,23 s) avec fondu 0,8 s.
+Scène : 3 colonnes lumineuses (nucléaire violet / solaire orange / gaz + barrages corail), hauteur = GW, icône en haut (tour de refroidissement, soleil dont la taille suit les GW, flamme + goutte) ; ciel à l'heure réelle (lever ~8:20, coucher ~17:00) ; flash + anneau à chaque note du couloir ; trait doré = maximum atteint.
+Axe coupé : 0–12 GW puis 40–50 GW, MÊME échelle (7 px art / GW) des deux côtés, coupure signalée par « ≈ » sur l'axe et sur la colonne nucléaire.
+Petit repère : courbe de la conso dans le HUD (50–74 GW), point = quart d'heure en cours.
+Images lues (540×960) : 1,2 · 2,6 · 9,9 · 10,5 · 28,0 · 40,5 · 52,5 · 57,6 · 66,0 · 73,0 s.
+Chiffres affichés = france_power_day_mix.csv :
+- 02:00 conso 56,0 (55 953) · nucléaire 44,7 (44 695) · gaz+barrages 5,2 (5 221) ✔
+- 08:30 67,2 (67 238) · 45,2 · solaire 0,6 (638) · 8,6 (8 628) ✔
+- bannière « NUCLEAR = A FLAT LINE · 44.3 TO 45.6 GW » = min 44 312 (01:15) / max 45 643 (23:45) ✔
+- « SOLAR PEAK 6.8 GW AT 12:45 » = 6 756 ✔ · « SUNSET » à 17:00 (solaire 0,5) ✔
+- « PEAK! DEMAND 72.0 GW · GAS+HYDRO 10.6 GW » à 18:45 = 72 026 / 10 584 ✔ (max des deux séries au même quart d'heure)
+- Outro : nucléaire « 45 GW, FLAT ALL DAY », gaz+barrages 10,6 à 18:45, solaire 0,2 GW à 18:45 (192 MW, valeur Energy-Charts après le coucher : probablement estimée) ✔
+Unités : GW (SI, identique aux États-Unis, pas de conversion). Haut = plus grand. Rien de coupé ; bannières dans la partie vide en haut à droite (au-dessus des couloirs solaire/gaz), ne couvrent plus la colonne nucléaire (corrigé après la 1re planche). Aucun mot sur l'IA.
+Corrigé en cours : « ~0 GW » (tilde mal dessiné par la police) → valeur réelle « 0.2 GW » ; panneau d'outro élargi (le « 5 » de « 50 GW » dépassait).
+TOUJOURS OUVERT : 2e source au quart d'heure (RTE éCO2mix inaccessible ; recherche web du 2/12 21:45 UTC sans valeurs réalisées). À trancher avant la validation : afficher « EST. » / garder une seule source citée.
