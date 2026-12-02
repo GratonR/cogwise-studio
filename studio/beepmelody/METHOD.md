@@ -105,6 +105,12 @@ Organismes et bases citables : FAI (records aériens), NASA, ESA, USGS, NOAA, ON
 Chaque nouvel épisode publie sa partition exacte dans l'Atelier musique (Control Room › Créer › Atelier, onglet Vidéos) :
 1. Depuis `studio/beepmelody/episodes/` : `python3 dump_events.py <module> "<titre anglais>" <outbox>/score.json`
    (le module doit exposer EV ; START/DUR/NAMES et BEAT sont lus s'ils existent).
+   **La partition doit sonner comme la vidéo** (2 déc., top_dog muet dans l'Atelier) :
+   - tout ce qui est synthétisé hors de EV (batterie, basse, nappes, fills dans render_audio) doit être réécrit en événements Atelier par `atelier_events()` -> [(t, kind, {m, d, v, ch})] ;
+   - les timbres propres à l'épisode sont traduits par `ATELIER_KIND = {timbre_episode: timbre_atelier}` ;
+     timbres Atelier : keys pad bass kick boom snare hat ohat crash riser arp tick heart mallet bell lead horn harpsi epiano accordion ;
+   - `ATELIER_SECS = [(nom, t0, t1)]` donne des sections lisibles (sinon START/DUR/NAMES) ;
+   - vérifie avec un compteur des kinds que kick/bass sont présents si la vidéo a une batterie. Exemple complet : top_dog.py.
 2. Envoie `<outbox>/score.json` en asset de l'appli (Artifact, action publish, url = l'appli, asset: true, file_path — un fichier JSON part seul dans son appel).
    La vidéo d'aperçu est le `stems/preview/proxy.mp4` déjà envoyé pour la Banque (réutilise son url).
 3. Écris `atelier_videos/<slug>` = {title, channel:"BeepMelody", kind:"short"|"format long", json:"/_blob/…", video:"/_blob/…", duration, at:<UTC ISO>}.

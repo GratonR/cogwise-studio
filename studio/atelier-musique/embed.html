@@ -353,6 +353,14 @@ function playRaw(e, t){
       const a = AC.createGain(); a.gain.setValueAtTime(.5, t); a.gain.setTargetAtTime(0, t, .03); a.connect(g); osc("sine", fr * 4, t, t + .3, a); break; }
     case "tick": { const g = amp(t, .0005, v, .008); osc("sine", 2400, t, t + .06, g); const h = AC.createGain(); h.gain.value = .6; h.connect(g); osc("sine", 1200, t, t + .06, h); break; }
     case "heart": { const g = amp(t, .001, v * 1.4, .10), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 300; lp.connect(g); const o = osc("sine", 92, t, t + .4, lp); o.frequency.setTargetAtTime(52, t, .035); break; }
+    case "horn": { const g = amp(t, .012, v * .3, Math.max(.12, e.d * .7), t + Math.max(.12, e.d), .2), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(g);
+      const w = AC.createPeriodicWave(new Float32Array(16), Float32Array.from({length:16}, (_, h) => h ? Math.sin(Math.PI * h * .25) * 2 / (Math.PI * h) : 0)); const o = AC.createOscillator(); o.setPeriodicWave(w); o.frequency.value = f(e.m); o.connect(lp); o.start(t); o.stop(t + e.d + .4); break; }
+    case "harpsi": { const g = amp(t, .001, v * .32, .22, 0, .15), hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 300; hp.connect(g); osc("sawtooth", f(e.m), t, t + 1.2, hp);
+      const a = AC.createGain(); a.gain.setValueAtTime(.25, t); a.gain.setTargetAtTime(0, t, .12); a.connect(g); osc("sine", f(e.m) * 2, t, t + .6, a); break; }
+    case "epiano": { const fr = f(e.m), g = amp(t, .006, v * .55, .45, 0, .12), stop = t + Math.max(.5, e.d) + .8; const c = osc("sine", fr, t, stop, g), mg = AC.createGain(); mg.gain.setValueAtTime(fr * .8, t); mg.gain.setTargetAtTime(0, t, .15); osc("sine", fr, t, stop, mg); mg.connect(c.frequency);
+      const h = AC.createGain(); h.gain.value = .2; h.connect(g); osc("sine", fr * 2, t, stop, h); break; }
+    case "accordion": { const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .22, t + .03); g.gain.setValueAtTime(v * .22, t + Math.max(.05, e.d - .05)); g.gain.linearRampToValueAtTime(0, t + e.d + .02); g.connect(OUT);
+      const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(g); for (const [dt, gg] of [[.996, 1], [1.004, .8]]){ const s = AC.createGain(); s.gain.value = gg; s.connect(lp); const o = osc("square", f(e.m) * dt, t, t + e.d + .1, s); const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.5; lg.gain.value = f(e.m) * .003; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + e.d + .1); } break; }
     case "lead": { const g = amp(t, .01, v * .4, .5, t + Math.max(.15, e.d), .35), lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(g);
       const o = osc("square", f(e.m), t, t + e.d + .6, lp), lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5.5; lg.gain.value = f(e.m) * .005; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + e.d + .6); break; }
   }
@@ -380,7 +388,9 @@ const QUICK = ["Plus hype", "Plus calme", "Drop plus tôt", "Mélodie plus simpl
 /* ---------- songs: from a score, or from a video's event list ---------- */
 const NICE = {intro:"intro", a1:"ères glaciaires", a2a:"pic glaciaire", a2b:"dégel, holocène", past1:"1940-1983", past2:"1983-2025", fork:"2026", f0:"futur 1", f1:"futur 2", f2:"futur 3", f3:"futur 4", f4:"futur 5", finale:"politiques actuelles", outro:"fin", early:"1940-1980", rise:"1980-2010", hot:"2010-2025", fever:"nov. 2026"};
 function fromEvents(d){
-  const E = (d.events || []).map(e => Object.assign({}, e)).sort((a, b) => a.t - b.t);
+  /* timbre inconnu (partition d'un épisode) : joué en marimba plutôt qu'en silence */
+  const KNOWN = new Set(["keys","pad","bass","kick","boom","snare","hat","ohat","crash","riser","arp","tick","heart"].concat(LEADK));
+  const E = (d.events || []).map(e => Object.assign({}, e)).map(e => KNOWN.has(e.k) ? e : Object.assign(e, { k: e.ch ? "keys" : e.m != null ? "mallet" : "" })).filter(e => e.k).sort((a, b) => a.t - b.t);
   const secs = (d.secs || []).filter(s => s.t1 - s.t0 > .3).map(s => ({name:NICE[s.name.replace(/^e_/, "")] || s.name.replace(/^e_/, ""), t0:s.t0, t1:s.t1}));
   const K = {drums:["kick","snare","hat","ohat"], bass:["bass"], arp:["arp"], pad:["pad"], keys:["keys"]}, mx = {};
   for (const s of secs){ s.lv = {}; for (const [k, ks] of Object.entries(K)){ const n = E.filter(e => e.t >= s.t0 && e.t < s.t1 && ks.includes(e.k)).length / (s.t1 - s.t0); s.lv[k] = n; mx[k] = Math.max(mx[k] || 0, n); } }
@@ -415,7 +425,7 @@ $("play").onclick = () => timer ? stop() : start(0);
 
 /* ---------- picture ---------- */
 const COL = ["var(--teal)", "var(--gold)", "var(--hot)", "#8f7aa8", "#5b8ad6"];
-const LEADK = ["mallet", "bell", "lead"];
+const LEADK = ["mallet", "bell", "lead", "horn", "harpsi", "epiano", "accordion"];
 let X = () => 0, XI = () => 0, PH = null;
 function draw(){
   const svg = $("svg"), W = svg.clientWidth, H = svg.clientHeight; if (!SONG || !W) return;

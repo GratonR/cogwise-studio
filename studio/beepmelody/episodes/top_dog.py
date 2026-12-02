@@ -480,6 +480,41 @@ for y, _ in ROWS:
 for j, i in enumerate(PHRASE): ev(j * BEAT, "cocker", m=deg(chord_at(j * BEAT), i), d=.8 * BEAT, v=.8)
 EV.sort(key=lambda e: e[0])
 
+# ================= Atelier musique export (dump_events.py) =================
+# EV only holds the data voices; the groove (drums, bass, fills) is synthesised in render_audio.
+# atelier_events() rewrites that groove as Atelier events so the score in the Atelier sounds like the video.
+ATELIER_KIND = {"cocker": "mallet", "beagle": "horn", "poodle": "harpsi", "lab": "epiano", "frenchie": "accordion"}
+ATELIER_SECS = [("intro", 0.0, T0)] + [(f"{k} {s}" + (f"-{e}" if e != s else ""), tyr(s), (tyr(e) + BEAT) if e < Y1Y else T_END) for k, s, e in REIGNS] + [("fin", T_END, TOTAL)]
+def atelier_events():
+    out = []
+    def ev2(t, k, **kw): out.append((t, k, kw))
+    for j in range(8):                                              # intro: light kick + swung hat from beat 5
+        if j >= 4 and j % 2 == 0: ev2(j * BEAT, "kick", v=.4)
+        if j >= 4: ev2(j * BEAT + BEAT * 2 / 3, "hat", v=.05)
+    ev2(T0 - BEAT, "snare", v=.2); ev2(T0 - BEAT / 2, "snare", v=.25)
+    b = T0
+    while b < T_END - 1e-6:
+        if T_PAUSE - 1e-6 <= b < tyr(1983) - 1e-6: b += BEAT; continue
+        ch = chord_at(b); br = tyr(1982) - 1e-6 <= b < tyr(1983) - 1e-6
+        bib = int(round(((b - (T0 if b < tyr(1983) - 1e-6 else tyr(1983))) / BEAT))) % 4
+        if not br:
+            if bib in (0, 2): ev2(b, "kick", v=.55)
+            if bib in (1, 3): ev2(b, "snare", v=.28)
+            ev2(b, "hat", v=.05); ev2(b + BEAT * 2 / 3, "hat", v=.07)
+            ev2(b, "bass", m=ch[0] - 24, d=BEAT * .5, v=.3); ev2(b + BEAT * 2 / 3, "bass", m=ch[2] - 24, d=BEAT * .3, v=.2)
+            if bib == 0 and b < T_DROP: ev2(b, "pad", ch=[m + 12 for m in ch], d=BAR, v=.06)
+        else:
+            ev2(b, "bass", m=ch[0] - 24, d=BEAT * .9, v=.25)
+        b += BEAT
+    for k, s, e in REIGNS[1:]:                                       # a new #1: crash + bell
+        ev2(tyr(s), "crash", v=.3); ev2(tyr(s), "bell", m=chord_at(tyr(s))[0] + 24, d=1.0, v=.3)
+    ev2(T_DROP, "crash", v=.35); ev2(T_DROP, "kick", v=.6)
+    for j in range(16):
+        t = T_DROP + BEAT / 2 + j * BEAT / 2; m = chord_at(t)[0] + [0, 7, 12, 19][j % 4]
+        ev2(t, "mallet" if j % 2 else "accordion", m=m if j % 2 else m - 12, d=BEAT / 2, v=.4 * (1 - j / 30))
+    ev2(T_END, "pad", ch=[65, 69, 72, 77], d=3.6, v=.12); ev2(T_END, "bell", m=77, d=2.0, v=.35)
+    return sorted(out, key=lambda e: e[0])
+
 # ================= audio =================
 SR = 44100
 def mtof(m): return 440.0 * 2 ** ((m - 69) / 12)
