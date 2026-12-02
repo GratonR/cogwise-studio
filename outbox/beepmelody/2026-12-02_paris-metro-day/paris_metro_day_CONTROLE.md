@@ -20,3 +20,9 @@ Décision 3 : « Ça me va » + « Faire varier jour nuit pour matcher la data �
 - Frames relues : 1,5 · 5 · 6,5 · 9 · 22 · 27,9 · 29 · 29,6 · 31 · 46 · 53 · 59,5 · 66,5 · 69 · 70 · 71 · 73,5 s + planche contact (1 image / 4 s).
 - Chiffres inchangés : 8-9 h 420 955 · 17-18 h 432 179 · 18-19 h 441 117 · Saint-Lazare 8-9 h 19 922.
 - Musique : render_score (midi-suite-courte + data motif, 139 notes = 139 données), loudnorm 2 passes -14,0 LUFS. Durée 74,6 s.
+
+## Retouche outro (2 déc. 2026, 17:20 UTC) — « rajoute quelques frames pour l'outro »
+- Outro démarre juste après la dernière note (70,96 s) au lieu de 72,3 s : 4,0 s au lieu de 2,3 s ; durée totale 74,6 -> 75,0 s (limite 62–75 s respectée).
+- Source lisible en plein 72,0 -> 74,2 s (avant 73,3 -> 73,8 s), fondu final 0,8 s inchangé.
+- Tout le reste identique : données, musique (même music.wav, -14,0 LUFS), visuels, bannières ; seules T_OUTRO et TOTAL changent.
+- Frames relues : 69,5 · 70,96 · 71,2 · 71,7 · 72,3 · 73 · 73,9 · 74,5 · 74,95 s + planche contact (1 image / 4 s) + planche 70–75 s (2 img/s).
