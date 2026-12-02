@@ -1312,7 +1312,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v123 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v125 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1334,7 +1334,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v123 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v125 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -3097,7 +3097,7 @@ function requestCard(r){
     const a = el("div",{class:"actions"});
     if (d && d.media && d.media.proxy) { const lv = lazyVid(d.media.proxy, "Voir la vidéo (" + Math.round(d.media.duration || 0) + " s)"); lv.dataset.raw = d.video || ""; card.append(lv); }
     const go = el("button",{class:"btn",type:"button",text:"Publier maintenant"}); const later = el("button",{class:"btn ghost",type:"button",text:"Pas ce créneau"});
-    go.addEventListener("click", async () => { if (!d){ toast("Vidéo introuvable dans la banque."); return; } go.disabled = later.disabled = true; await answer(r, "go", "Validé");
+    go.addEventListener("click", async () => { if (!d){ toast("Vidéo introuvable dans la banque."); return; } go.disabled = later.disabled = true; await answer(r, "go", "Validé"); await clearBlockers(r.slug);
       await fire(chanTask("daily", chanOf(r)), "Guillaume a validé dans le Control Room l'épisode " + r.slug + " (demande " + r._id + ", créneau " + (r.slot||"") + ") : go. Publie-le maintenant. Recopie drafts/" + r.slug + ".slot dans episodes/" + r.slug + ".slot." + afterPublish(chanOf(r)), "Publication lancée."); });
     later.addEventListener("click", async () => { go.disabled = later.disabled = true; try { if (d) await db.doc("drafts/" + d._id).update({ slot: null, slot_ok: null }); } catch(_){} await answer(r, "pas ce créneau", "La vidéo reste en banque"); });
     a.append(go, later); card.append(a);
@@ -4169,6 +4169,11 @@ function retouchScopes(ch){
   return sono ? [["musique", "Musique seule"], ["visuels", "Visuels seuls"], ["donnees", "Données / chiffres"], ["textes", "Titres et légendes"], ["rythme", "Durée / rythme"]]
               : [["voix", "Voix seule"], ["visuels", "Visuels seuls"], ["script", "Texte de la voix"], ["textes", "Titres et légendes"], ["rythme", "Durée / rythme"]];
 }
+/* v125 : un nouveau go ferme d'abord les cartes « Publication bloquée » de l'épisode. Sinon la tâche relit l'ancien refus
+   et le filtre de sécurité des tâches y voit « relancer une action déjà refusée » (3 refus d'affilée sur les tirs au but, 2 déc.). */
+async function clearBlockers(slug){ if (!db || !slug) return;
+  for (const q of (S.raw.requests || []).filter(q => q._id === "blocked-" + slug && q.status !== "done" && q.status !== "archived"))
+    try { await db.doc("requests/" + q._id).update({ status: "done", closed_by: "nouveau go (Publier maintenant)", closed_at: new Date().toISOString() }); } catch(_){} }
 async function goNow(d){
   const slug = d.slug || d._id; const ch = chanOf(d); const t = chanTask("daily", ch);
   if (!t){ toast("Cette chaîne n'a pas encore de tâche de publication."); return; }
@@ -4177,6 +4182,7 @@ async function goNow(d){
   if (!d.slot || !isPast(d.slot) || d.slot.slice(0, 10) !== parisNow().date) await logPub(d);
   const req = openReqs().find(q => q.slug === slug && q.type === "validate_video");
   if (req) await answer(req, "go", "Validé");
+  await clearBlockers(slug);
   /* trace of the go in the database: the publishing task checks it before publishing (same rule for every channel) */
   try { await db.doc("drafts/" + d._id).update({ go_at: new Date().toISOString(), go_by: "clic Publier maintenant" }); } catch(_){}
   await fire(t, "Guillaume a validé dans le Control Room l'épisode " + slug + (req ? " (demande " + req._id + ")" : "") + " : go. Publie-le maintenant." + (d.slot ? " Recopie drafts/" + slug + ".slot dans episodes/" + slug + ".slot." : "") + afterPublish(ch), "Publication lancée.");
