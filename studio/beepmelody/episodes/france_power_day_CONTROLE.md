@@ -17,3 +17,13 @@ Lisibilité : HUD raccourci (« FRANCE · POWER DEMAND », chevauchait la date) 
 
 BLOQUANT avant publication : le pic (72,0 GW à 18:45) n'a qu'UNE source (Energy-Charts, relais RTE/ENTSO-E). RTE éCO2mix inaccessible depuis l'environnement ; recherche web du 2/12 16:20 UTC sans valeur réalisée pour le 26/11. Titre et crédits « RTE » restent provisoires tant que la 2e source manque.
 Durée prévue : 75,0 s (fin du dernier temps du morceau à 75,05 s, coupe à 75,0 s avec fondu).
+
+## Variante « carte » (france_power_day_map.py) — demandée par Guillaume, 2 déc. 16:36 UTC
+Scène remplacée par la France vue du ciel la nuit : la conso de chaque quart d'heure = l'éclat de la pollution lumineuse
+(692 villes GeoNames > 15 000 hab. pondérées par √population + 900 points ruraux, allumés dans l'ordre à mesure que la charge monte ;
+intensité ×(0,55 + 0,75 × part de la plage 51,7→72,0 GW)). Contours : Natural Earth 50m (world-atlas 2.0.2). Corse incluse.
+Données, musique, HUD, jauge, courbe, bannières et durée (75,0 s) identiques à la version ville (même module importé, seule draw_scene change).
+Images lues : 1,5 s · 11,0 s · 31,5 s · 54,4 s · 73,0 s (540×960). Chiffres affichés inchangés (voir plus haut) ✔.
+Lisibilité : bannières du haut couvrent le Nord (Lille) pendant ~2,5 s chacune, accepté ; soleil/lune en bas à gauche (mer), ne masque rien.
+Stylisation assumée : de jour, les lumières restent dessinées (elles représentent la conso, pas une photo satellite).
+BLOQUANT toujours : 2e source du pic (RTE éCO2mix).
