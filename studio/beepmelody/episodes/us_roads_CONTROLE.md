@@ -19,3 +19,12 @@ Axes : graphe log, le haut = plus de morts par mile ; repères 1972 (pic des mor
 Lisibilité : bannière 2025 raccourcie (« 22X SAFER », débordait), étiquette 2014 décalée à gauche de 2025, compteur agrandi
 (la ligne « DEATHS IN » touchait le bord), voiture ×2 et route plus haute (ciel vide). Rien de coupé hors panneaux qui sortent de l'écran.
 Aucun mot sur l'IA ou la fabrication. Les voitures changent par époque (1921, 1946, 1965, 1990) sans nom de modèle.
+
+## Étape 4 (rendu final, 2 déc. 2026) — palette « coucher de soleil » (choix de Guillaume, carte decision-us-roads-3)
+Rendu avec `ROADS_PAL=sunset`. Frames relues : 0,8 · 2,6 · 13,4 · 35,8 · 60,9 · 64,7 · 68,0 · 72,2 — mêmes textes et chiffres
+qu'à l'étape 3 ; recalcul : 1938 11,46 → 8,7 M mi = 14,0 M km ✔ · 1974 3,53 → 28,3 M mi = 45,6 M km ✔ · 2014 1,08 → 92,6 M mi = 149 M km ✔ ·
+2020 1,34 → 74,6 M mi = 120 M km ✔ · 2025 (est.) 1,10 → 90,9 M mi = 146 M km ✔. Lisible sur ciel orangé (panneaux crème), rien de coupé.
+Musique `us_roads_audio.py` : boucle F–C–Dm–Bb 96 BPM · donnée → degré dans l'accord (log du taux + motif de 2 mesures, 1,5 octave) ·
+courbe → arrangement (basse marchante 1946, caisse claire 1970, double charleston 1995) · cassures 1943 et 2020 (le taux remonte) : batterie coupée,
+seconde bémol · drop : 2014 record bas = crash + arpège sur 2 octaves (montée 2 mesures avant). Notes hors gamme = seulement les 2 cassures voulues ;
+note la plus aiguë = Bb6 (écho d'arpège), pas de glissando. Son : loudnorm 2 passes, -14 LUFS.

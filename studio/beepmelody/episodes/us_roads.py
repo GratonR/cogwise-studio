@@ -27,7 +27,7 @@ from v2 import (AW, AH, TW, TH, OW, OH, FPS, text, ease, lerp)
 from pi import Ctx
 
 FXK = float(os.environ.get("PI_FX", "0.5"))
-PALETTE = os.environ.get("ROADS_PAL", "day")          # day | sunset (variant shown on the step-3 card)
+PALETTE = os.environ.get("ROADS_PAL", "sunset")       # sunset (chosen at step 3, 2 Dec) | day
 
 # ================= data =================
 ROWS = [r for r in csv.DictReader(open(os.path.join(HERE, "us_roads.csv"))) if r["date"].isdigit()]
