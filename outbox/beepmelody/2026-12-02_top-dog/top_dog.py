@@ -195,7 +195,8 @@ def put_sprite(d, x, y, rows, pal, s=1):
 SHELF_Y0, SHELF_Y1 = 58, 106          # lineup shelf (dogs stand on y = SHELF_Y1 - 14)
 SLOT_X = [i * 36 for i in range(5)]    # dog top-left x in the lineup
 STAGE_Y0 = 118
-POD_X0, POD_X1, POD_Y0, POD_Y1 = 14, 166, 196, 244
+POD_X0, POD_X1, POD_Y0, POD_Y1 = 14, 166, 196, 230   # plate ends above the floor: the paw trail stays visible (retouche 2 dec)
+FLOOR_Y = 232
 DOG_S = 2
 DOG_CX = 90                            # podium centre
 def beat_phase(T): return ((T - T0) / BEAT) % 1.0 if T >= T0 else (T / BEAT) % 1.0
@@ -227,14 +228,15 @@ def draw_scene(img, T):
         if k == cur:
             put_sprite(d, SLOT_X[i] + 22, SHELF_Y1 - 14 - DH - 2 + hop, CROWN, CROWNPAL, 1)
     # --- stage ---
-    d.rectangle([0, STAGE_Y0, AW, 236], fill=CURT)
+    d.rectangle([0, STAGE_Y0, AW, FLOOR_Y], fill=CURT)
     for x in range(0, AW, 12):
-        d.rectangle([x, STAGE_Y0, x + 3, 236], fill=CURT2); d.line([x + 7, STAGE_Y0, x + 7, 236], fill=CURT3)
+        d.rectangle([x, STAGE_Y0, x + 3, FLOOR_Y], fill=CURT2); d.line([x + 7, STAGE_Y0, x + 7, FLOOR_Y], fill=CURT3)
     for x in range(0, AW, 12):                                  # scalloped valance
         d.ellipse([x - 2, STAGE_Y0 - 4, x + 14, STAGE_Y0 + 8], fill=(176, 52, 66))
     d.rectangle([0, STAGE_Y0 - 2, AW, STAGE_Y0 + 1], fill=GOLD2)
-    d.rectangle([0, 236, AW, 256], fill=FLOOR)
-    for yy in (241, 247, 253): d.line([0, yy, AW, yy], fill=FLOOR2)
+    d.rectangle([0, FLOOR_Y, AW, 256], fill=FLOOR)
+    d.rectangle([0, FLOOR_Y, AW, FLOOR_Y + 1], fill=FLOOR2)
+    for yy in (240, 248): d.line([0, yy, AW, yy], fill=FLOOR2)
     # paw prints: one stamped per year (one beep)
     if T >= T0:
         for j in range(12):
@@ -242,10 +244,11 @@ def draw_scene(img, T):
             if y < Y0Y: break
             a = T - tyr(y)
             if a < 0: continue
-            n = y - Y0Y; px = 4 + (n * 13) % 164; py = 238 + (6 if n % 2 else 0)
-            fade = max(0, 1 - a / 3.2)
+            n = y - Y0Y; px = 4 + (n * 13) % 164; py = 234 + (10 if n % 2 else 0)
+            fade = max(0, 1 - a / 4.0)
             if fade <= 0: continue
             col = mixc(FLOOR, mixc(COL[reign_at(y)[0]], INK, .25), fade)
+            if a < .15: py -= 2                                   # stamp pop on the beat
             put_sprite(d, px, py, PAW, {"X": col}, 2)
             if a < .12: d.rectangle([px - 1, py - 1, px + 10, py + 10], outline=WHITE)
     # podium
@@ -295,12 +298,12 @@ def plate_text(c, T):
     if T < T0:
         text(W, 180, 2 * POD_Y0 + 14, "?", size=40, fill=HUDINK2, align="c"); return
     yi = year_at(T); k, s, e = reign_at(yi)
-    text(W, 180, 2 * POD_Y0 + 10, FULL[k], size=40, fill=COL[k], align="c")
+    text(W, 180, 2 * POD_Y0 + 5, FULL[k], size=40, fill=COL[k], align="c")
     ry = yi - s + 1
-    text(W, 180, 2 * POD_Y0 + 52, f"#1 IN {yi} · REIGN: {ry} YR" + ("S" if ry > 1 else ""), fill=HUDINK, align="c")
+    text(W, 180, 2 * POD_Y0 + 39, f"#1 IN {yi} · REIGN: {ry} YR" + ("S" if ry > 1 else ""), fill=HUDINK, align="c")
     age = change_age(T)
-    if age is not None and age < 1.4 and T < T_DROP + 1e-6:
-        W.rectangle([180 - 40, 2 * POD_Y0 + 70, 180 + 40, 2 * POD_Y0 + 89], fill=COL[k]); text(W, 180, 2 * POD_Y0 + 70, "NEW #1!", fill=WHITE, align="c")
+    if age is not None and .5 <= age < 1.6 and T < T_DROP + 1e-6:          # once the new dog has landed (never over a sliding dog)
+        W.rectangle([22, 2 * STAGE_Y0 + 60, 102, 2 * STAGE_Y0 + 79], fill=COL[k]); text(W, 62, 2 * STAGE_Y0 + 60, "NEW #1!", fill=WHITE, align="c")
 
 def graph(c, T):
     W = c.t; x0, x1 = 24, 336
@@ -443,11 +446,16 @@ def bar_index(t):
     if t >= T_PAUSE - 1e-6 and t < tyr(1983) - 1e-6: return int((tyr(1982) - T0) // BAR)
     tt = t - T0 - (BEAT if t >= tyr(1983) - 1e-6 else 0)
     return int((tt + 1e-6) // BAR) + (1 if t >= tyr(1983) - 1e-6 else 0) * 0
-def chord_at(t):
+FINAL = [67, 71, 74, 79]                     # G major (after the key change)
+KEYUP_T = tyr(2022)                          # retouche 2 dec: the French bulldog lifts the song a whole tone (G - Em - C - D)
+def _chord_at(t):
     if t < T0: return PROG[(int(t // BAR)) % 4]                       # intro: F, Dm (same as 1936 and 1983)
     if t >= tyr(1983) - 1e-6:
         return PROG[(12 + int((t - tyr(1983) + 1e-6) // BAR)) % 4]
     return PROG[int((t - T0 + 1e-6) // BAR) % 4]
+def chord_at(t):
+    ch = _chord_at(t)
+    return [m + 2 for m in ch] if t >= KEYUP_T - 1e-6 else ch
 def deg(ch, i, base=0): return ch[i % 3] + 12 * (i // 3) + base
 PHRASE = [0, 1, 2, 4, 3, 2, 1, 2]           # the cocker's 8-note hook (F: F A C A' | Dm: D' A F A)
 PHRASE_B = [0, 2, 1, 3, 2, 1, 0, 1]         # its variation (years 9-17 of the first reign)
@@ -479,6 +487,145 @@ for y, _ in ROWS:
     for off, du, m in notes: ev(tyr(y) + off * BEAT, k, m=m, d=du * BEAT, v=.8)
 for j, i in enumerate(PHRASE): ev(j * BEAT, "cocker", m=deg(chord_at(j * BEAT), i), d=.8 * BEAT, v=.8)
 EV.sort(key=lambda e: e[0])
+
+
+# ================= groove plan (retouche 2 dec: "la musique pourrait être plus travaillée") =================
+# One list of events drives both the WAV and the Atelier score. Each reign gets its own groove on the same loop:
+#   cocker  = swing shuffle, walking bass, charleston chord stabs          (1936-52 and the 1983 comeback)
+#   beagle  = hunting gallop: da-da-DUM hats, tom pickups, octave bass
+#   poodle  = baroque: straight 8ths, harpsichord Alberti, walking bass, light kit
+#   lab     = soul: tight kick/rim, syncopated bass, e-piano stabs on 2 and 4 (+ the 10/20/30-year layers)
+#   frenchie= musette oom-pah: bass on 1-3, accordion chords on 2-4, key change up a tone
+# + a 1-beat fill at the end of every 4-bar phrase, a tom run into every throne change, a soft chord bed under all of it.
+def voicing(ch, lo=55):
+    out = []
+    for m in ch:
+        pc = m % 12; v = lo + ((pc - lo) % 12); out.append(v)
+    return sorted(out)
+def beat_list():
+    b = T0; out = []
+    while b < T_END - 1e-6:
+        if not (T_PAUSE - 1e-6 <= b < tyr(1983) - 1e-6): out.append(b)
+        b += BEAT
+    return out
+def groove():
+    G = []
+    def g(t, k, **kw): G.append((t, k, kw))
+    SW = BEAT * 2 / 3                                   # swung off-beat
+    beats = beat_list()
+    change_t = [tyr(s) for s in CHANGES]
+    for n, b in enumerate(beats):
+        y = year_at(b + 1e-6); k, s, e = reign_at(min(y, Y1Y)); rl = min(y, Y1Y) - s + 1
+        ch = chord_at(b); nxt = chord_at(b + BEAT + 1e-6)
+        br = tyr(1982) - 1e-6 <= b < tyr(1983) - 1e-6
+        ref = T0 if b < tyr(1983) - 1e-6 else tyr(1983)
+        bib = int(round((b - ref) / BEAT)) % 4
+        phrase_end = int(round((b - ref) / BEAT)) % 16 == 15
+        ending = b >= T_DROP + 1e-6
+        fade = 1.0 if b < T_DROP + BAR else max(.45, 1 - (b - T_DROP - BAR) / BAR)
+        if br:
+            g(b, "bass", m=ch[0] - 24, d=BEAT * .9, v=.5); continue
+        style = "frenchie" if ending else k
+        root = ch[0] - 24
+        pre_change = any(abs(b + BEAT - c) < 1e-6 for c in change_t) or abs(b + BEAT - T_DROP) < 1e-6
+        # ---- drums ----
+        if style == "cocker":
+            if bib in (0, 2): g(b, "kick", v=.85 * fade)
+            if bib in (1, 3): g(b, "snare", v=.7 * fade)
+            g(b, "hat", v=.35 * fade); g(b + SW, "hat", v=.5 * fade)
+            if bib == 3: g(b + SW, "ghost", v=.25 * fade)
+        elif style == "beagle":
+            g(b, "kick", v=(.85 if bib in (0, 2) else .45) * fade)
+            if bib in (1, 3): g(b, "snare", v=.7)
+            for q, vv in ((0, .3), (.5, .4), (.75, .55)): g(b + q * BEAT, "hat", v=vv)
+            if bib == 3: g(b + .5 * BEAT, "tom", m=50, v=.45); g(b + .75 * BEAT, "tom", m=45, v=.5)
+        elif style == "poodle":
+            if bib == 0: g(b, "kick", v=.7)
+            if bib == 2: g(b, "kick", v=.55)
+            if bib in (1, 3): g(b, "snare", v=.45)
+            g(b, "hat", v=.25); g(b + BEAT / 2, "hat", v=.32)
+        elif style == "lab":
+            if bib == 0: g(b, "kick", v=.9)
+            if bib == 2: g(b, "kick", v=.7); g(b + BEAT / 2, "kick", v=.5)
+            if bib in (1, 3): g(b, "snare", v=.75); g(b, "rim", v=.3)
+            g(b, "hat", v=.3); g(b + BEAT / 2, "hat", v=.42)
+            if rl >= 21 and not ending:
+                for q in (.25, .75): g(b + q * BEAT, "hat", v=.22)
+        else:  # frenchie / ending
+            if bib in (0, 2): g(b, "kick", v=.8 * fade)
+            if bib in (1, 3): g(b, "snare", v=.45 * fade)
+            g(b + BEAT / 2, "hat", v=.35 * fade)
+            if bib in (1, 3): g(b + BEAT / 2, "ohat", v=.18 * fade)
+        # ---- fills ----
+        if pre_change:
+            for q, m in enumerate((52, 48, 45, 41)): g(b + q * BEAT / 4, "tom", m=m, v=.55 + .08 * q)
+        elif phrase_end and not ending:
+            g(b + BEAT / 2, "ghost", v=.35); g(b + .75 * BEAT, "snare", v=.5); g(b + .75 * BEAT, "ohat", v=.2)
+        # ---- bass ----
+        if style == "cocker" or style == "poodle":
+            walk = [ch[0], ch[1], ch[2], nxt[0] - 1 if (nxt[0] - ch[2]) % 12 not in (0,) else ch[1]]
+            m = walk[bib] - 24
+            if bib == 3 and nxt[0] != ch[0]: m = (nxt[0] - 24) + (1 if (ch[2] - nxt[0]) % 12 < 6 else -1)
+            while m < 38: m += 12
+            while m > 52: m -= 12
+            g(b, "bass", m=m, d=BEAT * (.85 if style == "poodle" else .7), v=.8 * fade)
+            if style == "cocker": g(b + SW, "bass", m=m, d=BEAT * .2, v=.3 * fade)
+        elif style == "beagle":
+            g(b, "bass", m=root, d=BEAT * .4, v=.8); g(b + BEAT / 2, "bass", m=root + 12, d=BEAT * .3, v=.55)
+        elif style == "lab":
+            if bib == 0: g(b, "bass", m=root, d=BEAT * .7, v=.85)
+            if bib == 1: g(b + .75 * BEAT, "bass", m=root + 12, d=BEAT * .2, v=.5)
+            if bib == 2: g(b + BEAT / 2, "bass", m=root + 7, d=BEAT * .45, v=.7)
+            if bib == 3: g(b + BEAT / 2, "bass", m=root + (10 if ch[1] - ch[0] == 3 else 12) - (0 if bib else 0), d=BEAT * .3, v=.55)
+        else:
+            if bib in (0, 2): g(b, "bass", m=root + (0 if bib == 0 else 7), d=BEAT * .6, v=.8 * fade)
+        # ---- comping ----
+        vc = voicing(ch)
+        if style == "cocker" and bib in (1, 3): g(b + SW, "comp", ch=vc, d=BEAT * .25, v=.5 * fade)
+        elif style == "cocker" and bib == 0: g(b, "comp", ch=vc, d=BEAT * .5, v=.4 * fade)
+        elif style == "beagle" and bib == 0: g(b, "comp", ch=vc, d=BEAT * .9, v=.45)
+        elif style == "poodle":
+            alb = [vc[0], vc[2], vc[1], vc[2]]
+            for q in range(2): g(b + q * BEAT / 2, "alberti", m=alb[(2 * bib + q) % 4], d=BEAT * .45, v=.4)
+        elif style == "lab" and bib in (1, 3): g(b, "comp", ch=vc, d=BEAT * .45, v=.55)
+        elif style == "lab" and bib == 2 and rl >= 11: g(b + .75 * BEAT, "comp", ch=vc, d=BEAT * .2, v=.35)
+        elif style == "frenchie" and bib in (1, 3): g(b, "squeeze", ch=vc, d=BEAT * .45, v=.55 * fade)
+        # ---- chord bed (whole bar, every style; grows with the reign) ----
+        if bib == 0 and not ending:
+            g(b, "bed", ch=[m + 12 for m in vc] if rl >= 30 else vc, d=BAR, v=.25 + .25 * min(1, rl / 30))
+    return sorted(G, key=lambda e: e[0])
+GROOVE_EV = groove()
+
+# ================= Atelier musique export (dump_events.py) =================
+# EV only holds the data voices; the groove (drums, bass, fills) is synthesised in render_audio.
+# atelier_events() rewrites that groove as Atelier events so the score in the Atelier sounds like the video.
+ATELIER_KIND = {"cocker": "mallet", "beagle": "horn", "poodle": "harpsi", "lab": "epiano", "frenchie": "accordion"}
+ATELIER_SECS = [("intro", 0.0, T0)] + [(f"{k} {s}" + (f"-{e}" if e != s else ""), tyr(s), (tyr(e) + BEAT) if e < Y1Y else T_END) for k, s, e in REIGNS] + [("fin", T_END, TOTAL)]
+def atelier_events():
+    out = []
+    def ev2(t, k, **kw): out.append((t, k, kw))
+    for j in range(8):                                              # intro: light kick + swung hat from beat 5
+        if j >= 4 and j % 2 == 0: ev2(j * BEAT, "kick", v=.4)
+        if j >= 4: ev2(j * BEAT + BEAT * 2 / 3, "hat", v=.05)
+    ev2(T0 - BEAT, "snare", v=.2); ev2(T0 - BEAT / 2, "snare", v=.25)
+    SCALE = {"kick": .65, "snare": .4, "ghost": .15, "rim": .2, "hat": .14, "ohat": .2, "tom": .35, "bass": .35,
+             "comp": .12, "alberti": .1, "squeeze": .12, "bed": .14}
+    MAPK = {"ghost": "snare", "rim": "tick", "tom": "snare", "comp": "keys", "alberti": "harpsi", "squeeze": "accordion", "bed": "pad"}
+    for t, k, kw in GROOVE_EV:                                       # the same groove plan as the WAV
+        v = round(kw.get("v", .5) * SCALE[k], 3); kk = MAPK.get(k, k)
+        if k in ("comp", "squeeze"):
+            for m in kw["ch"]: ev2(t, kk, m=m, d=kw["d"], v=v)
+        elif k == "bed": ev2(t, kk, ch=kw["ch"], d=kw["d"], v=v)
+        elif "m" in kw: ev2(t, kk, m=kw["m"], d=kw.get("d", BEAT / 2), v=v)
+        else: ev2(t, kk, v=v)
+    for k, s, e in REIGNS[1:]:                                       # a new #1: crash + bell
+        ev2(tyr(s), "crash", v=.3); ev2(tyr(s), "bell", m=chord_at(tyr(s))[0] + 24, d=1.0, v=.3)
+    ev2(T_DROP, "crash", v=.35); ev2(T_DROP, "kick", v=.6)
+    for j in range(16):
+        t = T_DROP + BEAT / 2 + j * BEAT / 2; m = chord_at(t)[0] + [0, 7, 12, 19][j % 4]
+        ev2(t, "mallet" if j % 2 else "accordion", m=m if j % 2 else m - 12, d=BEAT / 2, v=.4 * (1 - j / 30))
+    ev2(T_END, "pad", ch=FINAL, d=3.6, v=.12); ev2(T_END, "bell", m=FINAL[-1], d=2.0, v=.35)
+    return sorted(out, key=lambda e: e[0])
 
 # ================= audio =================
 SR = 44100
@@ -522,7 +669,7 @@ def render_audio(path):
         ph1 = np.cumsum(f * .996 * vib) / SR; ph2 = np.cumsum(f * 1.004 * vib) / SR
         s = np.where(ph1 % 1 < .5, 1., -1.) + .8 * np.where(ph2 % 1 < .3, 1., -1.)
         return .45 * lowpass(s, 2400) * np.minimum(1, t/.03) * np.clip((dur - t) / .05, 0, 1)
-    VOICE = {"cocker": (marimba, .19, .1), "beagle": (horn, .115, .25), "poodle": (harpsi, .125, -.2),
+    VOICE = {"cocker": (marimba, .19, .1), "beagle": (horn, .15, .25), "poodle": (harpsi, .16, -.2),
              "lab": (epiano, .17, -.1), "frenchie": (accordion, .11, .2)}
     def bell(f, dur=1.6):
         t = tt_(dur)
@@ -554,36 +701,63 @@ def render_audio(path):
             put(t, kick(.2 if j % 2 == 0 else 0)); put(t + BEAT * 2 / 3, noise(.03, 10000, 160, 300 + j, 7000), .035)
         if j < 5: put(t, .03 * bell(mtof(deg(ch, 2) + 12), .5), pan=-.5 + .25 * j)     # each shelf dog lights up
     put(T0 - BEAT, noise(.16, 7000, 18, 51, 800), .08); put(T0 - BEAT / 2, noise(.16, 7000, 18, 52, 800), .1)
-    # --- the loop 1936 -> 2025 (+ 2 ending bars) ---
-    b = T0; k = 0
-    while b < T_END - 1e-6:
-        if T_PAUSE - 1e-6 <= b < tyr(1983) - 1e-6: b += BEAT; continue      # (the pause beat: handled in break)
-        ch = chord_at(b); br = in_break(b); rl = reign_len_at(b)
-        fade = 1.0 if b < T_DROP + BAR else max(.4, 1 - (b - T_DROP - BAR) / BAR)
-        beat_in_bar = int(round(((b - (T0 if b < tyr(1983) - 1e-6 else tyr(1983))) / BEAT))) % 4
-        if not br:
-            put(b, kick(.27 * fade if beat_in_bar in (0, 2) else 0))
-            if beat_in_bar in (1, 3): put(b, noise(.16, 7000, 18, k, 800), .12 * fade)
-            put(b, noise(.03, 10000, 160, 300 + k, 7000), .03 * fade)
-            put(b + BEAT * 2 / 3, noise(.03, 10000, 160, 900 + k, 7000), .045 * fade)      # swung hat
-            # bouncy bass: root on the beat, fifth on the swung off-beat
-            put(b, .09 * fade * lowpass(sq(mtof(ch[0] - 24), BEAT * .5, .5), 900) * env(int(BEAT * .5 * SR), .003, .14))
-            put(b + BEAT * 2 / 3, .06 * fade * lowpass(sq(mtof(ch[2] - 24), BEAT * .3, .5), 900) * env(int(BEAT * .3 * SR), .003, .08))
-            if rl >= 11 and b < T_DROP:                                   # 10+ years on the throne: counter-arpeggio
-                for q in range(2):
-                    m = deg(ch, (k * 2 + q) % 4, 12)
-                    put(b + q * BEAT / 2 + BEAT / 4, .022 * lowpass(sq(mtof(m), .08, .125), 3200) * env(int(.08 * SR), .002, .05), pan=-.45)
-            if rl >= 21 and b < T_DROP:                                   # 20+ years: 16th hats + off-beat stabs
-                for q in (.25, .75): put(b + q * BEAT, noise(.02, 10000, 200, 700 + k, 8000), .02)
-                if beat_in_bar in (1, 3):
-                    for m in ch: put(b + BEAT * 2 / 3, .016 * lowpass(sq(mtof(m), .09, .25), 2600) * env(int(.09 * SR), .002, .05), pan=.2)
-            if rl >= 30 and beat_in_bar == 0 and b < T_DROP:              # 30 years: a high pad swells
-                n = int(BAR * SR); t = np.arange(n) / SR
-                pad = sum(np.sin(2*np.pi*mtof(m + 12)*dd*t) for m in ch for dd in (.997, 1.003))
-                put(b, .012 * lowpass(pad, 2500) * np.minimum(1, t / .3) * np.clip((BAR - t) / .3, 0, 1))
-        else:
-            put(b, .05 * lowpass(sq(mtof(ch[0] - 24), BEAT * .9, .5), 600) * env(int(BEAT * .9 * SR), .004, .3))
-        b += BEAT; k += 1
+    # --- the groove 1936 -> 2025 (+ 2 ending bars), from the shared plan GROOVE_EV ---
+    def kick2(v):
+        n = int(.42 * SR); tt = np.arange(n) / SR
+        body = np.sin(2 * np.pi * np.cumsum(48 + 110 * np.exp(-tt * 28)) / SR) * np.exp(-tt * 7.5)
+        click = lowpass(np.random.RandomState(7).randn(n), 3500) * np.exp(-tt * 300)
+        return v * .34 * (body + .25 * click)
+    def snare2(v, seed):
+        n = int(.25 * SR); tt = np.arange(n) / SR
+        tone = np.sin(2 * np.pi * 185 * tt) * np.exp(-tt * 30) + .5 * np.sin(2 * np.pi * 330 * tt) * np.exp(-tt * 40)
+        nz = highpass(lowpass(np.random.RandomState(seed).randn(n), 8000), 1200) * np.exp(-tt * 17)
+        return v * .16 * (.7 * tone + nz)
+    def rim(v):
+        n = int(.06 * SR); tt = np.arange(n) / SR
+        return v * .2 * (np.sin(2 * np.pi * 1700 * tt) + .6 * np.sin(2 * np.pi * 820 * tt)) * np.exp(-tt * 90)
+    def hat2(v, seed, open_=False):
+        d_ = .28 if open_ else .045
+        return v * .075 * noise(d_, 12000, 9 if open_ else 110, seed, 7500)
+    def tom(v, m):
+        n = int(.3 * SR); tt = np.arange(n) / SR; f = mtof(m)
+        return v * .3 * np.sin(2 * np.pi * np.cumsum(f * (1 + .6 * np.exp(-tt * 25))) / SR) * np.exp(-tt * 9)
+    def bass2(m, d_, v):
+        f = mtof(m); n = int(d_ * SR); tt = np.arange(n) / SR
+        body = lowpass(sq(f, d_, .5), 700 + 900 * v) + 1.2 * np.sin(2 * np.pi * f * tt)
+        return v * .085 * body * np.minimum(1, tt / .004) * np.exp(-tt / max(.12, d_ * .8)) * np.clip((d_ - tt) / .02, 0, 1)
+    def keys(chd, d_, v):
+        n = int(max(d_, .12) * SR); tt = np.arange(n) / SR; out = np.zeros(n)
+        for m in chd:
+            f = mtof(m); out += np.sin(2*np.pi*f*tt + .6*np.sin(2*np.pi*f*tt)*np.exp(-tt/.1)) + .15*np.sin(2*np.pi*2*f*tt)
+        return v * .028 * out * np.minimum(1, tt / .004) * np.exp(-tt / .3) * np.clip((n / SR - tt) / .03, 0, 1)
+    def squeeze(chd, d_, v):
+        return v * .03 * sum(accordion(mtof(m), d_) for m in chd)
+    def bed(chd, d_, v):
+        n = int(d_ * SR); tt = np.arange(n) / SR
+        saw = sum(2 * ((mtof(m) * dd * tt) % 1) - 1 for m in chd for dd in (.996, 1.004))
+        return v * .016 * lowpass(saw, 1400, 2) * np.minimum(1, tt / .25) * np.clip((d_ - tt) / .3, 0, 1)
+    for q, (t, kind, kw) in enumerate(GROOVE_EV):
+        v = kw.get("v", .5)
+        if kind == "kick": put(t, kick2(v))
+        elif kind == "snare": put(t, snare2(v, 2000 + q), pan=.05)
+        elif kind == "ghost": put(t, .35 * snare2(v, 2000 + q), pan=.05)
+        elif kind == "rim": put(t, rim(v), pan=.15)
+        elif kind == "hat": put(t, hat2(v, 3000 + q), pan=-.25)
+        elif kind == "ohat": put(t, hat2(v, 3000 + q, True), pan=-.25)
+        elif kind == "tom": put(t, tom(v, kw["m"]), pan=(kw["m"] - 46) / 14)
+        elif kind == "bass": put(t, bass2(kw["m"], kw["d"], v))
+        elif kind == "comp": put(t, keys(kw["ch"], kw["d"], v), pan=-.2)
+        elif kind == "alberti": put(t, .3 * harpsi(mtof(kw["m"]), kw["d"]) * v * .25, pan=-.4)
+        elif kind == "squeeze": put(t, squeeze(kw["ch"], kw["d"], v), pan=-.3)
+        elif kind == "bed": put(t, bed(kw["ch"], kw["d"], v), pan=0)
+    # --- curve -> arrangement: 10+ years on the throne adds a counter-arpeggio (as before) ---
+    for k_, b in enumerate(beat_list()):
+        if b >= T_DROP or in_break(b): continue
+        if reign_len_at(b) >= 11:
+            ch = chord_at(b)
+            for q in range(2):
+                m = deg(ch, (k_ * 2 + q) % 4, 12)
+                put(b + q * BEAT / 2 + BEAT / 4, .02 * lowpass(sq(mtof(m), .08, .125), 3200) * env(int(.08 * SR), .002, .05), pan=-.45)
     # --- data voices: one note (or a few) per year, in the reigning breed's timbre ---
     for y, _ in ROWS:
         kk, notes = note_for(y); fn, g, pan = VOICE[kk]; t = tyr(y)
@@ -619,14 +793,15 @@ def render_audio(path):
         m = ch[0] + arp[j % 4]
         put(t, .10 * (1 - j / 30) * (marimba(mtof(m), .3) if j % 2 else accordion(mtof(m - 12), .2)), pan=(.3 if j % 2 else -.3))
     n = int(3.6 * SR); t = np.arange(n) / SR
-    fin = sum(lowpass(sq(mtof(m), 3.6, .25), 2200) for m in (65, 69, 72, 77)) * env(n, .005, 1.2)
-    put(T_END, .045 * fin); put(T_END, .08 * bell(mtof(77)), pan=.2); put(T_END + BEAT / 2, .2 * woof(5))
+    fin = sum(lowpass(sq(mtof(m), 3.6, .25), 2200) for m in FINAL) * env(n, .005, 1.2)
+    put(T_END, .045 * fin); put(T_END, .08 * bell(mtof(FINAL[-1])), pan=.2); put(T_END + BEAT / 2, .2 * woof(5))
     def reverb(x, mix=.18, size=.7):
         out = x.copy()
         for dl, g in [(.083, .5), (.127, .42), (.191, .35), (.263, .28), (.347, .22), (.461, .16), (.613, .11), (.83, .07)]:
             nn = int(dl * size * SR); out[nn:] += g * .6 * x[:-nn]
         return (1 - mix) * x + mix * np.stack([lowpass(out[:, q], 5000) for q in (0, 1)], 1)
     L = reverb(L)
+    L = L / (np.max(np.abs(L)) + 1e-9); L = np.tanh(1.6 * L) / np.tanh(1.6)
     tt = np.arange(len(L)) / SR; L *= np.clip((TOTAL - tt) / 1.2, 0, 1)[:, None]
     L = L[:int(TOTAL * SR)]
     L = L / (np.max(np.abs(L)) + 1e-9) * .89
