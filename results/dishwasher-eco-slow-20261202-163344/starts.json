@@ -1,0 +1,30 @@
+{
+ "id": "dishwasher-eco-slow-20261202-163344",
+ "beat_starts": [
+  0.15,
+  5.268,
+  10.719,
+  16.13,
+  21.919,
+  27.405,
+  31.537,
+  37.457,
+  43.521,
+  49.983,
+  56.241,
+  60.936,
+  66.931
+ ],
+ "duration": 70.922,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-02T17:34:51",
+ "seconds": 44.3
+}
