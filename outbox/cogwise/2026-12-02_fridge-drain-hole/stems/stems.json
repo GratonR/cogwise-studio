@@ -1,0 +1,41 @@
+{
+  "duration": 65.4,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "fridge-drain-hole",
+  "title": "That puddle in your fridge comes from a hole you've never noticed 💧 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.409,
+    10.501,
+    15.285,
+    20.295,
+    25.47,
+    30.459,
+    35.307,
+    39.647,
+    44.441,
+    48.496,
+    54.813,
+    59.456
+  ]
+}
