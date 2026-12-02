@@ -41,3 +41,11 @@ Frames relues : 1,0 · 17,65 (1946, changement) · 23,7 (1956) · 28,4 (1964) ·
 59,05 (2015) · 62,2 (2020) · 65,0 (2025) · 68,5 (outro). Chiffres du compteur inchangés (mêmes données). Outro : panneau allongé (l'étiquette
 d'époque dépassait). Variante « dusk » (crépuscule violet, plus grave) prête : ROADS_PAL=dusk.
 Musique us_roads_audio.py réécrite (Em–C–Am–B, basse moteur en doubles-croches dès 1946, claps dès 1970, coupure d'un temps avant chaque grosse baisse puis crash).
+
+## RETRAVAIL r1 · étape 4 rendu final (2 déc. 2026, ~21:55 UTC) — « Ça me va (coucher de soleil) » (decision-us-roads-r2)
+Rendu `ROADS_PAL=sunset`, 1080×1920, 30 i/s, ffprobe 70,25 s (dans 62–75 s, tempo 100 BPM inchangé).
+Planche contact relue sur le MP4 final : 1,0 · 17,65 · 23,7 · 28,4 · 33,3 · 41,0 · 48,2 · 58,5 · 59,05 · 62,2 · 65,0 · 68,5.
+Recalcul compteur = CSV : 1946 9,35 → 10,7 M mi = 17,2 M km ✔ · 1956 6,05 → 16,5 / 26,6 ✔ · 1964 5,39 → 18,6 / 29,9 ✔ · 1972 4,33 → 23,1 / 37,2, 54 589 morts ✔ ·
+1985 2,47 → 40,5 / 65,2 ✔ · 1997 1,65 → 60,6 / 97,5 ✔ · 2014 1,08 → 92,6 / 149 ✔ · 2015 1,15 → 87,0 / 140 ✔ · 2020 1,34 → 74,6 / 120 ✔ · 2025 (est.) 1,10 → 90,9 / 146 ✔.
+Étalons sur le graphe lisibles, étiquettes sans chevauchement, rien de coupé. Son : limiteur crête + gain, -14,0 LUFS, -1,5 dBTP.
+Couverture : image 1921 (« IN 1921, EVERY 4 MILLION MILES KILLED SOMEONE ») + titre « 1921: one death every 4 million miles ».

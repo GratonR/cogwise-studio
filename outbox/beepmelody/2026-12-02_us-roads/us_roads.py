@@ -9,9 +9,11 @@ on the beat (= one beep). The big counter on top is the anomaly: « 1 DEATH EVER
 and it grows to 149 M km (2014, record low). The car changes with the decades (cosmetic, no model named). Safety milestones
 pin a badge under the road. Small log graph at the bottom.
 
-Music (co-pilot step 2: A · Road trip clair): 96 BPM, F - C - Dm - Bb, one year = one beat, marimba = one year (+ its echo),
-note = degree inside the chord from log(rate) (the safer, the higher), soft bell = milestone, drop > 8 % = leap + fill,
-2014 record low = the drop with the arpeggio, 2025 (est.) = last, softer note.
+REWORK r1 (2 Dec, Guillaume: « not grave / rhythmic enough; show the vehicles changing; big infrastructure/product advances
+as yardsticks on the graph »): music = « Moteur » (decision-us-roads-r1): 100 BPM, Em - C - Am - B, motor bass in 16ths,
+kick 4/4 + claps, brassy synth = one year, low brass chord = milestone, big drop = one-beat cut then crash (us_roads_audio.py).
+Visuals r1: 6 clearly different cars (1921 tourer, 1946 finned sedan, 1964 muscle car, 1980 boxy sedan, 1997 SUV, 2015 EV),
+the new car pushes the old one off screen with a tag; milestones (incl. 1956 Interstates) = coloured yardstick lines on the graph.
 
     python3 us_roads.py info out | at out <T> ... | audio out/music.wav | render out | final out x.mp4
 """
@@ -50,7 +52,7 @@ BIGDROP = [y for y in YEARS if drop(y) > .08]
 RISE = [y for y in YEARS if drop(y) < -.08]                # 1943, 2020
 
 # ================= clock =================
-BPM = 96; BEAT = 60 / BPM; BAR = 4 * BEAT                  # one year = one beat
+BPM = 100; BEAT = 60 / BPM; BAR = 4 * BEAT                  # one year = one beat
 T0 = BAR                                                   # 1921 on the downbeat of bar 2
 def tyr(y): return T0 + (y - Y0Y) * BEAT
 T_REC = tyr(REC_Y)
@@ -67,7 +69,12 @@ START = {n: CUTS[k] for k, n in enumerate(NAMES)}
 DUR = {n: CUTS[k + 1] - CUTS[k] for k, n in enumerate(NAMES)}
 
 # ================= palette =================
-if PALETTE == "sunset":
+if PALETTE == "dusk":
+    SKY0, SKY1 = (70, 58, 110), (196, 110, 104)
+    HILL1, HILL2 = (64, 50, 86), (92, 64, 96)
+    GRASS, GRASS2 = (74, 78, 62), (58, 62, 50)
+    SUN = (255, 170, 110)
+elif PALETTE == "sunset":
     SKY0, SKY1 = (255, 178, 120), (255, 226, 170)
     HILL1, HILL2 = (170, 104, 120), (206, 128, 110)
     GRASS, GRASS2 = (150, 140, 70), (122, 116, 58)
@@ -106,54 +113,77 @@ def _car(era):
     K = (30, 30, 36, 255); G = (186, 226, 246, 255); CH_ = (210, 212, 220, 255)
     def R(*b, c): d.rectangle(b, fill=c)
     def P(pts, c): d.polygon(pts, fill=c)
-    if era == 0:      # 1920s-30s: tall black tourer, upright windshield, thin wheels
+    def wheels(xs, r=4, hub=CH_, y=17):
+        for cx in xs:
+            d.ellipse([cx - r, y - r, cx + r, y + r], fill=K); d.ellipse([cx - r + 2, y - r + 2, cx + r - 2, y + r - 2], fill=hub)
+    LAMP = (255, 240, 160, 255)
+    if era == 0:      # 1921: tall black tourer, upright windshield, spoked wheels, running board
         B, B2 = (40, 40, 48, 255), (70, 70, 84, 255)
-        R(6, 10, 40, 16, c=B); R(28, 6, 40, 11, c=B)                         # body + hood
-        R(10, 1, 24, 2, c=B); R(10, 2, 11, 10, c=B); R(23, 2, 24, 10, c=B)   # roof + posts
-        R(12, 3, 22, 9, c=G); R(25, 3, 26, 9, c=G)                           # side glass + windshield
-        R(40, 8, 42, 15, c=CH_); R(6, 15, 42, 16, c=B2)                      # radiator + running board
+        R(6, 10, 40, 16, c=B); R(28, 6, 40, 11, c=B)
+        R(10, 1, 24, 2, c=B); R(10, 2, 11, 10, c=B); R(23, 2, 24, 10, c=B)
+        R(12, 3, 22, 9, c=G); R(25, 3, 26, 9, c=G)
+        R(40, 8, 42, 15, c=CH_); R(6, 15, 42, 16, c=B2); R(41, 6, 43, 7, c=LAMP)
         for cx in (12, 35):
             d.ellipse([cx - 5, 12, cx + 5, 21], fill=K); d.ellipse([cx - 3, 14, cx + 3, 19], fill=(200, 196, 180, 255))
-            d.point((cx, 16), fill=K)
-    elif era == 1:    # 40s-60s: rounded two-tone, fender skirts
+            d.line([cx - 3, 16, cx + 3, 16], fill=K); d.line([cx, 13, cx, 19], fill=K)
+    elif era == 1:    # 1946: rounded two-tone sedan with tail fins and chrome
         B, B2 = (98, 200, 186, 255), (240, 244, 236, 255)
-        d.rounded_rectangle([2, 9, 44, 18], 4, fill=B)
+        d.rounded_rectangle([3, 9, 44, 17], 4, fill=B)
+        P([(1, 4), (3, 4), (9, 10), (2, 11)], B)                      # tail fin
         P([(12, 9), (16, 3), (30, 3), (35, 9)], B2)
         P([(15, 9), (18, 5), (23, 5), (23, 9)], G); P([(25, 9), (25, 5), (29, 5), (32, 9)], G)
-        R(2, 13, 44, 13, c=CH_); R(42, 11, 44, 12, c=(255, 240, 160, 255))
-        for cx in (11, 35):
-            d.ellipse([cx - 4, 14, cx + 4, 21], fill=K); d.ellipse([cx - 2, 16, cx + 2, 19], fill=CH_)
-    elif era == 2:    # 70s-80s: long boxy sedan, vinyl roof
-        B, B2 = (214, 128, 48, 255), (110, 70, 40, 255)
+        R(3, 13, 44, 13, c=CH_); R(41, 15, 45, 16, c=CH_); R(42, 10, 44, 11, c=LAMP); R(1, 6, 2, 8, c=(240, 70, 70, 255))
+        wheels((11, 35), 4)
+    elif era == 2:    # 1964: long low muscle car, hood scoop, racing stripes, fat rear tyres
+        B, S = (204, 40, 40, 255), (250, 250, 250, 255)
+        R(0, 10, 45, 17, c=B)
+        P([(12, 10), (17, 4), (27, 4), (34, 10)], B)                  # fastback roof
+        P([(16, 10), (19, 6), (26, 6), (30, 10)], G)
+        R(36, 8, 41, 9, c=(30, 30, 36, 255))                           # hood scoop
+        R(0, 12, 45, 12, c=S); R(0, 14, 45, 14, c=S)                   # stripes
+        R(0, 8, 4, 9, c=B); R(44, 11, 45, 12, c=LAMP)                  # spoiler + lamp
+        wheels((9,), 5, (200, 200, 210, 255), 16); wheels((36,), 4)
+    elif era == 3:    # 1980: long boxy sedan, vinyl roof, square lamps, bumpers
+        B, B2 = (196, 150, 90, 255), (110, 70, 40, 255)
         R(1, 9, 45, 17, c=B)
-        P([(11, 9), (14, 3), (31, 3), (35, 9)], B2)
-        P([(14, 9), (16, 5), (22, 5), (22, 9)], G); P([(24, 9), (24, 5), (30, 5), (33, 9)], G)
-        R(1, 13, 45, 13, c=(160, 90, 30, 255)); R(44, 10, 45, 12, c=(255, 240, 160, 255)); R(0, 16, 46, 17, c=CH_)
-        for cx in (10, 36):
-            d.ellipse([cx - 4, 14, cx + 4, 21], fill=K); d.ellipse([cx - 2, 16, cx + 2, 19], fill=CH_)
-    else:             # 90s-today: rounded modern hatch/sedan
-        B, B2 = (214, 52, 64, 255), (170, 34, 48, 255)
-        d.rounded_rectangle([2, 9, 44, 18], 3, fill=B)
-        P([(10, 10), (17, 3), (30, 3), (38, 10)], B)
-        P([(14, 10), (19, 5), (24, 5), (24, 10)], G); P([(26, 10), (26, 5), (30, 5), (35, 10)], G)
-        R(2, 15, 44, 16, c=B2); R(42, 11, 44, 12, c=(255, 250, 220, 255)); R(2, 11, 3, 12, c=(255, 80, 80, 255))
-        for cx in (11, 35):
-            d.ellipse([cx - 4, 14, cx + 4, 21], fill=K); d.ellipse([cx - 2, 16, cx + 2, 19], fill=(176, 180, 190, 255))
+        P([(11, 9), (13, 3), (31, 3), (34, 9)], B2)
+        R(14, 5, 21, 9, c=G); R(24, 5, 31, 9, c=G)
+        R(1, 13, 45, 13, c=(150, 105, 60, 255)); R(43, 10, 45, 12, c=LAMP); R(0, 16, 46, 17, c=CH_)
+        wheels((10, 36), 4)
+    elif era == 4:    # 1997: tall boxy SUV, roof rack, spare wheel, high clearance
+        B, B2 = (52, 110, 70, 255), (34, 80, 50, 255)
+        R(3, 2, 42, 15, c=B); R(42, 7, 45, 15, c=B)
+        R(5, 0, 38, 0, c=(40, 40, 48, 255)); R(8, 1, 8, 1, c=K); R(34, 1, 34, 1, c=K)   # roof rack
+        R(6, 4, 15, 8, c=G); R(17, 4, 27, 8, c=G); R(29, 4, 39, 8, c=G)
+        R(3, 12, 45, 13, c=B2); R(44, 9, 45, 10, c=LAMP)
+        d.ellipse([0, 6, 5, 13], fill=K)                                  # spare wheel
+        wheels((11, 36), 5, (170, 170, 180, 255), 16)
+    else:             # 2015: sleek EV, smooth roof curve, light strip, aero wheels
+        B, B2 = (226, 232, 240, 255), (60, 140, 230, 255)
+        d.rounded_rectangle([1, 9, 45, 17], 4, fill=B)
+        d.pieslice([6, 2, 42, 22], 180, 360, fill=B)
+        P([(13, 9), (18, 4), (30, 4), (37, 9)], (40, 60, 90, 255))     # panoramic glass
+        R(2, 14, 44, 14, c=B2); R(41, 11, 45, 11, c=(160, 230, 255, 255)); R(1, 11, 2, 12, c=(255, 60, 80, 255))
+        wheels((11, 35), 4, (120, 200, 255, 255))
     a = np.array(im); al = a[..., 3] > 0
     ring = np.zeros_like(al)
     ring[1:, :] |= al[:-1, :]; ring[:-1, :] |= al[1:, :]; ring[:, 1:] |= al[:, :-1]; ring[:, :-1] |= al[:, 1:]
     ring &= ~al; a[ring] = OUTL
     return Image.fromarray(a)
-CARS = [_car(e) for e in range(4)]
+CARS = [_car(e) for e in range(6)]
 CARS2 = [c.resize((CW * 2, CH * 2), Image.NEAREST) for c in CARS]
-ERA_START = [1921, 1946, 1965, 1990]
+ERA_START = [1921, 1946, 1964, 1980, 1997, 2015]
+ERA_TAG = ["1920S TOURER", "1950S FINS", "1960S MUSCLE CAR", "1980S BOXY SEDAN", "1990S SUV BOOM", "2010S ELECTRIC"]
 def era_of(y): return max(i for i, s in enumerate(ERA_START) if y >= s)
 
 # ================= badges (one per milestone; text + colour) =================
-BADGES = {1968: ("BELTS", BLUE), 1970: ("NHTSA", INK), 1974: ("55 MPH", GOLD),
-          1984: ("BELT LAW", BLUE), 1998: ("AIRBAGS", ACC), 2012: ("ESC", GOOD)}
-assert sorted(BADGES) == [y for y, _ in MIL]
-BANNER_MIL = {1968: ("1968: SEAT BELTS", "REQUIRED IN NEW CARS"),
+PURP = (128, 84, 176)
+# yardsticks on the graph: short label, colour, label row (staggered so nothing overlaps)
+GMIL = {1956: ("HWYS", PURP, 0), 1968: ("BELTS", BLUE, 1), 1970: ("NHTSA", INK, 2), 1974: ("55 MPH", GOLD, 0),
+        1984: ("BELT LAW", BLUE, 3), 1998: ("AIRBAGS", ACC, 1), 2012: ("ESC", GOOD, 2)}
+assert sorted(GMIL) == [y for y, _ in MIL]
+BANNER_MIL = {1956: ("1956: INTERSTATE HIGHWAYS", "66,000 KM · 41,000 MI OF FREEWAYS"),
+              1968: ("1968: SEAT BELTS", "REQUIRED IN NEW CARS"),
               1970: ("1970: NHTSA", "FEDERAL ROAD SAFETY AGENCY"),
               1974: ("1974: 55 MPH LIMIT", "NATIONWIDE · RATE -14% IN ONE YEAR"),
               1984: ("1984: FIRST BELT LAW", "NEW YORK · + DRINKING AGE 21 ACT"),
@@ -219,7 +249,12 @@ def draw_scene(img, T):
         if yi in BIGDROP and sy < .35: hop = -int(round(5 * math.sin(math.pi * sy / .35)))
         cy = ROAD_Y1 - 8 - 2 * CH + 2 * (bob + hop)
         sp = CARS2[e]
-        img.paste(sp, (CAR_X, cy), sp)
+        if yi in ERA_START[1:] and sy < .5:          # the new car pushes the old one off screen
+            f = ease(sy / .5); old = CARS2[e - 1]
+            img.paste(old, (int(CAR_X + f * (AW + 10)), cy), old)
+            img.paste(sp, (int(lerp(-2 * CW - 6, CAR_X, f)), cy), sp)
+        else:
+            img.paste(sp, (CAR_X, cy), sp)
         # era change: dust puff
         if yi in ERA_START[1:] and sy < .5:
             rnd = random.Random(yi)
@@ -237,8 +272,6 @@ def draw_scene(img, T):
         f = ease(T / (T0 - BEAT))
         x = int(lerp(-2 * CW - 4, CAR_X, f)); sp = CARS2[0]
         img.paste(sp, (x, ROAD_Y1 - 8 - 2 * CH), sp)
-    # badges row background
-    d.rectangle([0, BADGE_Y - 2, AW, BADGE_Y + 16], fill=GRASS2)
     return img
 
 def post_text(c, T):
@@ -250,19 +283,15 @@ def post_text(c, T):
             a = T - tyr(y); hot = 0 <= a < .25
             text(W, 2 * x + 1, 2 * (ROAD_Y0 - 26) + 2, str(y), fill=WHITE if hot else INK, align="c")
 
-def badge_text(c, T):
-    W = c.t; yi = year_at(T) if T >= T0 else Y0Y - 1
-    got = [(y, BADGES[y]) for y in sorted(BADGES) if T >= tyr(y)]
-    x = 8
-    if not got:
-        text(W, 180, 2 * BADGE_Y + 6, "SAFETY RULES: NONE YET", fill=WHITE, align="c"); return
-    # 2 rows of 3
-    for i, (y, (lab, col)) in enumerate(got):
-        row, k = divmod(i, 3)
-        bx = 8 + k * 116; by = 2 * BADGE_Y - 2 + row * 17
-        a = T - tyr(y); pop = a < .3
-        W.rectangle([bx, by, bx + 112, by + 15], fill=WHITE if pop else col)
-        text(W, bx + 56, by - 2, f"{lab} {y}", fill=col if pop else WHITE, align="c")
+def era_tag(c, T):
+    """the car's era, tagged above the car; flashes when a new car arrives"""
+    W = c.t
+    if T < T0: return
+    yi = year_at(T); e = era_of(yi); tag = ERA_TAG[e]; a = T - tyr(ERA_START[e])
+    pop = e > 0 and 0 <= a < 1.2
+    w = 8 * len(tag) + 12; x0, y0 = 2 * CAR_X, 326
+    W.rectangle([x0, y0, x0 + w, y0 + 18], fill=GOLD if pop else HUDBG)
+    text(W, x0 + 6, y0 - 1, tag, fill=INK if pop else HUDINK2)
 
 def fmt_m(x):
     return f"{x:.0f}" if x >= 100 else f"{x:.1f}"
@@ -284,9 +313,9 @@ def counter(c, T):
         text(W, 180, 116, "OF DRIVING IN THE USA", fill=ACC, align="c")
 
 def graph(c, T):
-    W = c.t; x0, x1, gy0, gy1 = 30, 336, 544, 616
-    W.rectangle([16, 506, 344, 636], fill=HUDBG); W.rectangle([16, 506, 344, 507], fill=HUDINK)
-    text(W, 180, 510, "DEATHS PER 161 M KM · 100 M MI (LOG)", fill=HUDINK, align="c")
+    W = c.t; x0, x1, gy0, gy1 = 30, 336, 550, 612
+    W.rectangle([16, 462, 344, 636], fill=HUDBG); W.rectangle([16, 462, 344, 463], fill=HUDINK)
+    text(W, 180, 465, "DEATHS PER 161 M KM · 100 M MI (LOG)", fill=HUDINK, align="c")
     def X(y): return x0 + (x1 - x0) * (y - Y0Y) / (Y1Y - Y0Y)
     def Y(v): return gy0 + (gy1 - gy0) * level(v)     # top = more deaths
     for v in (20, 10, 5, 2, 1.08):
@@ -294,6 +323,14 @@ def graph(c, T):
     text(W, x0 - 2, Y(24.08) - 9, "24", fill=HUDINK2, align="r")
     text(W, x0 - 2, Y(1.08) - 9, "1", fill=HUDINK2, align="r")
     show = Y1Y if T >= T_END else (year_at(T) if T >= T0 else Y0Y - 1)
+    # yardsticks: one coloured line per milestone, label staggered on 3 rows above the curve
+    for my, (lab, col, row) in GMIL.items():
+        if show < my: continue
+        xm = int(X(my)); ly = 484 + 13 * row
+        a = T - tyr(my); pop = 0 <= a < .4
+        for yy in range(ly + 14, gy1 + 3, 3): W.line([xm, yy, xm, yy + 1], fill=col)
+        if pop: W.rectangle([xm + 1, ly + 2, xm + 5 + 8 * len(lab), ly + 15], fill=col)
+        text(W, xm + 3, ly - 2, lab, fill=HUDBG if pop else col)
     pts = [(X(y), Y(RATE[y])) for y in YEARS if y <= show]
     if len(pts) > 1:
         for (ax, ay), (bx, by) in zip(pts, pts[1:]): W.line([ax, ay, bx, by], fill=ACC, width=2)
@@ -302,9 +339,7 @@ def graph(c, T):
     for yy in (1921, 1972, 2014, 2025):
         if (show >= yy or yy == 1921):
             al = {1921: "l", 1972: "c", 2014: "r", 2025: "r"}[yy]
-            text(W, X(yy) - (2 if yy == 2014 else 0), 620, str(yy), fill=HUDINK2 if yy != 2014 else GOOD, align=al)
-        if show >= yy and yy in (1972, 2014):
-            W.line([X(yy), gy0 - 2, X(yy), gy1 + 2], fill=HUDINK2 if yy == 1972 else GOOD)
+            text(W, X(yy) - (2 if yy == 2014 else 0), 616, str(yy), fill=HUDINK2 if yy != 2014 else GOOD, align=al)
 
 def hud(c, T):
     W = c.t
@@ -333,6 +368,7 @@ BANNERS = [   # t0, t1, title, sub, big, colour
     (tyr(1921), tyr(1921) + 2.2, "1921", "EVERY BEEP = ONE YEAR", True, ACC),
     (tyr(1938), tyr(1938) + 1.8, "HALF THE 1921 RATE", "1938 · 11.46 DEATHS PER 100 M MI", False, GOOD),
     (tyr(1943), tyr(1943) + 1.4, "1943: THE RATE GOES UP", "", False, ACC),
+    (tyr(1956), tyr(1956) + 2.0) + BANNER_MIL[1956] + (False, PURP),
     (tyr(1957), tyr(1957) + 1.8, "4X SAFER THAN 1921", "1957", False, GOOD),
     (tyr(1968), tyr(1968) + 1.6) + BANNER_MIL[1968] + (False, BLUE),
     (tyr(1970), tyr(1970) + 1.2) + BANNER_MIL[1970] + (False, INK),
@@ -348,13 +384,18 @@ BANNERS = [   # t0, t1, title, sub, big, colour
 ]
 assert round(RATE[1921] / RATE[2025]) == 22
 def banner(c, T):
+    """milestones in a second slot under the first; in each slot the latest banner wins"""
+    slot = {}
     for t0, t1, tt, sub, big, col in BANNERS:
-        if t0 <= T < t1: banner_box(c.t, BY, tt, sub, big, T - t0, col)
+        k = 1 if (tt[:4].isdigit() and int(tt[:4]) in GMIL and tt[4] == ":") else 0
+        if t0 <= T < t1: slot[k] = (t0, tt, sub, big, col)
+    for k, (t0, tt, sub, big, col) in slot.items():
+        banner_box(c.t, BY + 72 * k, tt, sub, big, T - t0, col)
 
 def frame(T):
     a = np.zeros((AH, AW, 3), np.uint8); a[:] = FRAME
     img = draw_scene(Image.fromarray(a), T)
-    c = Ctx(np.array(img)); post_text(c, T); badge_text(c, T); graph(c, T); counter(c, T); hud(c, T)
+    c = Ctx(np.array(img)); post_text(c, T); era_tag(c, T); graph(c, T); counter(c, T); hud(c, T)
     return c
 
 def sc_intro(t):
@@ -372,7 +413,7 @@ def sc_years(name):
 
 def sc_outro(t):
     T = T_END + t; c = frame(T_END - 1e-3); W = c.t
-    W.rectangle([16, 46, 344, 330], fill=HUDBG); W.rectangle([16, 46, 344, 48], fill=ACC)
+    W.rectangle([16, 46, 344, 348], fill=HUDBG); W.rectangle([16, 46, 344, 48], fill=ACC)
     text(W, 180, 54, "1 DEATH EVERY", fill=HUDINK2, align="c")
     if t > .1:
         text(W, 180, 74, "1921: 6.7 M KM", size=40, fill=ACC, align="c")
@@ -398,7 +439,7 @@ def compose_light(c):
     al = tb[..., 3:4].astype(np.float32) / 255
     return (big * (1 - al) + tb[..., :3] * al).astype(np.uint8)
 
-MOMENTS = [tyr(1974), T_REC, tyr(2020)]
+MOMENTS = [tyr(1974), T_REC, tyr(2020)] + [tyr(y) for y in ERA_START[1:]]
 def render_frame(idx, t):
     name = NAMES[idx]; T = START[name] + t
     random.seed(int(T * 1000))
@@ -432,8 +473,8 @@ if __name__ == "__main__":
             T = float(x); idx = max(i for i, n in enumerate(NAMES) if START[n] <= T)
             Image.fromarray(render_frame(idx, T - START[NAMES[idx]])).resize((540, 960), Image.LANCZOS).save(f"{out}/t{T:05.2f}.png")
     elif mode == "cars":
-        im = Image.new("RGB", (CW * 4 * 4 + 40, CH * 4 + 8), SKY1)
-        for i in range(4):
+        im = Image.new("RGB", (CW * 4 * 6 + 48, CH * 4 + 8), SKY1)
+        for i in range(6):
             sp = CARS[i].resize((CW * 4, CH * 4), Image.NEAREST); im.paste(sp, (i * (CW * 4 + 8), 4), sp)
         im.save(f"{out}/cars.png")
     elif mode == "info":

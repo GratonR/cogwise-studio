@@ -28,3 +28,24 @@ Musique `us_roads_audio.py` : boucle F–C–Dm–Bb 96 BPM · donnée → degr�
 courbe → arrangement (basse marchante 1946, caisse claire 1970, double charleston 1995) · cassures 1943 et 2020 (le taux remonte) : batterie coupée,
 seconde bémol · drop : 2014 record bas = crash + arpège sur 2 octaves (montée 2 mesures avant). Notes hors gamme = seulement les 2 cassures voulues ;
 note la plus aiguë = Bb6 (écho d'arpège), pas de glissando. Son : loudnorm 2 passes, -14 LUFS.
+
+## RETRAVAIL r1 · étape 3 visuels (2 déc. 2026, ~19:40 UTC) — musique « Moteur » 100 BPM choisie par Guillaume
+Horloge à 100 BPM : intro 2,4 s · 1921 → 2025 = 105 temps · fin 1 mesure · outro 3 s = **70,2 s** (dans 62–75 s, rien retiré).
+Changé : 6 voitures bien distinctes (1921 tourer, 1946 berline à ailerons, 1964 muscle car, 1980 berline carrée, 1997 SUV, 2015 électrique),
+la nouvelle pousse l'ancienne hors de l'écran + étiquette d'époque (cosmétique, aucun modèle ni marque) ; jalons = lignes-étalons colorées
+sur le graphe (HWYS 1956, BELTS 1968, NHTSA 1970, 55 MPH 1974, BELT LAW 1984, AIRBAGS 1998, ESC 2012), étiquettes sur 4 rangées
+sans chevauchement ; bandeaux de jalons dans un 2e emplacement (plus de collision avec 1957/1972) ; rangée de badges supprimée (redondante).
+Nouveau jalon 1956 : Federal-Aid Highway Act, 41 000 mi (66 000 km) d'Interstates prévus — FHWA (history_eisenhower_interstate_system)
++ National Archives (milestone documents) ; 2e source ajoutée pour 1970 (NHTSA), 1974 (TRB SR 204), 2012 (NHTSA FMVSS).
+Frames relues : 1,0 · 17,65 (1946, changement) · 23,7 (1956) · 28,4 (1964) · 33,3 (1972) · 41,0 (1985) · 48,2 (1997) · 58,5 (2014) ·
+59,05 (2015) · 62,2 (2020) · 65,0 (2025) · 68,5 (outro). Chiffres du compteur inchangés (mêmes données). Outro : panneau allongé (l'étiquette
+d'époque dépassait). Variante « dusk » (crépuscule violet, plus grave) prête : ROADS_PAL=dusk.
+Musique us_roads_audio.py réécrite (Em–C–Am–B, basse moteur en doubles-croches dès 1946, claps dès 1970, coupure d'un temps avant chaque grosse baisse puis crash).
+
+## RETRAVAIL r1 · étape 4 rendu final (2 déc. 2026, ~21:55 UTC) — « Ça me va (coucher de soleil) » (decision-us-roads-r2)
+Rendu `ROADS_PAL=sunset`, 1080×1920, 30 i/s, ffprobe 70,25 s (dans 62–75 s, tempo 100 BPM inchangé).
+Planche contact relue sur le MP4 final : 1,0 · 17,65 · 23,7 · 28,4 · 33,3 · 41,0 · 48,2 · 58,5 · 59,05 · 62,2 · 65,0 · 68,5.
+Recalcul compteur = CSV : 1946 9,35 → 10,7 M mi = 17,2 M km ✔ · 1956 6,05 → 16,5 / 26,6 ✔ · 1964 5,39 → 18,6 / 29,9 ✔ · 1972 4,33 → 23,1 / 37,2, 54 589 morts ✔ ·
+1985 2,47 → 40,5 / 65,2 ✔ · 1997 1,65 → 60,6 / 97,5 ✔ · 2014 1,08 → 92,6 / 149 ✔ · 2015 1,15 → 87,0 / 140 ✔ · 2020 1,34 → 74,6 / 120 ✔ · 2025 (est.) 1,10 → 90,9 / 146 ✔.
+Étalons sur le graphe lisibles, étiquettes sans chevauchement, rien de coupé. Son : limiteur crête + gain, -14,0 LUFS, -1,5 dBTP.
+Couverture : image 1921 (« IN 1921, EVERY 4 MILLION MILES KILLED SOMEONE ») + titre « 1921: one death every 4 million miles ».
