@@ -28,3 +28,16 @@ Musique `us_roads_audio.py` : boucle F–C–Dm–Bb 96 BPM · donnée → degr�
 courbe → arrangement (basse marchante 1946, caisse claire 1970, double charleston 1995) · cassures 1943 et 2020 (le taux remonte) : batterie coupée,
 seconde bémol · drop : 2014 record bas = crash + arpège sur 2 octaves (montée 2 mesures avant). Notes hors gamme = seulement les 2 cassures voulues ;
 note la plus aiguë = Bb6 (écho d'arpège), pas de glissando. Son : loudnorm 2 passes, -14 LUFS.
+
+## RETRAVAIL r1 · étape 3 visuels (2 déc. 2026, ~19:40 UTC) — musique « Moteur » 100 BPM choisie par Guillaume
+Horloge à 100 BPM : intro 2,4 s · 1921 → 2025 = 105 temps · fin 1 mesure · outro 3 s = **70,2 s** (dans 62–75 s, rien retiré).
+Changé : 6 voitures bien distinctes (1921 tourer, 1946 berline à ailerons, 1964 muscle car, 1980 berline carrée, 1997 SUV, 2015 électrique),
+la nouvelle pousse l'ancienne hors de l'écran + étiquette d'époque (cosmétique, aucun modèle ni marque) ; jalons = lignes-étalons colorées
+sur le graphe (HWYS 1956, BELTS 1968, NHTSA 1970, 55 MPH 1974, BELT LAW 1984, AIRBAGS 1998, ESC 2012), étiquettes sur 4 rangées
+sans chevauchement ; bandeaux de jalons dans un 2e emplacement (plus de collision avec 1957/1972) ; rangée de badges supprimée (redondante).
+Nouveau jalon 1956 : Federal-Aid Highway Act, 41 000 mi (66 000 km) d'Interstates prévus — FHWA (history_eisenhower_interstate_system)
++ National Archives (milestone documents) ; 2e source ajoutée pour 1970 (NHTSA), 1974 (TRB SR 204), 2012 (NHTSA FMVSS).
+Frames relues : 1,0 · 17,65 (1946, changement) · 23,7 (1956) · 28,4 (1964) · 33,3 (1972) · 41,0 (1985) · 48,2 (1997) · 58,5 (2014) ·
+59,05 (2015) · 62,2 (2020) · 65,0 (2025) · 68,5 (outro). Chiffres du compteur inchangés (mêmes données). Outro : panneau allongé (l'étiquette
+d'époque dépassait). Variante « dusk » (crépuscule violet, plus grave) prête : ROADS_PAL=dusk.
+Musique us_roads_audio.py réécrite (Em–C–Am–B, basse moteur en doubles-croches dès 1946, claps dès 1970, coupure d'un temps avant chaque grosse baisse puis crash).
