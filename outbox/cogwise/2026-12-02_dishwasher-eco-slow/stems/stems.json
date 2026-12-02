@@ -1,0 +1,41 @@
+{
+  "duration": 70.867,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "dishwasher-eco-slow",
+  "title": "Your dishwasher's slowest program is the cheapest one 🍽️ #Shorts",
+  "beat_starts": [
+    0.15,
+    5.268,
+    10.719,
+    16.13,
+    20.306,
+    25.611,
+    29.743,
+    35.663,
+    41.727,
+    48.188,
+    54.209,
+    58.904,
+    64.899
+  ]
+}
