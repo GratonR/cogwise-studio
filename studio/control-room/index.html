@@ -1340,7 +1340,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v127 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v128 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1362,7 +1362,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v127 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v128 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -3264,8 +3264,11 @@ function renderHealth(){ const box = $("health"); if (!box) return; clear(box);
 }
 async function answer(r, value, msg){
   if (!db){ toast("La base n'est pas disponible sur cet écran."); return; }
+  /* v128 : la carte change d'état tout de suite à l'écran (sans attendre la base) ; si l'écriture échoue, elle revient comme avant */
+  const loc = (S.raw.requests || []).find(q => q._id === r._id); const before = loc ? { status: loc.status, answer: loc.answer } : null;
+  if (loc){ loc.status = "answered"; loc.answer = value; try { renderSoon(); } catch(_){} }
   try { await db.doc("requests/"+r._id).update({ status:"answered", answer:value, answered_at:new Date().toISOString() }); toast(msg); }
-  catch(e){ toast("Réponse non enregistrée. Recharge la page et réessaie."); }
+  catch(e){ if (loc && before){ Object.assign(loc, before); try { renderSoon(); } catch(_){} } toast("Réponse non enregistrée, la carte est revenue. Réessaie."); }
 }
 
 async function fire(trigger, text, okMsg){
@@ -5472,6 +5475,19 @@ try { RD.mode = localStorage.getItem("rd-mode2") || "debat"; RD.voice = !!localS
   RD_DICT.onFinal(({ text }) => { if (!text) return; rdBase = (rdBase ? rdBase.replace(/\s+$/, "") + " " : "") + text; const t = ta(); if (t) t.value = rdBase; });
   RD_DICT.onState(({ state }) => { RD.listening = state === "listening"; const b = $("rd-mic"); if (b){ b.setAttribute("aria-pressed", RD.listening ? "true" : "false"); b.setAttribute("aria-label", RD.listening ? "Arrêter la dictée" : "Dicter"); } });
 })();
+
+/* v128 · plus de « refresh » visible : chaque redessin garde ta position dans la page, les blocs que tu as ouverts ou fermés,
+   et le champ où tu écris (curseur compris). Les mises à jour qui arrivent en rafale sont déjà groupées (renderSoon, 120 ms). */
+function uiKey(s){ return (s.textContent || "").replace(/\(\d+\)|\d+/g, "").replace(/\s+/g, " ").trim(); }
+function keepUI(fn){ return function(){
+  const y = scrollY, v0 = route._v, ae = document.activeElement, aid = ae && ae.id, sel = ae && typeof ae.selectionStart === "number" ? [ae.selectionStart, ae.selectionEnd] : null;
+  const open = new Set(), shut = new Set(); for (const s of document.querySelectorAll("details > summary")) (s.parentElement.open ? open : shut).add(uiKey(s));
+  const r = fn.apply(this, arguments);
+  for (const s of document.querySelectorAll("details > summary")){ const k = uiKey(s); if (open.has(k)) s.parentElement.open = true; else if (shut.has(k)) s.parentElement.open = false; }
+  if (route._v === v0 && Math.abs(scrollY - y) > 2) scrollTo(0, y);
+  if (aid && document.activeElement && document.activeElement.id !== aid){ const n = document.getElementById(aid); if (n && n.offsetParent !== null){ try { n.focus({ preventScroll: true }); if (sel && n.setSelectionRange) n.setSelectionRange(sel[0], sel[1]); } catch(_){} } }
+  return r; }; }
+render = keepUI(render); rdPaint = keepUI(rdPaint); renderPlanning = keepUI(renderPlanning); renderBank = keepUI(renderBank);
 </script>
 
 </body></html>
