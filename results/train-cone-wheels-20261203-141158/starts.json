@@ -1,0 +1,30 @@
+{
+ "id": "train-cone-wheels-20261203-141158",
+ "beat_starts": [
+  0.15,
+  5.971,
+  11.487,
+  16.631,
+  21.676,
+  26.785,
+  30.797,
+  35.475,
+  40.839,
+  47.794,
+  53.197,
+  58.795,
+  63.191
+ ],
+ "duration": 67.182,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-03T15:13:10",
+ "seconds": 51.9
+}
