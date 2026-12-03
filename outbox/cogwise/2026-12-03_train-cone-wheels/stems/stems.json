@@ -1,0 +1,41 @@
+{
+  "duration": 69.133,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "train-cone-wheels",
+  "title": "Train wheels have no steering. The cone shape does it 🚆 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.971,
+    11.487,
+    16.631,
+    21.676,
+    26.785,
+    30.797,
+    35.475,
+    40.839,
+    47.794,
+    53.197,
+    58.795,
+    63.191
+  ]
+}

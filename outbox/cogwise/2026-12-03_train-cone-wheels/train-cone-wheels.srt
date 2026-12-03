@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:05,801
+A train has no steering wheel, and its wheels can't turn. Yet it takes every curve.
+
+2
+00:00:05,971 --> 00:00:11,317
+The secret is the wheels themselves: each tread is shaped like a cone.
+
+3
+00:00:11,487 --> 00:00:16,461
+Both wheels are pressed onto one solid axle, so they always spin together.
+
+4
+00:00:16,631 --> 00:00:21,506
+On a curve, that's a problem: the outer rail is longer than the inner one.
+
+5
+00:00:21,676 --> 00:00:26,615
+On a quarter turn, the outer rail is over two metres, seven feet, longer.
+
+6
+00:00:26,785 --> 00:00:30,627
+Look at the tread in cross section: it slopes, about one in twenty.
+
+7
+00:00:30,797 --> 00:00:35,305
+In the curve, the whole axle slides slightly toward the outside.
+
+8
+00:00:35,475 --> 00:00:40,669
+Now the outer wheel rolls on a bigger diameter, the inner wheel on a smaller one.
+
+9
+00:00:40,839 --> 00:00:47,624
+Same spin, but the outer wheel covers more ground per turn, so the axle swings into the curve.
+
+10
+00:00:47,794 --> 00:00:53,027
+A car needs a differential for this. A train just needs geometry.
+
+11
+00:00:53,197 --> 00:00:58,625
+The big inner rims, the flanges, are only a safety net for tight curves.
+
+12
+00:00:58,795 --> 00:01:03,021
+Two cones on one axle: the train steers itself.
+
+13
+00:01:03,191 --> 00:01:09,098
+Cogwise: how things work. Follow for the next one!
