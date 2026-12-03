@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:04,208
+Your toaster never pushes the toast up. It just lets go.
+
+2
+00:00:04,378 --> 00:00:08,993
+The pop comes from a spring you loaded yourself when you pressed the lever.
+
+3
+00:00:09,163 --> 00:00:14,343
+Inside, your bread rides on a metal tray that slides on a rail.
+
+4
+00:00:14,513 --> 00:00:19,537
+Push the lever, and the tray drags a spring down, stretched tight.
+
+5
+00:00:19,707 --> 00:00:25,267
+At the bottom, a steel plate on the tray meets an electromagnet, and sticks.
+
+6
+00:00:25,437 --> 00:00:30,565
+That push also closes a switch, so the wires on both sides glow red.
+
+7
+00:00:30,735 --> 00:00:36,082
+Meanwhile, a capacitor slowly fills through a resistor. That's the timer.
+
+8
+00:00:36,252 --> 00:00:42,498
+Your browning knob just changes that resistor: bigger resistance, slower fill, darker toast.
+
+9
+00:00:42,668 --> 00:00:47,683
+Once it's full, the circuit cuts the magnet. Nothing holds the tray now.
+
+10
+00:00:47,853 --> 00:00:53,682
+The spring snaps back, the toast jumps, and the switch opens, cutting the heat.
+
+11
+00:00:53,852 --> 00:01:00,740
+Older toasters used a metal strip that bends when hot, so in a cold kitchen the first slice came out darker.
+
+12
+00:01:00,910 --> 00:01:06,358
+Your push loads the spring. The toaster only decides when to let go.
+
+13
+00:01:06,528 --> 00:01:12,434
+Cogwise: how things work. Follow for the next one!

@@ -1,0 +1,41 @@
+{
+  "duration": 72.5,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "toaster-lets-go",
+  "title": "Your toaster doesn't push the toast up. It just lets go 🍞 #Shorts",
+  "beat_starts": [
+    0.15,
+    4.378,
+    9.163,
+    14.513,
+    19.707,
+    25.437,
+    30.735,
+    36.252,
+    42.668,
+    47.853,
+    53.852,
+    60.91,
+    66.528
+  ]
+}
