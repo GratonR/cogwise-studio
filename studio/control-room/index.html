@@ -1046,6 +1046,14 @@ body.two-col .pl-head{flex-wrap:wrap}
 .mis-topo{display:grid;gap:8px;border-left:3px solid var(--acc);padding-left:12px}.mis-t p{margin:2px 0 0}.mis-t small{color:var(--muted)}.mis-t.old{opacity:.75}
 .mis-src{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;margin:4px 0 0 46px}
 .rd-reu textarea{width:100%}
+
+/* v132 · expert de la page */
+#exp-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#exp-panel{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;width:min(440px,calc(100vw - 32px));max-height:min(70vh,640px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);margin:0}
+.exp-head{display:flex;gap:10px;align-items:center}.exp-head .grow{flex:1;min-width:0}.exp-head small{display:block;color:var(--muted)}
+.exp-thread{overflow:auto;display:grid;gap:8px;align-content:start;min-height:120px}
+.exp-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.exp-in textarea{min-height:44px}
+@media (max-width:760px){#exp-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}#exp-panel{left:8px;right:8px;width:auto;bottom:calc(130px + env(safe-area-inset-bottom,0px));max-height:60vh}}
 /* ===== Rédac v126 · réunion ===== */
 .rd-view{display:inline-grid;grid-auto-flow:column;margin-bottom:12px}
 .rd-reu{border:1px solid var(--ink);background:var(--card);padding:18px;display:grid;gap:14px;max-width:900px}
@@ -1350,7 +1358,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v131 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v132 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1372,7 +1380,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v131 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v132 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -2050,6 +2058,7 @@ function route(){ const ALIAS = { liens: "reglages", episodes: "publications", m
     sn.append(seg); } }
   const two = v === "planning" && matchMedia("(min-width:1280px)").matches; document.body.classList.toggle("two-col", two);
   if (two){ const bk = document.querySelector('section[data-view="banque"]'); if (bk) bk.hidden = false; }
+  try { expPaint(); } catch(_){}
   if (v === "atelier") try { renderAtelier(); } catch(_){}
   else if (render._late) setTimeout(() => { if (!atlVisible() && render._late) render(); }, 0);
   if (v === "publications") try { renderPubTrack(); } catch(_){}
@@ -5611,6 +5620,109 @@ function keepUI(fn){ return function(){
   if (aid && document.activeElement && document.activeElement.id !== aid){ const n = document.getElementById(aid); if (n && n.offsetParent !== null){ try { n.focus({ preventScroll: true }); if (sel && n.setSelectionRange) n.setSelectionRange(sel[0], sel[1]); } catch(_){} } }
   return r; }; }
 render = keepUI(render); rdPaint = keepUI(rdPaint); renderPlanning = keepUI(renderPlanning); renderBank = keepUI(renderBank);
+/* ===================== v132 · brique 3 : un EXPERT sur chaque page =====================
+   Bouton « Demander » en bas à droite : l'expert de la page répond avec les données de la page (questions rapides, quelques secondes).
+   Persistant : expert_threads/<agent> garde la conversation. Mémoire commune : meta/agents.facts (« retiens que… »), lue par tous
+   les experts, la réunion de nuit et les missions ; chaque expert voit aussi les derniers échanges des autres.
+   Il peut proposer des actions (ouvrir une page, produire, garder une idée, lancer une mission, lancer un relevé / un scan) :
+   chacune demande ta confirmation. Une question qui demande de vraies recherches → il propose une mission. */
+const EXPERTS = {
+  maintenant: { name: "Assistant", ini: "AS", role: "garde la vue d'ensemble : ce qui attend Guillaume, quoi faire en premier", views: ["a-faire", "montage"] },
+  agenda: { name: "Planificateur", ini: "PL", role: "gère le planning, la banque et les créneaux de publication", views: ["planning", "banque", "publications", "publications episodes"] },
+  analyste: { name: "Analyste", ini: "AN", role: "lit les chiffres (vues, abonnés, rétention, argent) et dit ce qui marche et pourquoi", views: ["stats", "plateformes", "argent", "appris"] },
+  systeme: { name: "Agent système", ini: "SY", role: "connaît le stockage, les tâches planifiées, leur santé et les réglages", views: ["systeme", "reglages", "setup"] },
+  commu: { name: "Community manager", ini: "CM", role: "lit les commentaires et propose quoi répondre", views: ["commentaires"] },
+  long: { name: "Format long", ini: "FL", role: "suit les épisodes longs : production, validation, sortie", views: ["serie"] },
+  idees: { name: "Boîte à idées", ini: "ID", role: "connaît la boîte à idées et ce qui a déjà été fait ou écarté", views: ["idees"] } };
+const EXP = { open: false, busy: false, threads: {}, mem: null };
+function expFor(v){ for (const [id, e] of Object.entries(EXPERTS)) if (e.views.includes(v)) return Object.assign({ id }, e); return null; }
+const expJ = (x, n) => { try { return JSON.stringify(x).slice(0, n || 4000); } catch (_){ return ""; } };
+function expCtx(ag){
+  const R = S.raw || {}, ch = CUR, L = [];
+  L.push("Aujourd'hui : " + new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) + ". Chaîne affichée : " + (rdChanName(ch) || ch) + ". Chaînes : " + (S.channels || []).map(c => c._id + " (" + (c.name || "") + ", " + (c.status || "") + ")").join(", ") + ".");
+  const reqs = (R.requests || []).filter(q => q.status === "open" || q.status === "answered").map(q => ({ id: q._id, ch: q.channel, type: q.type, status: q.status, titre: q.title, le: q.created_at }));
+  const drafts = (R.drafts || []).filter(d => !d.archived && !d.test).map(d => ({ slug: d._id, ch: d.channel || "cogwise", court: d.court || d.titre, slot: d.slot || null, auto: d.slot_ok === true, retravail: d.rework && d.rework.done === false, repost: !!d.repost_of }));
+  const eps = (R.episodes || []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 25).map(e => ({ slug: e.slug || e._id, ch: e.channel || "cogwise", date: e.date, titre: e.titre || e.court, ok: (e.pub || {}).ok }));
+  if (ag.id === "maintenant") L.push("CARTES QUI ATTENDENT : " + expJ(reqs, 5000), "BANQUE : " + expJ(drafts, 2500));
+  if (ag.id === "agenda") L.push("BANQUE ET PLANNING (drafts) : " + expJ(drafts, 5000), "CADENCES : " + expJ((S.channels || []).map(c => ({ ch: c._id, cadence: c.cadence })), 1200), "DERNIERS ÉPISODES : " + expJ(eps, 3000), "FORMATS LONGS : " + expJ((S.longform || []).map(x => ({ id: x._id, titre: x.titre, statut: x.statut, pub_at: x.pub_at })), 1200));
+  if (ag.id === "analyste"){ const P = (S.posts || []).slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 40).map(p => ({ ep: p.episode, pf: p.platform, vues: p.views, likes: p.likes, ret: p.ret_5s || p.avg_watch_s, date: p.published_at || p.date }));
+    L.push("STATS DE LA CHAÎNE AFFICHÉE (meta) : " + expJ(S.meta, 2500), "POSTS (top 40 par vues) : " + expJ(P, 6000), "DERNIERS ÉPISODES : " + expJ(eps, 2500)); }
+  if (ag.id === "systeme") L.push("STOCKAGE (meta/storage) : " + expJ(S.storage, 4000), "SANTÉ DES TÂCHES : " + expJ(HEALTH.list, 4000), "TÂCHES CONNUES : " + expJ(TRIG, 800));
+  if (ag.id === "commu") L.push("COMMENTAIRES RÉCENTS : " + expJ((S.comments || []).slice(-40).map(c => ({ ep: c.episode, pf: c.platform, auteur: c.author, texte: c.text, rep: c.reply_status || c.status })), 6000));
+  if (ag.id === "long") L.push("FORMATS LONGS : " + expJ(S.longform, 6000));
+  if (ag.id === "idees") L.push("IDÉES : " + expJ((R.ideas || S.ideas || []).map(i => ({ id: i._id, ch: i.channel, sujet: i.sujet, statut: i.statut, par: i.propose_par })), 6000), "DÉJÀ FAITS : " + expJ(eps.map(e => e.titre), 1500));
+  const caps = ((S.redac || {}).caps || []).slice(-8).map(c => c.texte);
+  if (caps.length) L.push("CAPS RETENUS EN RÉUNION : " + caps.join(" | "));
+  return L.join("\n");
+}
+async function expLoad(){ if (!db) return; if (!EXP.memSub){ EXP.memSub = true;
+  db.doc("meta/agents").onSnapshot(d => { EXP.mem = (d && d.exists && d.data()) || { facts: [] }; if (EXP.open) expPaint(); }, () => {});
+  db.collection("expert_threads").onSnapshot(s => { for (const d of s.docs) EXP.threads[d.id] = d.data(); if (EXP.open) expPaint(); }, () => {}); } }
+function expOthers(ag){ const out = []; for (const [id, t] of Object.entries(EXP.threads)){ if (id === ag.id) continue; const m = (t.messages || []).slice(-2); if (m.length) out.push((EXPERTS[id] || { name: id }).name + " : " + m.map(x => (x.who === "me" ? "Guillaume" : "lui") + " « " + String(x.text).slice(0, 220) + " »").join(" / ")); } return out.slice(0, 5); }
+async function expAsk(ag, q){
+  q = (q || "").trim(); if (!q || EXP.busy || !db) return;
+  const t = EXP.threads[ag.id] || { messages: [] }; const now = new Date().toISOString();
+  t.messages = (t.messages || []).concat([{ who: "me", text: q, at: now }]); EXP.threads[ag.id] = t; EXP.busy = true; expPaint();
+  if (!sample) sample = await claude.use("sample");
+  let ans = null, err = null;
+  if (!sample) err = "« Demander à Claude » n'est pas autorisé sur cette page (menu Permissions).";
+  else {
+    const facts = ((EXP.mem || {}).facts || []).slice(-30).map(f => "- " + f.text + (f.by ? " (" + f.by + ")" : ""));
+    const hist = t.messages.slice(-10, -1).map(x => (x.who === "me" ? "Guillaume" : ag.name) + " : " + x.text);
+    const prompt = "Tu es « " + ag.name + " », l'expert de cette page du Control Room de Guillaume (studio de chaînes de vidéos courtes : Cogwise, BeepMelody…). Ton rôle : tu " + ag.role + ". Guillaume te pose une question rapide depuis son téléphone : réponds en français, en 1 à 6 phrases, concret, avec les vrais chiffres du contexte ci-dessous (n'invente rien ; si l'info n'y est pas, dis-le). Si la question demande de vraies recherches (web, sources, plusieurs étapes), ne bricole pas : propose une action « mission ».\n" +
+      "Actions que tu peux proposer (0 à 3, seulement si elles aident vraiment ; Guillaume confirme chacune) :\n" +
+      "- {type:\"open\", view:<a-faire|planning|banque|publications|stats|plateformes|argent|appris|systeme|reglages|commentaires|serie|idees|prospect>, label}\n" +
+      "- {type:\"produce\", channel, sujet, mode:\"copilote\"|\"autonome\", label} (lancer la production d'un épisode)\n" +
+      "- {type:\"idea\", channel, sujet, detail, label} (ranger dans la boîte à idées)\n" +
+      "- {type:\"mission\", question, channel, label} (recherche de fond par l'équipe de la Rédac)\n" +
+      "- {type:\"remember\", fact, label} (retenir un fait durable dans la mémoire commune des agents ; si Guillaume dit « retiens », propose-le)\n" +
+      "- {type:\"task\", which:\"stats\"|\"storage\", label} (lancer un relevé des stats ou un scan du stockage)\n" +
+      "Réponds UNIQUEMENT en JSON : {\"text\":\"…\",\"actions\":[…]}.\n\n" +
+      "MÉMOIRE COMMUNE DES AGENTS :\n" + (facts.join("\n") || "(vide)") + "\n\nCE QUE LES AUTRES EXPERTS ONT DISCUTÉ RÉCEMMENT :\n" + (expOthers(ag).join("\n") || "(rien)") +
+      "\n\nCONTEXTE DE LA PAGE :\n" + expCtx(ag) + "\n\nCONVERSATION :\n" + hist.join("\n") + "\nGuillaume : " + q;
+    try { ans = await sample.json(prompt, { modelTier: "default" }); } catch (e){ err = e && e.code === "rate_limited" ? "Trop de demandes d'un coup : réessaie dans une minute." : "Pas de réponse : réessaie."; }
+  }
+  const msg = err ? { who: ag.id, text: err, at: new Date().toISOString(), err: true } : { who: ag.id, text: String((ans && ans.text) || "…"), at: new Date().toISOString(), actions: ((ans && ans.actions) || []).filter(a => a && /^(open|produce|idea|mission|remember|task)$/.test(a.type)).slice(0, 3) };
+  t.messages = t.messages.concat([msg]).slice(-60); EXP.threads[ag.id] = t; EXP.busy = false;
+  try { await db.doc("expert_threads/" + ag.id).set({ agent: ag.id, updated_at: new Date().toISOString(), messages: t.messages }); } catch (_){}
+  expPaint();
+}
+async function expAct(ag, a, i, m){
+  const done = async () => { m.actions[i] = Object.assign({}, a, { done: new Date().toISOString() }); try { await db.doc("expert_threads/" + ag.id).update({ messages: EXP.threads[ag.id].messages }); } catch (_){} expPaint(); };
+  if (a.type === "open"){ EXP.open = false; expPaint(); location.hash = "#" + a.view; return; }
+  if (a.type === "remember"){ const facts = ((EXP.mem || {}).facts || []).concat([{ text: a.fact, by: ag.name, at: new Date().toISOString() }]).slice(-80);
+    try { await db.doc("meta/agents").set(Object.assign({}, EXP.mem || {}, { facts })); toast("Retenu dans la mémoire commune."); await done(); } catch (_){ toast("Non enregistré."); } return; }
+  if (a.type === "idea"){ if (!await askC("Ranger « " + a.sujet + " » dans la boîte à idées de " + rdChanName(a.channel) + " ?", "Ranger")) return;
+    try { await db.doc("ideas/exp-" + Date.now().toString(36)).set({ channel: a.channel, kind: "sujet", sujet: a.sujet, detail: a.detail || "", statut: "à faire", propose_par: ag.name, source: "expert " + ag.id, date_ajout: today() }); toast("Rangé."); await done(); } catch (_){ toast("Non enregistré."); } return; }
+  if (a.type === "produce"){ const t = chanTask("daily", a.channel); if (!t){ toast("Pas de tâche de production pour cette chaîne."); return; }
+    if (!await askC("Lancer la production de « " + a.sujet + " » sur " + rdChanName(a.channel) + " (" + (a.mode === "autonome" ? "autonome" : "co-pilote") + ") ? Elle s'arrête à la carte de validation.", "Produire")) return;
+    if (await fire(t, "Guillaume a choisi un sujet en parlant à l'expert « " + ag.name + " » du Control Room : « " + a.sujet + " ». Mode : " + modeMsg(a.mode === "autonome" ? "autonome" : "copilote") + ". Ne repose pas la question, produis cet épisode.", "Production lancée.")) await done(); return; }
+  if (a.type === "mission"){ if (!await askC("Lancer une mission de la Rédac : « " + a.question + " » ?", "Lancer")) return; await misLaunch(a.question, a.channel || "global", "expert " + ag.name); await done(); return; }
+  if (a.type === "task"){ const id = a.which === "storage" ? TRIG.storage : TRIG.stats; if (!await askC(a.which === "storage" ? "Lancer un scan du stockage ?" : "Lancer un relevé des stats ?", "Lancer")) return;
+    if (await fire(id, a.which === "storage" ? "Stockage · action scan (demandé à l'Agent système)" : "", "C'est lancé.")) await done(); return; }
+}
+function expPaint(){
+  let fab = $("exp-fab"), pn = $("exp-panel"); const ag = expFor(route._v);
+  if (!fab){ fab = el("button", { id: "exp-fab", class: "btn", type: "button" }); fab.addEventListener("click", () => { EXP.open = !EXP.open; expLoad(); expPaint(); if (EXP.open) setTimeout(() => { const i = $("exp-in"); if (i) i.focus(); }, 50); }); document.body.append(fab); }
+  if (!pn){ pn = el("div", { id: "exp-panel", class: "panel", role: "dialog", "aria-label": "Expert de la page" }); document.body.append(pn); }
+  fab.hidden = !ag || !db; if (!ag){ pn.hidden = true; return; }
+  fab.textContent = EXP.open ? "Fermer" : "Demander · " + ag.name; pn.hidden = !EXP.open; if (!EXP.open) return;
+  clear(pn); const t = EXP.threads[ag.id] || { messages: [] };
+  pn.append(el("div", { class: "exp-head" }, el("span", { class: "rd-av", text: ag.ini }), el("span", { class: "grow" }, el("b", { text: ag.name }), el("small", { text: "Il " + ag.role + "." }))));
+  const th = el("div", { class: "exp-thread" });
+  if (!t.messages.length) th.append(el("p", { class: "note", text: "Pose-lui une question sur cette page. Ex. : « " + ({ maintenant: "Qu'est-ce que je traite en premier ?", agenda: "Qu'est-ce qui sort demain et qu'est-ce qui manque ?", analyste: "Quelle vidéo a le mieux marché cette semaine, et pourquoi ?", systeme: "Où en est le stockage ? Une tâche est en panne ?", commu: "À quels commentaires je dois répondre ?", long: "Où en est le prochain format long ?", idees: "Quelles idées sont prêtes à produire ?" }[ag.id] || "…") + " »" }));
+  for (const m of t.messages.slice(-30)){
+    const row = el("div", { class: "rd-msg" + (m.who === "me" ? " me" : "") }, m.who === "me" ? el("span", { class: "rd-av me", text: "GU" }) : el("span", { class: "rd-av", text: ag.ini }), el("div", {}, el("div", { class: "rd-txt", text: m.text })));
+    if ((m.actions || []).length){ const acts = el("div", { class: "actions" }); m.actions.forEach((a, i) => { const b = el("button", { class: "btn ghost", type: "button", text: (a.done ? "✓ " : "") + (a.label || a.type), disabled: !!a.done && a.type !== "open" }); b.addEventListener("click", () => expAct(ag, a, i, m)); acts.append(b); }); row.lastChild.append(acts); }
+    th.append(row); }
+  if (EXP.busy) th.append(el("p", { class: "note", text: ag.name + " réfléchit…" }));
+  pn.append(th); requestAnimationFrame(() => { th.scrollTop = th.scrollHeight; });
+  const inp = el("textarea", { id: "exp-in", rows: "2", placeholder: "Ta question…" }); inp.value = EXP.draft || ""; inp.addEventListener("input", () => { EXP.draft = inp.value; });
+  const send = el("button", { class: "btn", type: "button", text: "Envoyer", disabled: EXP.busy }); const go = () => { const v = inp.value; EXP.draft = ""; expAsk(ag, v); };
+  send.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); go(); } });
+  pn.append(el("div", { class: "exp-in" }, inp, send));
+}
+
 </script>
 
 </body></html>
