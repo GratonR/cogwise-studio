@@ -1,0 +1,24 @@
+{
+ "id": "train-cone-wheels-20261203-141158",
+ "slug": "train-cone-wheels",
+ "beats": [
+  "A train has no steering wheel, and its wheels can't turn. Yet it takes every curve.",
+  "The secret is the wheels themselves: each tread is shaped like a cone.",
+  "Both wheels are pressed onto one solid axle, so they always spin together.",
+  "On a curve, that's a problem: the outer rail is longer than the inner one.",
+  "On a quarter turn, the outer rail is over two metres, seven feet, longer.",
+  "Look at the tread in cross section: it slopes, about one in twenty.",
+  "In the curve, the whole axle slides slightly toward the outside.",
+  "Now the outer wheel rolls on a bigger diameter, the inner wheel on a smaller one.",
+  "Same spin, but the outer wheel covers more ground per turn, so the axle swings into the curve.",
+  "A car needs a differential for this. A train just needs geometry.",
+  "The big inner rims, the flanges, are only a safety net for tight curves.",
+  "Two cones on one axle: the train steers itself.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-12-03T14:11:58+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
