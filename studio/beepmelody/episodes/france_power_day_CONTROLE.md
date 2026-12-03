@@ -52,3 +52,12 @@ Chiffres affichés = france_power_day_mix.csv :
 Unités : GW (SI, identique aux États-Unis, pas de conversion). Haut = plus grand. Rien de coupé ; bannières dans la partie vide en haut à droite (au-dessus des couloirs solaire/gaz), ne couvrent plus la colonne nucléaire (corrigé après la 1re planche). Aucun mot sur l'IA.
 Corrigé en cours : « ~0 GW » (tilde mal dessiné par la police) → valeur réelle « 0.2 GW » ; panneau d'outro élargi (le « 5 » de « 50 GW » dépassait).
 TOUJOURS OUVERT : 2e source au quart d'heure (RTE éCO2mix inaccessible ; recherche web du 2/12 21:45 UTC sans valeurs réalisées). À trancher avant la validation : afficher « EST. » / garder une seule source citée.
+
+## Étape 4 — rendu final « 3 couloirs » (r7 tranchée « Ça me va », 3 déc. 06:47 UTC)
+Défaut appliqué (rien de contraire dans la réponse) : une seule source citée (Energy-Charts / Fraunhofer ISE, relais ENTSO-E / RTE) et « EST. » sur le solaire du soir :
+- légende du bas : « 0.2 EST. » au lieu de « 0.2 GW » quand l'heure ≥ 17:15 et solaire > 0,05 GW (« 0.2 GW EST. » touchait « 45.4 GW », raccourci) ;
+- outro : « EST. AT 18:45 (6.8 AT 12:45) ».
+Frames relues : 1,2 · 51,0 · 54,0 · 56,6 · 57,6 · 66,0 · 72,5 · 73,0 s, puis planche contact (1 image / 4 s) : chiffres inchangés = france_power_day_mix.csv, rien de coupé, bannières hors des colonnes.
+Musique : Midi (humeur A) rendue 74,2 s, loudnorm 2 passes → -13,9 LUFS intégrés.
+ffprobe : 74,25 s (couverture 1/30 s comprise), 1080×1920, audio AAC. Couverture à 56,6 s (pic 18:45, 72,0 GW).
+Partition Atelier : score.json, 1 436 événements (kick 149, bass 298, snare, hat, keys, lead, mallet, bell).

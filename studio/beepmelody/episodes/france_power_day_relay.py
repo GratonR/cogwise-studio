@@ -224,6 +224,7 @@ def legend(c, Tm):
         text(W, x, 603, NAME[ln], fill=LCOL[ln], align="c")
         v = lane_val(ln, Tm)
         s = f"{v:.1f} GW" if k >= 0 else "--"
+        if ln == "sol" and k >= 0 and hour_at(Tm) >= 17.25 and v > 0.05: s = f"{v:.1f} EST."   # evening solar = Energy-Charts estimate
         text(W, x, 620, s, fill=INK, align="c")
     text(W, 4, 612, "GW", fill=INK2)
 
@@ -279,7 +280,7 @@ def sc_outro(t):
     W.rectangle([4, 18, 356, 290], fill=CREAM); W.rectangle([4, 18, 356, 20], fill=CORAL)
     text(W, 180, 26, "AFTER SUNSET, FRANCE RUNS ON", fill=INK2, align="c")
     rows = [("NUCLEAR", "45 GW", "FLAT ALL DAY", "nuc"), ("GAS+HYDRO", "10.6 GW", "AT THE 18:45 PEAK", "rel"),
-            ("SOLAR", "0.2 GW", "AT 18:45 (6.8 AT 12:45)", "sol")]
+            ("SOLAR", "0.2 GW", "EST. AT 18:45 (6.8 AT 12:45)", "sol")]
     for j, (a, b, s, ln) in enumerate(rows):
         if t > 0.2 + j * 0.45:
             y = 56 + j * 66
