@@ -1,0 +1,29 @@
+{
+ "id": "bridge-finger-joint-20261205-091820",
+ "beat_starts": [
+  0.15,
+  5.132,
+  10.119,
+  16.931,
+  21.382,
+  29.573,
+  36.208,
+  42.154,
+  48.74,
+  53.577,
+  59.545,
+  65.327
+ ],
+ "duration": 68.903,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-05T10:19:21",
+ "seconds": 48.3
+}
