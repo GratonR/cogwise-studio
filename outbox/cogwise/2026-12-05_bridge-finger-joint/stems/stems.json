@@ -1,0 +1,40 @@
+{
+  "duration": 70.867,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "bridge-finger-joint",
+  "title": "Bridges shrink in winter. These metal teeth stop them from cracking 🌉 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.132,
+    10.119,
+    16.931,
+    21.382,
+    29.573,
+    36.208,
+    42.154,
+    48.74,
+    53.577,
+    59.545,
+    65.327
+  ]
+}
