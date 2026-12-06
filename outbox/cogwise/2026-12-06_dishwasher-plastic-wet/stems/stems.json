@@ -1,0 +1,41 @@
+{
+  "duration": 72.533,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "dishwasher-plastic-wet",
+  "title": "Glass comes out dry. Plastic comes out wet. Same cycle 🍽️ #Shorts",
+  "beat_starts": [
+    0.15,
+    6.833,
+    11.717,
+    17.435,
+    23.442,
+    28.351,
+    34.742,
+    40.73,
+    46.0,
+    50.24,
+    56.535,
+    62.196,
+    66.587
+  ]
+}
