@@ -1,0 +1,30 @@
+{
+ "id": "dishwasher-plastic-wet-20261206-132545",
+ "beat_starts": [
+  0.15,
+  6.833,
+  11.717,
+  17.435,
+  23.442,
+  28.351,
+  34.742,
+  40.73,
+  46.0,
+  50.24,
+  56.535,
+  62.196,
+  66.587
+ ],
+ "duration": 70.578,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-06T14:27:00",
+ "seconds": 49.1
+}
