@@ -1358,7 +1358,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v132 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v133 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1380,7 +1380,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v132 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v133 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -2058,6 +2058,7 @@ function route(){ const ALIAS = { liens: "reglages", episodes: "publications", m
     sn.append(seg); } }
   const two = v === "planning" && matchMedia("(min-width:1280px)").matches; document.body.classList.toggle("two-col", two);
   if (two){ const bk = document.querySelector('section[data-view="banque"]'); if (bk) bk.hidden = false; }
+  route._v2 = v;   /* v133 : l'expert suit la page demandée (avant : celle d'avant) */
   try { expPaint(); } catch(_){}
   if (v === "atelier") try { renderAtelier(); } catch(_){}
   else if (render._late) setTimeout(() => { if (!atlVisible() && render._late) render(); }, 0);
@@ -5568,6 +5569,7 @@ function renderSerie(){
   db = await claude.use("db");
   clearTimeout(guard);
   if (!db){ $("status").textContent = "Ouvre l'appli connecté à ton compte Claude"; return; }
+  try { expPaint(); } catch(_){}   /* v133 : le bouton Demander apparaît dès que la base est prête */
   const sub = (col, key) => db.collection(col).onSnapshot(s => { S.raw[key] = s.docs.map(d => Object.assign({_id:d.id}, d.data())); renderSoon(); }, () => { $("status").textContent = "Lecture impossible. Recharge la page."; });
   sub("posts","postsRaw"); sub("episodes","episodes"); sub("history","historyRaw"); sub("ideas","ideas"); sub("money","money"); sub("requests","requests"); sub("comments","comments"); sub("drafts","drafts"); sub("publog","publog");
   db.doc("meta/status").onSnapshot(d => { S.metaRaw = (d && d.exists && d.data()) || {}; renderSoon(); }, () => {});
@@ -5662,7 +5664,7 @@ function expOthers(ag){ const out = []; for (const [id, t] of Object.entries(EXP
 async function expAsk(ag, q){
   q = (q || "").trim(); if (!q || EXP.busy || !db) return;
   const t = EXP.threads[ag.id] || { messages: [] }; const now = new Date().toISOString();
-  t.messages = (t.messages || []).concat([{ who: "me", text: q, at: now }]); EXP.threads[ag.id] = t; EXP.busy = true; expPaint();
+  t.messages = (t.messages || []).concat([{ who: "me", text: q, at: now }]); EXP.threads[ag.id] = t; EXP.busy = true; EXP.busyAg = ag.id; expPaint();
   if (!sample) sample = await claude.use("sample");
   let ans = null, err = null;
   if (!sample) err = "« Demander à Claude » n'est pas autorisé sur cette page (menu Permissions).";
@@ -5702,7 +5704,7 @@ async function expAct(ag, a, i, m){
     if (await fire(id, a.which === "storage" ? "Stockage · action scan (demandé à l'Agent système)" : "", "C'est lancé.")) await done(); return; }
 }
 function expPaint(){
-  let fab = $("exp-fab"), pn = $("exp-panel"); const ag = expFor(route._v);
+  let fab = $("exp-fab"), pn = $("exp-panel"); const ag = expFor(route._v2 || route._v);
   if (!fab){ fab = el("button", { id: "exp-fab", class: "btn", type: "button" }); fab.addEventListener("click", () => { EXP.open = !EXP.open; expLoad(); expPaint(); if (EXP.open) setTimeout(() => { const i = $("exp-in"); if (i) i.focus(); }, 50); }); document.body.append(fab); }
   if (!pn){ pn = el("div", { id: "exp-panel", class: "panel", role: "dialog", "aria-label": "Expert de la page" }); document.body.append(pn); }
   fab.hidden = !ag || !db; if (!ag){ pn.hidden = true; return; }
@@ -5715,7 +5717,7 @@ function expPaint(){
     const row = el("div", { class: "rd-msg" + (m.who === "me" ? " me" : "") }, m.who === "me" ? el("span", { class: "rd-av me", text: "GU" }) : el("span", { class: "rd-av", text: ag.ini }), el("div", {}, el("div", { class: "rd-txt", text: m.text })));
     if ((m.actions || []).length){ const acts = el("div", { class: "actions" }); m.actions.forEach((a, i) => { const b = el("button", { class: "btn ghost", type: "button", text: (a.done ? "✓ " : "") + (a.label || a.type), disabled: !!a.done && a.type !== "open" }); b.addEventListener("click", () => expAct(ag, a, i, m)); acts.append(b); }); row.lastChild.append(acts); }
     th.append(row); }
-  if (EXP.busy) th.append(el("p", { class: "note", text: ag.name + " réfléchit…" }));
+  if (EXP.busy) th.append(el("p", { class: "note", text: (EXP.busyAg && EXP.busyAg !== ag.id ? (EXPERTS[EXP.busyAg] || {}).name || "Un autre expert" : ag.name) + " réfléchit…" }));
   pn.append(th); requestAnimationFrame(() => { th.scrollTop = th.scrollHeight; });
   const inp = el("textarea", { id: "exp-in", rows: "2", placeholder: "Ta question…" }); inp.value = EXP.draft || ""; inp.addEventListener("input", () => { EXP.draft = inp.value; });
   const send = el("button", { class: "btn", type: "button", text: "Envoyer", disabled: EXP.busy }); const go = () => { const v = inp.value; EXP.draft = ""; expAsk(ag, v); };
