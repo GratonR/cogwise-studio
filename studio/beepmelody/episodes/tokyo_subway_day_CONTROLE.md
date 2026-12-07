@@ -29,3 +29,10 @@ Décisions : r1 « tozai » (1 note = 1 train Tōzai Kiba → Monzen-nakachō), 
 - Corrigé : sous-titre du panneau qui débordait, HUD qui chevauchait (« WEEKDAY » retiré), « ~ » illisible → « ABOUT », ligne finale trop large, reste du panneau sous l'outro,
   bannière « SCHOOL'S OUT » (non sourcée) → « A FEW MORE TRAINS » (14/h contre 12/h).
 - Comptages : pas d'unité SI/US. Aucune mention d'IA.
+
+## Retravail r3 — rendu final (7 déc. 2026, ~19:50 UTC)
+Décision r3 : « Ça me va » (image validée telle quelle).
+- Partition re-rendue (même script), loudnorm 2 passes → -14,0 LUFS, piste complétée de silence jusqu'à 74,6 s.
+- Rendu complet tokyo_subway_day_r2.py : 74,62 s (ffprobe), 1080×1920, -14,0 LUFS mesuré sur le MP4.
+- Couverture « 2,400 PEOPLE IN EVERY TRAIN » (fond à 12,2 s, 8 h), 1re image.
+- Planche contact relue : 0 · 0,5 · 5 · 11,5 · 13 · 25 · 45 · 50 · 60 · 68 · 71 · 73,5 s — rien de coupé, compteurs cohérents (train n × 1 424 = places), graphe complet à la fin.

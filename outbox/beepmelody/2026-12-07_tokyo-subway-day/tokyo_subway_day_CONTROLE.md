@@ -14,3 +14,25 @@ Module : tokyo_subway_day.py (musique = liste d'événements EV, timbres Atelier
   « AFTER MIDNIGHT » qui touchait la flèche « < 11P » → « AFTER 12 AM » ; étiquettes 11P/12A+ superposées ; légende du graphe sous le titre ;
   repère « >> » caché par le HUD ; titre de l'outro trop large ; « ALL ARRIVALS » → « THE DAY'S ARRIVALS ».
 - À noter : la carte compte les arrivées au fil des notes (ex. 19,0 % puis 21,0 %), le graphe montre directement la valeur de l'heure.
+
+## Retravail r2 — étape 3 « visuels » (7 déc. 2026, ~18:50 UTC)
+Décisions : r1 « tozai » (1 note = 1 train Tōzai Kiba → Monzen-nakachō), r2 « paris » (Midi · la suite courte, La mineur 132 BPM, instruments de Paris).
+- Partition : `tokyo_subway_day_r2_score.py` (1 h = 2 mesures, densité des notes = fréquence réelle des trains ; 16es à l'heure de pointe),
+  rendu par `tokyo_subway_day_render.js` (copie de tools/render_score.js + notes libres : une section Atelier boucle une mélodie de 4 mesures).
+  291 notes = 291 trains (assert), dernière note 70,05 s ; drop à 8 h = 10,96 s ; loudnorm 2 passes -14,0 LUFS.
+- Module vidéo `tokyo_subway_day_r2.py` : quai de Monzen-nakachō, une rame inox à bande bleu ciel (cabine, portes, fenêtres, bogies, pantographe) entre à chaque note.
+- Frames relues : 1,5 · 1,8 · 3 · 5 · 8,5 · 11,2 · 11,3 · 12,2 · 12,9 · 13,6 · 16 · 20 · 39 · 40 · 40,5 · 45 · 47 · 58 · 66 · 70,3 · 72,5 · 73 · 73,2 · 74 s.
+- Chiffres = CSV : trains par tranche (tozai.csv, somme 291), 1 424 places/train (capacité ÷ trains, toutes tranches), 291 × 1 424 = 414 384 places ;
+  pointe 2025 (peak2025.csv) : 27 trains, 64 800 voyageurs, 40 500 places, 160 % → 2 400/train, un train toutes les 2 min 13 s ; 10 h = 13 trains = moitié de 8 h (26).
+  « ABOUT 2,400 ABOARD » seulement sur les trains de 8:00–8:59 (fenêtre de l'enquête 7:50–8:50).
+- Heure du HUD : interpolée dans la tranche ; avant 7 h et après minuit, l'écran dit « BEFORE 7 AM » / « AFTER MIDNIGHT » (heure du 1er/dernier train non sourcée).
+- Corrigé : sous-titre du panneau qui débordait, HUD qui chevauchait (« WEEKDAY » retiré), « ~ » illisible → « ABOUT », ligne finale trop large, reste du panneau sous l'outro,
+  bannière « SCHOOL'S OUT » (non sourcée) → « A FEW MORE TRAINS » (14/h contre 12/h).
+- Comptages : pas d'unité SI/US. Aucune mention d'IA.
+
+## Retravail r3 — rendu final (7 déc. 2026, ~19:50 UTC)
+Décision r3 : « Ça me va » (image validée telle quelle).
+- Partition re-rendue (même script), loudnorm 2 passes → -14,0 LUFS, piste complétée de silence jusqu'à 74,6 s.
+- Rendu complet tokyo_subway_day_r2.py : 74,62 s (ffprobe), 1080×1920, -14,0 LUFS mesuré sur le MP4.
+- Couverture « 2,400 PEOPLE IN EVERY TRAIN » (fond à 12,2 s, 8 h), 1re image.
+- Planche contact relue : 0 · 0,5 · 5 · 11,5 · 13 · 25 · 45 · 50 · 60 · 68 · 71 · 73,5 s — rien de coupé, compteurs cohérents (train n × 1 424 = places), graphe complet à la fin.
