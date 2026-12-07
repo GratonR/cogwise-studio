@@ -1,0 +1,41 @@
+{
+  "duration": 70.267,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "ice-aircraft-carrier",
+  "title": "In WWII, Britain planned an aircraft carrier made of ice 🧊 #Shorts",
+  "beat_starts": [
+    0.15,
+    4.451,
+    7.933,
+    13.901,
+    19.937,
+    25.505,
+    30.228,
+    35.315,
+    40.211,
+    46.229,
+    51.568,
+    57.767,
+    64.315
+  ]
+}
