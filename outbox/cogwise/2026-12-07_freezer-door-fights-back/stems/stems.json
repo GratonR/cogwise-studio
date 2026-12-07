@@ -1,0 +1,40 @@
+{
+  "duration": 64.333,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "freezer-door-fights-back",
+  "title": "Close your freezer, then try to reopen it. It fights back 🧊 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.217,
+    10.57,
+    15.404,
+    20.121,
+    25.545,
+    30.559,
+    37.771,
+    42.596,
+    48.233,
+    52.771,
+    58.808
+  ]
+}
