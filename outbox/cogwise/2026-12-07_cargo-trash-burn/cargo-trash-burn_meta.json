@@ -1,0 +1,38 @@
+{
+  "slug": "cargo-trash-burn",
+  "title": "This spaceship's last job is to burn up full of trash \ud83d\udd25 #Shorts",
+  "description": "The space station's trash goes down, not out. Braking a little is cheap. Escaping is not.\n\n#Shorts #howthingswork #space #iss #cogwise",
+  "hashtags": [
+    "Shorts",
+    "howthingswork",
+    "space",
+    "iss",
+    "cygnus",
+    "cogwise"
+  ],
+  "sources": [
+    "https://www.nasa.gov/blogs/spacestation/2025/03/28/cygnus-departs-station-after-release-from-robotic-arm/",
+    "https://en.wikipedia.org/wiki/Cygnus_(spacecraft)",
+    "https://www.grc.nasa.gov/www/BGH/hihyper.html",
+    "https://oceanservice.noaa.gov/facts/nemo.html",
+    "https://www.space.com/space-exploration/international-space-station/meet-point-nemo-where-the-international-space-station-will-die-in-2030",
+    "https://en.wikipedia.org/wiki/Escape_velocity"
+  ],
+  "duration": 71.31,
+  "words": 170,
+  "beat_starts": [
+    0.15,
+    5.201,
+    10.271,
+    15.731,
+    23.863,
+    28.109,
+    32.676,
+    39.278,
+    43.904,
+    48.99,
+    53.397,
+    59.68,
+    65.348
+  ]
+}

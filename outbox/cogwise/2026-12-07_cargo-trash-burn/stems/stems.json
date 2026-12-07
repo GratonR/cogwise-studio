@@ -1,0 +1,41 @@
+{
+  "duration": 71.3,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "cargo-trash-burn",
+  "title": "This spaceship's last job is to burn up full of trash 🔥 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.201,
+    10.271,
+    15.731,
+    23.863,
+    28.109,
+    32.676,
+    39.278,
+    43.904,
+    48.99,
+    53.397,
+    59.68,
+    65.348
+  ]
+}
