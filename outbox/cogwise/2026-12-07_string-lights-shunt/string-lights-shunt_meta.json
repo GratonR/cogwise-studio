@@ -1,0 +1,35 @@
+{
+  "slug": "string-lights-shunt",
+  "title": "One bulb burns out, the rest stay lit. A hidden wire does it \ud83c\udf84 #Shorts",
+  "description": "Mini lights are wired in series. A coated wire under each filament takes over when it breaks.\n\n#Shorts #howthingswork #christmaslights #electricity #cogwise",
+  "hashtags": [
+    "Shorts",
+    "howthingswork",
+    "christmaslights",
+    "electricity",
+    "cogwise"
+  ],
+  "sources": [
+    "https://patents.google.com/patent/US4233543",
+    "https://patents.google.com/patent/US6765313",
+    "https://people.howstuffworks.com/culture-traditions/holidays-christmas/christmas-lights1.htm",
+    "https://www.energy.gov/articles/how-do-holiday-lights-work"
+  ],
+  "duration": 70.42,
+  "words": 173,
+  "beat_starts": [
+    0.15,
+    5.055,
+    8.812,
+    14.775,
+    20.784,
+    26.629,
+    31.032,
+    36.51,
+    40.459,
+    45.754,
+    51.561,
+    58.049,
+    64.468
+  ]
+}

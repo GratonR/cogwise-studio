@@ -1,0 +1,13 @@
+One mini bulb burns out, yet the rest of your string stays lit.
+The secret is a tiny wire hidden under the filament.
+Fifty bulbs sit in series, sharing one hundred and twenty volts from the outlet.
+That's two point four volts each. One break, and normally the whole string goes dark.
+So below the filament, a tiny wire wraps around both posts. It's the shunt.
+A coating insulates it, so current still has to cross the filament.
+When the filament snaps, that one bulb suddenly gets the outlet's full voltage.
+That jolt breaks through the coating, and the shunt bridges the gap.
+Current flows around the dead filament, and the other forty-nine bulbs stay lit.
+But a shunt drops less voltage than a filament, so every other bulb gets a little more.
+They glow brighter, run hotter, and burn out sooner. Each dead bulb speeds up the next.
+A hidden wire keeps your string lit, but every dead bulb shortens the others' lives.
+Cogwise: how things work. Follow for the next one!

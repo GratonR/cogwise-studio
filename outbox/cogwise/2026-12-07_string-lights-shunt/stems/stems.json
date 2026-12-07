@@ -1,0 +1,41 @@
+{
+  "duration": 70.433,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "string-lights-shunt",
+  "title": "One bulb burns out, the rest stay lit. A hidden wire does it 🎄 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.055,
+    8.812,
+    14.775,
+    20.784,
+    26.629,
+    31.032,
+    36.51,
+    40.459,
+    45.754,
+    51.561,
+    58.049,
+    64.468
+  ]
+}
