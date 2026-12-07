@@ -15,10 +15,11 @@
     "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-strain-with-strain-gages.html",
     "https://www.marsden-weighing.co.uk/blogs/news/why-weigh-less-carpet",
     "https://greatergoods.freshdesk.com/support/solutions/articles/47001209607-how-to-calibrate-bathroom-scale",
-    "https://www.withings.com/us/en/health-insights/about-scales-accuracy"
+    "https://www.withings.com/us/en/health-insights/about-scales-accuracy",
+    "https://learn.sparkfun.com/tutorials/getting-started-with-load-cells/combinator-basics"
   ],
-  "duration": 68.98,
-  "words": 171,
+  "duration": 71.52,
+  "words": 174,
   "beat_starts": [
     0.15,
     3.651,
@@ -28,10 +29,10 @@
     22.409,
     28.443,
     32.524,
-    39.106,
-    43.857,
-    51.076,
-    58.14,
-    63.023
+    39.812,
+    46.415,
+    53.634,
+    60.698,
+    65.58
   ]
 }

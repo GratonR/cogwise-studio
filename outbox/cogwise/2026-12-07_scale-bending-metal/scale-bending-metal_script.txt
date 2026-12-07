@@ -5,8 +5,8 @@ It bends less than you could ever see, then springs back.
 Glued on top is a strain gauge: a thin metal track zigzagging on a film.
 As the bar bends, its top stretches, and the track gets longer and thinner.
 That raises its resistance by about a tenth of a percent.
-The gauges sit in a Wheatstone bridge, which turns that tiny change into a few millivolts.
-A chip adds up all four feet. That sum is your weight.
+All four gauges are wired into one Wheatstone bridge, turning those tiny changes into millivolts.
+So the wiring itself adds all four feet. The chip just reads that sum: your weight.
 On thick carpet, the rug pushes up on the scale's belly. The bars bend less, so you read lighter.
 That first tap wakes the chip: with nobody on, it saves each bar's resting signal as zero.
 Your weight is really four tiny bends, measured in millivolts.

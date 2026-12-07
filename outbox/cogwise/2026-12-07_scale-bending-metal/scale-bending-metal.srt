@@ -27,25 +27,25 @@ As the bar bends, its top stretches, and the track gets longer and thinner.
 That raises its resistance by about a tenth of a percent.
 
 8
-00:00:32,524 --> 00:00:38,936
-The gauges sit in a Wheatstone bridge, which turns that tiny change into a few millivolts.
+00:00:32,524 --> 00:00:39,642
+All four gauges are wired into one Wheatstone bridge, turning those tiny changes into millivolts.
 
 9
-00:00:39,106 --> 00:00:43,687
-A chip adds up all four feet. That sum is your weight.
+00:00:39,812 --> 00:00:46,245
+So the wiring itself adds all four feet. The chip just reads that sum: your weight.
 
 10
-00:00:43,857 --> 00:00:50,906
+00:00:46,415 --> 00:00:53,464
 On thick carpet, the rug pushes up on the scale's belly. The bars bend less, so you read lighter.
 
 11
-00:00:51,076 --> 00:00:57,970
+00:00:53,634 --> 00:01:00,528
 That first tap wakes the chip: with nobody on, it saves each bar's resting signal as zero.
 
 12
-00:00:58,140 --> 00:01:02,853
+00:01:00,698 --> 00:01:05,410
 Your weight is really four tiny bends, measured in millivolts.
 
 13
-00:01:03,023 --> 00:01:08,930
+00:01:05,580 --> 00:01:11,474
 Cogwise: how things work. Follow for the next one!

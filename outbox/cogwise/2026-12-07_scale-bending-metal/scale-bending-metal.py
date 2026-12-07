@@ -1,6 +1,7 @@
 """Cogwise episode: Your bathroom scale weighs you by bending metal.
 One idea: each foot holds a small aluminium bar (load cell); your weight bends it a tiny bit; a strain gauge glued on it
-stretches, its resistance rises (~0.1 %), a Wheatstone bridge turns that into millivolts, a chip adds the four feet.
+stretches, its resistance rises (~0.1 %), the four gauges are wired into ONE Wheatstone bridge, so the wiring itself sums the four feet
+(in millivolts) and the chip just reads that sum.
 Technician angle: on thick carpet the rug pushes up on the scale's belly -> the bars bend less -> you read lighter;
 the tap wakes the scale and it records the empty bars as zero.
 
@@ -28,6 +29,7 @@ META = dict(
         "https://www.marsden-weighing.co.uk/blogs/news/why-weigh-less-carpet",
         "https://greatergoods.freshdesk.com/support/solutions/articles/47001209607-how-to-calibrate-bathroom-scale",
         "https://www.withings.com/us/en/health-insights/about-scales-accuracy",
+        "https://learn.sparkfun.com/tutorials/getting-started-with-load-cells/combinator-basics",
     ],
 )
 
@@ -41,8 +43,8 @@ _B = [
     ("1 · STRAIN GAUGE", "Glued on top is a strain gauge: a thin metal track zigzagging on a film.", None),
     ("STRETCH", "As the bar bends, its top stretches, and the track gets longer and thinner.", None),
     ("MORE RESISTANCE", "That raises its resistance by about a tenth of a percent.", None),
-    (None, "The gauges sit in a Wheatstone bridge, which turns that tiny change into a few millivolts.", 'bridge'),
-    ("2 · THE CHIP", "A chip adds up all four feet. That sum is your weight.", None),
+    (None, "All four gauges are wired into one Wheatstone bridge, turning those tiny changes into millivolts.", 'bridge'),
+    ("2 · THE CHIP", "So the wiring itself adds all four feet. The chip just reads that sum: your weight.", None),
     ("ON A CARPET", "On thick carpet, the rug pushes up on the scale's belly. The bars bend less, so you read lighter.", None),
     ("THE TAP", "That first tap wakes the chip: with nobody on, it saves each bar's resting signal as zero.", None),
     ("WEIGHT = BEND", "Your weight is really four tiny bends, measured in millivolts.", None),
