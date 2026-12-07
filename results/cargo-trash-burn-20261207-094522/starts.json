@@ -1,0 +1,30 @@
+{
+ "id": "cargo-trash-burn-20261207-094522",
+ "beat_starts": [
+  0.15,
+  5.201,
+  10.271,
+  15.731,
+  23.863,
+  28.109,
+  32.676,
+  39.278,
+  43.904,
+  48.99,
+  53.397,
+  59.68,
+  65.348
+ ],
+ "duration": 69.339,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-07T10:48:29",
+ "seconds": 44.1
+}
