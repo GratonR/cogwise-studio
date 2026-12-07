@@ -1358,7 +1358,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </style>
 
 <aside id="side" aria-label="Navigation">
-  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v133 · bêta</span></div>
+  <div class="brand"><span class="sq"></span><b id="sbrand">STUDIO</b><span class="beta">v134 · bêta</span></div>
   <div class="side-label"><span class="sl-desk">Studio</span><span class="sl-ph">Autres pages</span></div>
   <nav id="tabs" aria-label="Studio">
     <a href="#a-faire" class="in-bar">Maintenant<span class="n" id="badge" hidden>0</span></a>
@@ -1380,7 +1380,7 @@ body.two-col main.wrap > section[data-view="banque"]{grid-column:2;grid-row:2;po
 </aside>
 <div id="scrim"></div>
 <div id="tri" hidden role="dialog" aria-label="Tri des idées et pitchs"></div>
-<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v133 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
+<div id="mtop"><button type="button" id="mchans" class="lc-logo" aria-label="Ouvrir le menu"><span class="sq"></span><b id="mbrand">STUDIO</b><span class="lc-car" aria-hidden="true">▾</span></button><span class="beta">v134 · bêta</span><span class="sp"></span><span id="mstatus"></span></div>
 <nav id="mtabs" aria-label="Onglets">
   <a href="#a-faire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Maintenant<span class="n" id="mbadge" hidden>0</span></a>
   <a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="n" id="mbankbadge" hidden>0</span></a>
@@ -1832,6 +1832,8 @@ function shThumb(d){ const src = d.media && d.media.proxy; const b = el("button"
   const tx = el("span", { class: "sh-thx", text: src ? "Aperçu en un tap" + (d.media && d.media.duration ? " · " + Math.round(d.media.duration) + " s" : "") : "Aperçu pas encore disponible" });
   if (src) b.addEventListener("click", () => openPlayer(src, d.court || d.titre || d._id, d.video)); return el("div", { class: "sh-media" }, b, tx); }
 const agName = (d) => String(d.court || d.titre || d.slug || d._id || "").replace(/^Repost \S+ · /, "");
+/* v134 : dans les choix « Placer… », un repost dit qu'il en est un et où (sinon on croit reposter une vidéo déjà sortie comme si elle était neuve) */
+const agLabel = (d) => d.repost_of ? "Repost " + ((d.platforms || []).map(p => PNAME[p] || p).join(" + ") || "") + " · " + agName(d) : agName(d);
 const agPlats = (d) => (d.platforms || []).length ? d.platforms.map(p => PNAME[p] || p).join(", ") : "toutes plateformes";
 function agFree(c, days){ const n = parisNow(); const m = slotMap(c, Array.from({ length: days }, (_, i) => addDays(n.date, i))); return slotsOf(c, n.date, days).filter(k => !isPast(k) && !m[k]); }
 function agPickSlot(d){ const c = S.channels.find(x => x._id === chanOf(d)) || { _id: chanOf(d), name: chanName(chanOf(d)) }; const free = agFree(c, 10);
@@ -1839,7 +1841,7 @@ function agPickSlot(d){ const c = S.channels.find(x => x._id === chanOf(d)) || {
   if (!free.length) grid.append(el("p", { class: "note", text: "Aucun créneau libre sur 10 jours : règle le rythme de publication." }));
   let lastDay = ""; for (const k of free){ const dd = k.slice(0, 10); if (dd !== lastDay){ grid.append(el("p", { class: "sh-day", text: dayLabel(dd) })); lastDay = dd; }
     const b = el("button", { type: "button", class: "sh-slot", text: k.slice(11).replace(":00", " h") }); b.addEventListener("click", async () => { s.close(); await placeOn(d, k); }); grid.append(b); }
-  const s = sheet("Où placer « " + agName(d) + " » ?", c.name + " · créneaux libres sur 10 jours", { extra: grid }); }
+  const s = sheet("Où placer « " + agLabel(d) + " » ?", c.name + " · créneaux libres sur 10 jours", { extra: grid }); }
 function agSheetDraft(d){
   const c = S.channels.find(x => x._id === chanOf(d)) || { _id: chanOf(d), name: chanName(chanOf(d)) }; const cad = cadOf(c); const slug = d.slug || d._id;
   if (!d.video){ sheet(agName(d), c.name + " · en production", { items: [["Archiver", () => dropSlug(slug, "archive", null), "danger"]] }); return; }
@@ -1878,8 +1880,8 @@ function agSheetSlot(c, cad, k, it){
   if (isPast(k)){ sheet("Créneau manqué", slotLabel(k) + " · " + c.name + " · rien n'est parti", {}); return; }
   const pool = bankReady(c._id).filter(d => !d.slot);
   sheet("Créneau libre · " + slotLabel(k), c.name + (pool.length ? " · " + pool.length + " vidéo" + (pool.length > 1 ? "s" : "") + " prête" + (pool.length > 1 ? "s" : "") : " · la banque est vide"), {
-    big: pool.length ? ["Placer « " + agName(pool[0]) + " »", () => placeOn(pool[0], k)] : ["Produire une vidéo " + c.name, async () => { const b = produceBtn(c._id); b.click(); }],
-    items: pool.slice(1, 6).map(d => ["Placer « " + agName(d) + " »", () => placeOn(d, k)]) });
+    big: pool.length ? ["Placer « " + agLabel(pool[0]) + " »", () => placeOn(pool[0], k)] : ["Produire une vidéo " + c.name, async () => { const b = produceBtn(c._id); b.click(); }],
+    items: pool.slice(1, 6).map(d => ["Placer « " + agLabel(d) + " »", () => placeOn(d, k)]) });
 }
 function agTray(chans){
   const ids = chans.map(c => c._id); const list = bankAll().filter(d => ids.includes(chanOf(d)) && !d.slot && !d.repost_of).sort((a, b) => (!!b.video - !!a.video) || String(b.date || "").localeCompare(String(a.date || "")));
