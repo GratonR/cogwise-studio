@@ -1,0 +1,29 @@
+{
+ "id": "gravity-assist-20261207-094251",
+ "beat_starts": [
+  0.15,
+  5.281,
+  10.598,
+  18.469,
+  23.515,
+  28.227,
+  35.943,
+  41.43,
+  47.385,
+  52.474,
+  58.42,
+  62.68
+ ],
+ "duration": 66.256,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-07T10:44:48",
+ "seconds": 42.5
+}
