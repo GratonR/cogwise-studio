@@ -789,7 +789,7 @@ date,value,label,category,birth_date,age_est,age_sources,note,source_url
 2008-10-08,61,Martin Chalfie,Chemistry,1947-01-15,,2+ (api + wikidata + tidytuesday),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q106699 ; tidytuesday/2019-05-14/nobel_winners.csv
 2008-10-08,80,Osamu Shimomura,Chemistry,1928-08-27,,2+ (api + wikidata + tidytuesday),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q205345 ; tidytuesday/2019-05-14/nobel_winners.csv
 2008-10-08,56,Roger Y. Tsien,Chemistry,1952-02-01,,2+ (api + wikidata + tidytuesday),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q200470 ; tidytuesday/2019-05-14/nobel_winners.csv
-2008-10-09,68,Jean-Marie Gustave Le Clézio,Literature,1940-04-13,,1 (api) - to check,,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q7884119 ; tidytuesday/2019-05-14/nobel_winners.csv
+2008-10-09,68,Jean-Marie Gustave Le Clézio,Literature,1940-04-13,,2 (api + britannica: born 13 Apr 1940),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q7884119 ; tidytuesday/2019-05-14/nobel_winners.csv
 2008-10-10,71,Martti Ahtisaari,Peace,1937-06-23,,2+ (api + wikidata + tidytuesday),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q29230 ; tidytuesday/2019-05-14/nobel_winners.csv
 2008-10-13,55,Paul Krugman,Economic Sciences,1953-02-28,,2+ (api + wikidata + tidytuesday),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q131112 ; tidytuesday/2019-05-14/nobel_winners.csv
 2009-10-05,48,Carol W. Greider,Physiology or Medicine,1961-04-15,,2+ (api + wikidata + tidytuesday),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q26322 ; tidytuesday/2019-05-14/nobel_winners.csv
@@ -962,7 +962,7 @@ date,value,label,category,birth_date,age_est,age_sources,note,source_url
 2023-10-02,68,Katalin Karikó,Physiology or Medicine,1955-01-17,,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q88608397
 2023-10-03,65,Anne L’Huillier,Physics,1958-08-16,,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q565544
 2023-10-03,61,Ferenc Krausz,Physics,1962-05-17,,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q86970
-2023-10-03,82,Pierre Agostini,Physics,1941-07-23,,1 (api) - to check,,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q122921025
+2023-10-03,82,Pierre Agostini,Physics,1941-07-23,,2 (api + britannica/optica: born 23 Jul 1941),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q122921025
 2023-10-04,78,Aleksey Yekimov,Chemistry,1945-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q1547368
 2023-10-04,80,Louis Brus,Chemistry,1943-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q194646
 2023-10-04,62,Moungi Bawendi,Chemistry,1961-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q15433043
@@ -981,7 +981,7 @@ date,value,label,category,birth_date,age_est,age_sources,note,source_url
 2024-10-14,64,James A. Robinson,Economic Sciences,1960-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q19520018
 2024-10-14,61,Simon Johnson,Economic Sciences,1963-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q1461050
 2025-10-06,64,Fred Ramsdell,Physiology or Medicine,1960-12-04,,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q28212107
-2025-10-06,64,Mary E. Brunkow,Physiology or Medicine,1961-04-23,,1 (api) - to check,,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q136445350
+2025-10-06,64,Mary E. Brunkow,Physiology or Medicine,1961-04-23,,2 (api + lex.dk/nobelprize facts: born 1961),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q136445350
 2025-10-06,74,Shimon Sakaguchi,Physiology or Medicine,1951-01-19,,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q17502433
 2025-10-07,83,John Clarke,Physics,1942-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q555849
 2025-10-07,67,John M. Martinis,Physics,1958-00-00,birth year only,2+ (api + wikidata),,https://api.nobelprize.org/2.1/laureates ; https://www.wikidata.org/wiki/Q28976188
