@@ -1,0 +1,11 @@
+operator,line,section,peak_window,cars,trains,capacity,riders,crowding_pct,source
+Toei,Asakusa,Honjo-azumabashi->Asakusa,7:30-8:30,8,23,22080,27130,123,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Toei,Mita,Nishi-sugamo->Sugamo,7:40-8:40,7,20,19600,28550,146,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Toei,Shinjuku,Nishi-ojima->Sumiyoshi,7:40-8:40,10,17,23800,36125,152,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Hibiya,Minowa->Iriya,7:50-8:50,7,27,27945,45550,163,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Ginza,Akasaka-mitsuke->Tameike-sanno,8:00-9:00,6,26,15860,24266,153,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Marunouchi,Shin-otsuka->Myogadani,8:00-9:00,6,28,22176,34151,154,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Tozai,Kiba->Monzen-nakacho,7:50-8:50,10,27,40500,64800,160,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Yurakucho,Higashi-ikebukuro->Gokokuji,7:45-8:45,10,23,34914,53418,153,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Chiyoda,Machiya->Nishi-nippori,7:45-8:45,10,29,44022,66033,150,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
+Tokyo Metro,Hanzomon,Shibuya->Omotesando,8:00-9:00,10,27,38448,42677,111,https://www.mlit.go.jp/report/press/content/002015141.pdf (MLIT congestion survey FY2025)
