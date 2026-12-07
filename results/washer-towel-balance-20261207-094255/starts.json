@@ -1,0 +1,30 @@
+{
+ "id": "washer-towel-balance-20261207-094255",
+ "beat_starts": [
+  0.15,
+  4.979,
+  8.714,
+  15.329,
+  19.518,
+  24.426,
+  30.085,
+  35.726,
+  43.118,
+  48.342,
+  54.766,
+  59.395,
+  64.034
+ ],
+ "duration": 68.025,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-07T10:47:17",
+ "seconds": 43.4
+}
