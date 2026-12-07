@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:05,903
+Your bike only clicks when you stop pedaling. Pedal again, and it goes silent.
+
+2
+00:00:06,073 --> 00:00:11,547
+That ticking comes from tiny spring-loaded levers hidden inside the rear hub.
+
+3
+00:00:11,717 --> 00:00:16,223
+The hub shell is lined with slanted teeth, all facing one way.
+
+4
+00:00:16,393 --> 00:00:22,495
+Inside sits the freehub, which your chain turns, carrying little hooks called pawls.
+
+5
+00:00:22,665 --> 00:00:27,498
+A small spring pushes each pawl outward, so it always rubs on the teeth.
+
+6
+00:00:27,668 --> 00:00:33,465
+Pedal, and the pawls jam against a tooth's steep face. The wheel must follow.
+
+7
+00:00:33,635 --> 00:00:38,484
+Stop pedaling. The wheel keeps rolling forward, faster than the freehub.
+
+8
+00:00:38,654 --> 00:00:44,545
+Now each pawl slides up a tooth's slope, then snaps down behind it: click.
+
+9
+00:00:44,715 --> 00:00:52,453
+That's why high-end hubs have more teeth: thirty-six means ten degrees of slack, seventy-two only five.
+
+10
+00:00:52,623 --> 00:00:57,528
+More teeth also mean more clicks per turn, so the tick becomes a buzz.
+
+11
+00:00:57,698 --> 00:01:02,021
+Without this ratchet, your pedals would spin with the wheel on every descent.
+
+12
+00:01:02,191 --> 00:01:07,535
+Silence means you're driving the wheel. Clicking means it's rolling on its own.
+
+13
+00:01:07,705 --> 00:01:13,610
+Cogwise: how things work. Follow for the next one!

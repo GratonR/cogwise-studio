@@ -1,0 +1,41 @@
+{
+  "duration": 73.667,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "bike-freehub-click",
+  "title": "Your bike only clicks when you stop pedaling 🚲 #Shorts",
+  "beat_starts": [
+    0.15,
+    6.073,
+    11.717,
+    16.393,
+    22.665,
+    27.668,
+    33.635,
+    38.654,
+    44.715,
+    52.623,
+    57.698,
+    62.191,
+    67.705
+  ]
+}
