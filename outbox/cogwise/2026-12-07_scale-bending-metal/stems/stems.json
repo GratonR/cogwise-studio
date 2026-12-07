@@ -1,0 +1,41 @@
+{
+  "duration": 68.967,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "scale-bending-metal",
+  "title": "Your bathroom scale weighs you by bending metal ⚖️ #Shorts",
+  "beat_starts": [
+    0.15,
+    3.651,
+    8.855,
+    13.393,
+    17.509,
+    22.409,
+    28.443,
+    32.524,
+    39.106,
+    43.857,
+    51.076,
+    58.14,
+    63.023
+  ]
+}

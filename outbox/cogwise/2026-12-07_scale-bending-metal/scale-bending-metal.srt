@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:03,481
+Your bathroom scale weighs you by bending metal.
+
+2
+00:00:03,651 --> 00:00:08,685
+In each of its four feet, a small aluminium bar bends under your weight.
+
+3
+00:00:08,855 --> 00:00:13,223
+One end is fixed to the foot. The top plate pushes the other end down.
+
+4
+00:00:13,393 --> 00:00:17,339
+It bends less than you could ever see, then springs back.
+
+5
+00:00:17,509 --> 00:00:22,239
+Glued on top is a strain gauge: a thin metal track zigzagging on a film.
+
+6
+00:00:22,409 --> 00:00:28,273
+As the bar bends, its top stretches, and the track gets longer and thinner.
+
+7
+00:00:28,443 --> 00:00:32,354
+That raises its resistance by about a tenth of a percent.
+
+8
+00:00:32,524 --> 00:00:38,936
+The gauges sit in a Wheatstone bridge, which turns that tiny change into a few millivolts.
+
+9
+00:00:39,106 --> 00:00:43,687
+A chip adds up all four feet. That sum is your weight.
+
+10
+00:00:43,857 --> 00:00:50,906
+On thick carpet, the rug pushes up on the scale's belly. The bars bend less, so you read lighter.
+
+11
+00:00:51,076 --> 00:00:57,970
+That first tap wakes the chip: with nobody on, it saves each bar's resting signal as zero.
+
+12
+00:00:58,140 --> 00:01:02,853
+Your weight is really four tiny bends, measured in millivolts.
+
+13
+00:01:03,023 --> 00:01:08,930
+Cogwise: how things work. Follow for the next one!
