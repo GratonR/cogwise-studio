@@ -1,0 +1,30 @@
+{
+ "id": "ice-aircraft-carrier-20261207-094306",
+ "beat_starts": [
+  0.15,
+  4.451,
+  7.933,
+  13.901,
+  19.937,
+  25.505,
+  30.228,
+  35.315,
+  40.211,
+  46.229,
+  51.568,
+  57.767,
+  64.315
+ ],
+ "duration": 68.306,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-07T10:45:37",
+ "seconds": 43.5
+}
