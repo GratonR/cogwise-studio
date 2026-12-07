@@ -1,0 +1,40 @@
+{
+  "duration": 68.2,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30.0,
+  "video": "video.mp4",
+  "proxy": "preview/proxy.mp4",
+  "tracks": [
+    {
+      "id": "voice",
+      "label": "Voix off",
+      "file": "voice.m4a",
+      "preview": "preview/voice.webm"
+    },
+    {
+      "id": "sfx",
+      "label": "Bruitages",
+      "file": "sfx.m4a",
+      "preview": "preview/sfx.webm"
+    }
+  ],
+  "slug": "gravity-assist",
+  "title": "This spacecraft just stole speed from Earth 🚀 #Shorts",
+  "beat_starts": [
+    0.15,
+    5.281,
+    10.598,
+    18.469,
+    23.515,
+    28.227,
+    35.943,
+    41.43,
+    47.385,
+    52.474,
+    58.42,
+    62.68
+  ]
+}

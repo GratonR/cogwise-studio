@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:05,111
+On December third, a NASA probe swung past Earth and stole some speed.
+
+2
+00:00:05,281 --> 00:00:10,428
+The trick: Earth is racing around the Sun, and the probe borrowed that motion.
+
+3
+00:00:10,598 --> 00:00:18,299
+It's Europa Clipper, bound for Jupiter, passing just three thousand two hundred kilometres up, two thousand miles.
+
+4
+00:00:18,469 --> 00:00:23,345
+Seen from Earth, it falls in, swings around, and climbs back out.
+
+5
+00:00:23,515 --> 00:00:28,057
+It leaves exactly as fast as it came. Only its direction changed.
+
+6
+00:00:28,227 --> 00:00:35,773
+But Earth isn't parked: it orbits the Sun at nearly thirty kilometres a second, sixty-seven thousand miles an hour.
+
+7
+00:00:35,943 --> 00:00:41,260
+Picture a tennis ball bouncing off a moving truck: it flies back faster than you threw it.
+
+8
+00:00:41,430 --> 00:00:47,215
+Passing behind Earth, the probe gets dragged along and leaves with some of Earth's speed.
+
+9
+00:00:47,385 --> 00:00:52,304
+Earth pays for it, slowing down by an amount far too small to measure.
+
+10
+00:00:52,474 --> 00:00:58,250
+No fuel burned. That boost helps Clipper reach Jupiter in April twenty thirty.
+
+11
+00:00:58,420 --> 00:01:02,510
+Same speed seen from Earth. Extra speed seen from the Sun.
+
+12
+00:01:02,680 --> 00:01:08,162
+Cogwise: how things work. Follow for the next one!

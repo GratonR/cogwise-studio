@@ -1,0 +1,37 @@
+{
+  "slug": "gravity-assist",
+  "title": "This spacecraft just stole speed from Earth \ud83d\ude80 #Shorts",
+  "description": "Seen from Earth, it left as fast as it came. Seen from the Sun, it left faster.\n\n#Shorts #howthingswork #space #nasa #cogwise",
+  "hashtags": [
+    "Shorts",
+    "howthingswork",
+    "space",
+    "nasa",
+    "europaclipper",
+    "cogwise"
+  ],
+  "sources": [
+    "https://science.nasa.gov/blogs/europa-clipper/2026/12/03/nasas-europa-clipper-successfully-completes-earth-gravity-assist/",
+    "https://science.nasa.gov/blogs/europa-clipper/2026/11/25/nasas-europa-clipper-zooming-by-earth-on-way-to-jupiters-icy-moon/",
+    "https://science.nasa.gov/mission/europa-clipper/earth-flyby/",
+    "https://science.nasa.gov/learn/basics-of-space-flight/primer/",
+    "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/",
+    "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+  ],
+  "duration": 68.21,
+  "words": 166,
+  "beat_starts": [
+    0.15,
+    5.281,
+    10.598,
+    18.469,
+    23.515,
+    28.227,
+    35.943,
+    41.43,
+    47.385,
+    52.474,
+    58.42,
+    62.68
+  ]
+}
