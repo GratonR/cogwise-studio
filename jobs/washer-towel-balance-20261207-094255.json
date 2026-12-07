@@ -1,0 +1,24 @@
+{
+ "id": "washer-towel-balance-20261207-094255",
+ "slug": "washer-towel-balance",
+ "beats": [
+  "One wet towel can stop your washer from spinning, and it's not broken.",
+  "It felt that towel, and it's protecting itself.",
+  "Before the fast spin, the drum turns slowly, about ninety rpm, and the laundry hugs the wall.",
+  "Spread evenly, the load is balanced and the motor's effort stays steady.",
+  "But one towel, balled up, puts all its weight in a single spot.",
+  "Every turn, the motor hauls that lump uphill, then it rolls back down for free.",
+  "The control board reads that rise and dip in motor power. The motor is the sensor.",
+  "Why care? At fourteen hundred rpm, a one-kilo lump pulls like over half a tonne, twelve hundred pounds.",
+  "So the washer stops and tumbles left, then right, to shake the laundry loose.",
+  "Then it tries again. Some LG washers show an error after three failed tries.",
+  "Others keep spinning, just slower, so your clothes come out wetter.",
+  "Your washer never sees that towel. It feels it, through the motor.",
+  "Cogwise: how things work. Follow for the next one!"
+ ],
+ "created_at": "2026-12-07T09:42:55+00:00",
+ "reference": "reference_am_michael.wav",
+ "exaggeration": 0.5,
+ "cfg_weight": 0.5,
+ "pause": 0.4
+}
