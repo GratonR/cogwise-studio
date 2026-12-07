@@ -10,3 +10,11 @@ Frames relues : 1,0 · 5,5 · 8,2 · 12,5 · 24,2 · 40,5 · 44,6 · 51,5 · 57,
 - Bannières : leur heure est écrite dedans (les heures défilent à 0,23 s en journée).
 - Lisibilité : rien de coupé ; foule plafonnée à 4 rangées (91 personnes au pic), chute réduite pour ne pas toucher l'étiquette.
 - Aucune mention d'IA ; comptages, pas d'unités physiques (SI/US sans objet).
+
+## Rendu final (étape 4, 7 déc. 18:40 UTC — visuels validés « Ça me va »)
+- music.wav = render_score(metro_never_sleeps_score.json) + arpège de cloche au pic (fa–la–do sur 1 octave, mix 0,32, réverb) via
+  metro_never_sleeps_mkmusic.py, fondu 1 s, loudnorm 2 passes : -14,0 LUFS mesuré sur le MP4.
+- ffprobe : 1080×1920, 30 i/s, 64,545 s (64,5 s + 1 image de couverture), h264 + aac.
+- Planche contact (1 image / 3 s) relue : mêmes scènes que les images de la carte 3, bannières à leur heure, graphe complet à la fin,
+  sources lisibles, rien de coupé. Couverture « 168 HOURS NONSTOP » sur le pic du mercredi (centre 3:4 lisible).
+- Chiffres : asserts du module passés au rendu (pic, creux, sam. 0 h, dimanche, total semaine).
