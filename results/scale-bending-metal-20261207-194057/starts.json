@@ -1,0 +1,30 @@
+{
+ "id": "scale-bending-metal-20261207-194057",
+ "beat_starts": [
+  0.15,
+  3.651,
+  8.855,
+  13.393,
+  17.509,
+  22.409,
+  28.443,
+  32.524,
+  39.812,
+  46.415,
+  53.634,
+  60.698,
+  65.58
+ ],
+ "duration": 69.572,
+ "sr": 24000,
+ "settings": {
+  "exaggeration": 0.5,
+  "cfg_weight": 0.5,
+  "pause": 0.4,
+  "lead": 0.15,
+  "reference": "reference_am_michael.wav",
+  "seed": 1234
+ },
+ "rendered_at": "2026-12-07T20:42:07",
+ "seconds": 44.1
+}
