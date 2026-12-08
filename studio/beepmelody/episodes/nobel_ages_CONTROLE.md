@@ -17,3 +17,14 @@ Frames vérifiées (`python3 nobel_ages.py at out 1.0 2.8 3.7 4.3 10.5 21.6 23.2
 - 3 âges « to check » vérifiés sur une 2e source (Le Clézio 1940, Agostini 1941, Brunkow 1961) : âges inchangés.
 - Son (music.wav provisoire, 73 s) : passage le plus chargé 56-64 s, note de mélodie la plus haute G6 (arpège, carré filtré
   3,8 kHz), pas de glissando ni de sirène.
+
+## Étape 3 refaite (8 déc. 2026) — « Pas des points pas de graphs »
+Module `nobel_ages_stage.py` (importe `nobel_ages.py` : mêmes données, même musique, même minutage 71,5 s ; seul le dessin change).
+Scène : la scène du Nobel. 1 note = 1 lauréat qui arrive sur scène (personnage pixel, veste couleur de la discipline, âge au-dessus
+de la tête ; cheveux gris dès 65 ans, blancs + canne dès 80). Deux piédestaux YOUNGEST / OLDEST avec le détenteur du record en grand,
+qui saute au record (projecteur). Sous la scène : âge médian de la décennie en gros chiffre. Plus de nuage de points ni de courbe.
+Frames vérifiées (`python3 nobel_ages_stage.py at out 1.0 10.6 23.2 36.2 60.5 63.2 70.6`, + claire 36.2 60.5) :
+- Médianes par décennie recalculées sur le CSV (assert 1900s = 58, 2020s = 70) ; 1910s 50, 1960s 57, 2010s 68.
+- Piédestaux = score_at() : 25 (Bragg 1915) → 17 (Malala 2014) ; 84 → 85 → 87 (Rous 1966) → 90 → 97 (Goodenough 2019).
+- Guerre 1940-1943 : scène vide et assombrie, plaques des piédestaux masquées sous la bannière (plus de texte coupé).
+- Une seule couleur de peau neutre pour tous (pas de supposition sur des personnes réelles).
