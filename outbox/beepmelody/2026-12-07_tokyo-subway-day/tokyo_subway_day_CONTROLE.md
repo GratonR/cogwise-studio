@@ -36,3 +36,11 @@ Décision r3 : « Ça me va » (image validée telle quelle).
 - Rendu complet tokyo_subway_day_r2.py : 74,62 s (ffprobe), 1080×1920, -14,0 LUFS mesuré sur le MP4.
 - Couverture « 2,400 PEOPLE IN EVERY TRAIN » (fond à 12,2 s, 8 h), 1re image.
 - Planche contact relue : 0 · 0,5 · 5 · 11,5 · 13 · 25 · 45 · 50 · 60 · 68 · 71 · 73,5 s — rien de coupé, compteurs cohérents (train n × 1 424 = places), graphe complet à la fin.
+
+## Retravail r4 — foule « façon Paris », rendu final (9 déc. 2026, ~16:35 UTC)
+Décision r4 : A « Façon Paris (petits, ils tombent) » → `tokyo_subway_day_r4.py`, TSD_CROWD=a (désormais par défaut).
+- Données, partition et musique inchangées (plan.json / music.wav de r3) : 291 notes = 291 trains, 1 424 places/train, pointe 2025 = 2 400/train, 160 %.
+- Foule : 1 personnage = 100 personnes ; 14 = train plein (1 424) ; à 8 h, 24 personnages (2 400) dont 10 marqués « no room ». Bandeau « 1 COMMUTER = 100 PEOPLE ».
+- Frames relues (module) : 1,5 · 5 · 11,2 · 12,2 · 13,6 · 16 · 25 · 40 · 58 · 66 · 70,3 · 73,5 s ; planche contact du MP4 : 0 · 0,5 · 5 · 11,5 · 13 · 25 · 45 · 50 · 60 · 68 · 71 · 73,5 s.
+  Rien de coupé, compteurs cohérents (train n × 1 424), foule sous le train, graphe complet à la fin.
+- ffprobe 74,62 s, 1080×1920, -14,0 LUFS. Couverture « 2,400 people in every train » (fond 12,2 s). Aucune mention d'IA.

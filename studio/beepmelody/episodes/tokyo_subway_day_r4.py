@@ -143,7 +143,7 @@ x = 0
 while x < AW:
     w = random.randint(7, 15); h = random.randint(12, 30); SKYLINE.append((x, w, h)); x += w
 WIN = [(random.random() < .45) for _ in range(600)]
-CROWD = os.environ.get("TSD_CROWD", "b")
+CROWD = os.environ.get("TSD_CROWD", "a")   # r4 tranchée : A « façon Paris »
 PER_FIG = 100                                          # 1 commuter on screen = 100 people
 random.seed(11)
 PSEED = [(random.randrange(8), random.random(), random.random()) for _ in range(400)]
