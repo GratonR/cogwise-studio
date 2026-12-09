@@ -28,3 +28,10 @@ Frames vérifiées (`python3 nobel_ages_stage.py at out 1.0 10.6 23.2 36.2 60.5 
 - Piédestaux = score_at() : 25 (Bragg 1915) → 17 (Malala 2014) ; 84 → 85 → 87 (Rous 1966) → 90 → 97 (Goodenough 2019).
 - Guerre 1940-1943 : scène vide et assombrie, plaques des piédestaux masquées sous la bannière (plus de texte coupé).
 - Une seule couleur de peau neutre pour tous (pas de supposition sur des personnes réelles).
+
+## Étape 3 tranchée (9 déc. 2026) : « Variante claire » → rendu complet
+`NOBEL_PAL=light python3 nobel_ages_stage.py` (mur bleu clair, parquet clair). Frames vérifiées avant rendu
+(`at out 0.3 1.0 3.7 10.6 23.2 36.2 60.5 63.2 66.0 69.0 70.6`) : piédestaux 37/79 (1902) → 25/84 (1916) → 25/85 (1941, guerre)
+→ 25/87 (1967) → 17/90 (2016) → 17/97 (2021, 2026) ; total 1 005, par discipline 231/202/235/123/113/101 ; Hall 83 « EST. » ;
+outro HIGH SCORES 17 / 97, médianes 58 → 70. Rien de coupé, aucun mot sur l'IA.
+Rendu : 71,53 s (ffprobe), 1080×1920, piste audio ; planche contact relue (frame toutes les 4 s). Couverture à 61 s (« NEW YOUNGEST! Malala »).
